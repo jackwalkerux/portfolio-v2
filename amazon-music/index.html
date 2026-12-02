@@ -637,10 +637,10 @@ figure .img.fit img { cursor: zoom-in; }
 @media (max-width: 1100px) { .split { grid-template-columns: 1fr; gap: 24px; } .split .figs.team { grid-template-columns: minmax(0, 1fr) minmax(0, 260px); max-width: 900px; } }
 @media (max-width: 760px) { .split .figs.team { grid-template-columns: 1fr; } }
 /* Magazine (flipbook) */
-.mag { margin: 8px 0 4px; display: grid; gap: 18px; outline: none; }
+.mag { margin: -20px 0 4px; display: grid; gap: 0; outline: none; }
 .mag:focus-visible .mag-count { outline: 2px solid var(--link); outline-offset: 6px; border-radius: 999px; }
-.mag-stage { padding: 28px 0 8px; overflow: hidden; }
-.mag-book { position: relative; width: min(100%, 980px); margin-inline: auto; aspect-ratio: 2048 / 1184; perspective: 2600px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: translate .8s cubic-bezier(.3, .7, .2, 1); }
+.mag-stage { padding: 56px 0 44px; overflow-x: clip; overflow-y: visible; } /* room above and below: a turning page's near edge grows taller than the book */
+.mag-book { position: relative; width: min(100%, 980px); margin-inline: auto; aspect-ratio: 2048 / 1184; perspective: 3200px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: translate .8s cubic-bezier(.3, .7, .2, 1); }
 .mag-book.turning { cursor: grabbing; }
 .mag-book.closed-front { translate: -25% 0; } .mag-book.closed-back { translate: 25% 0; } /* a closed book sits centred */
 .mag-book::before { content: ""; position: absolute; inset: 2% 0 -3%; left: var(--sl, 0%); right: var(--sr, 0%); border-radius: 6px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .45); transition: left .8s, right .8s; pointer-events: none; }
