@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 cp index.html 404.html
 for r in quarters national-park-service savannah-parking nest-thermostat amazon-music stewart-title bandcamp-testing \
          beyond-ux beyond-ux/graphic-design beyond-ux/fridge-research beyond-ux/print-work beyond-ux/industrial-design \
-         brand about lab; do
+         brand about lab classic; do
   mkdir -p "$r"; cp index.html "$r/index.html"
 done
 python3 -c "
