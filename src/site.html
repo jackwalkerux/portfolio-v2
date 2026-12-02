@@ -624,6 +624,41 @@ figure .img.fit img { cursor: zoom-in; }
 .split .figs.team { max-width: none; margin: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 175px); } /* right column sized so both sides end level */
 @media (max-width: 1100px) { .split { grid-template-columns: 1fr; gap: 24px; } .split .figs.team { grid-template-columns: minmax(0, 1fr) minmax(0, 260px); max-width: 900px; } }
 @media (max-width: 760px) { .split .figs.team { grid-template-columns: 1fr; } }
+/* Magazine (flipbook) */
+.mag { margin: 8px 0 4px; display: grid; gap: 18px; outline: none; }
+.mag:focus-visible .mag-count { outline: 2px solid var(--link); outline-offset: 6px; border-radius: 999px; }
+.mag-stage { padding: 28px 0 8px; overflow: hidden; }
+.mag-book { position: relative; width: min(100%, 980px); margin-inline: auto; aspect-ratio: 2048 / 1184; perspective: 2600px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: translate .8s cubic-bezier(.3, .7, .2, 1); }
+.mag-book.turning { cursor: grabbing; }
+.mag-book.closed-front { translate: -25% 0; } .mag-book.closed-back { translate: 25% 0; } /* a closed book sits centred */
+.mag-book::before { content: ""; position: absolute; inset: 2% 0 -3%; left: var(--sl, 0%); right: var(--sr, 0%); border-radius: 6px; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .45); transition: left .8s, right .8s; pointer-events: none; }
+.mag-book.closed-front::before { --sl: 50%; } .mag-book.closed-back::before { --sr: 50%; }
+.mag-leaf { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3, .7, .2, 1); }
+.mag-leaf.flipped { transform: rotateY(-180deg); }
+.mag-leaf.dragging { transition: none; }
+.mag-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; background: #f4f2ee; }
+.mag-face img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.mag-face.mag-bk { transform: rotateY(180deg); }
+/* paper: a soft fold shadow along the spine on every page */
+.mag-face::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.mag-face.mag-fr::after { background: linear-gradient(90deg, rgba(0, 0, 0, .22), rgba(0, 0, 0, .06) 4%, transparent 12%); }
+.mag-face.mag-bk::after { background: linear-gradient(270deg, rgba(0, 0, 0, .22), rgba(0, 0, 0, .06) 4%, transparent 12%); }
+.mag-leaf[data-k="0"] .mag-face.mag-fr::after { background: linear-gradient(90deg, rgba(0, 0, 0, .12), transparent 3%); } /* covers: just the hinge */
+.mag-ui { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.mag-count { min-width: 150px; text-align: center; font-size: 15px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mag-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0; }
+.mag-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mag-btn:hover:not(:disabled) { border-color: var(--link); color: var(--link); }
+.mag-btn:disabled { opacity: .35; cursor: default; }
+.mag-strip { display: none; }
+@media (prefers-reduced-motion: reduce) { .mag-leaf, .mag-book, .mag-book::before { transition: none; } }
+@media (max-width: 700px) {
+  .mag-stage, .mag-ui { display: none; }
+  .mag-strip { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 14px; margin-inline: -16px; scrollbar-width: none; }
+  .mag-strip::-webkit-scrollbar { display: none; }
+  .mag-sp { flex: none; width: 78%; scroll-snap-align: center; border-radius: 4px; overflow: hidden; box-shadow: 0 12px 28px -14px rgba(0, 0, 0, .45); }
+  .mag-sp img { display: block; width: 100%; height: auto; }
+}
 .figs.sbs { grid-template-columns: 1.778fr 1.333fr; gap: 20px; } /* widths in proportion to each photo, so both stand the same height */
 @media (max-width: 760px) { .figs.team { grid-template-columns: 1fr; gap: 24px; } .figs.team figure:first-child { grid-row: auto; } .figs.team figure:not(:first-child) { max-width: 280px; } .figs.sbs { grid-template-columns: 1fr; } .figs.row3 { grid-template-columns: .667fr .562fr; } .figs.row3 figure:first-child { grid-column: 1 / -1; } }
 .figs.cut { --n: 1; max-width: 620px; width: 100%; margin-inline: auto; }
@@ -1313,7 +1348,7 @@ const OTHER = [
   { id: "graphic-design", tab: "Graphic design", cover: "arc-cover", blurb: "Arc'teryx report book, posters and type", title: "Graphic design", lede: "A collection of various graphic design works I’ve made professionally and personally.",
     blocks: [
       { h: "Arc’teryx Progress Report Book", p: "Magazine I designed and printed focusing on Arc’teryx’ brand growth" },
-      { figs: [["arc-fb", "Front/Back"]], kind: "spread" },
+      { mag: { label: "Arc’teryx Climate Report Book", pages: 14, src: i => `assets/mag/arc-${String(i).padStart(2, "0")}.webp` } },
       { t: "Research & Positioning" },
       { cols: [
         { h: "Who are they?", list: ["“Obsessively designed gear”", "For mountain athletes", "Every piece serves a purpose", "Intentionality", "Imagery that contains the ‘feat’ first, person second.", "Minimalist tech-wear"] },
@@ -1330,14 +1365,6 @@ const OTHER = [
       { figs: [["arc-dev-infinity", "Infinity Shape Exploration"], ["arc-dev-cover", "Early Cover Concept"]], kind: "pair" },
       { t: "Photography Treatment", p: "I wanted to focus on Arc’teryx’ intentionality as a brand with their material choice and main client base, climbers, hikers, and outdoorsmen. This caused me to focus on normal people accomplishing big things. I used vast, large landscapes of nature, and extreme closeups of clothing materials with people climbing and hiking on them to simulate this idea." },
       { figs: [["arc-photo-right", ""], ["arc-photo-left", ""]], kind: "lead" },
-      { t: "Pages, Part 1" },
-      { figs: [["arc-p12", "1/2"]], kind: "spread" },
-      { figs: [["arc-p34", "3/4"]], kind: "spread" },
-      { figs: [["arc-rebird", "5/6"]], kind: "spread" },
-      { t: "Pages, Part 2" },
-      { figs: [["arc-p78", "7/8"]], kind: "spread" },
-      { figs: [["arc-p910", "9/10"]], kind: "spread" },
-      { figs: [["arc-p1112", "11/12"]], kind: "spread" },
       { t: "Reflection" },
       { quote: "This project required me to think about sustainability in physical design, which I haven't done before. If I could do it again, I would allocate my time differently. I would give myself more time for actually preparing for print, and less towards the assembly of the piece. Overall, I am happy with my final product and how it all ended up coming together." },
       { h: "Student Film Poster Collection", p: "A collection of movie posters made for fellow SCAD student films." },
@@ -1951,6 +1978,82 @@ function figs(list, n, kind) {
     `<figure><div class="img fit${me ? " has-me" : ""}">${media(k, me ? c + ". " + me.alt : c)}${me ? meCallout(me) : ""}</div>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`).join("")}</div>`;
 }
 const todo = t => `<p class="todo"><b>To add:</b> ${esc(t)}</p>`;
+/* Magazine: the printed book as a flipbook. Page 0 is the front cover, the last is the back cover; each leaf
+   carries two pages (front and back), hinged on the spine. Drag or swipe a page to turn it, click either side,
+   or use the arrow keys. On phones it becomes a swipeable strip of single pages. */
+function magazine(m) {
+  const n = m.pages, leaves = Math.ceil(n / 2);
+  const img = (i, eager) => i < n ? `<img src="${m.src(i)}" alt="${i === 0 ? "Front cover" : i === n - 1 ? "Back cover" : "Page " + i}" width="1024" height="1184" draggable="false" decoding="async"${eager ? "" : ' loading="lazy"'}>` : "";
+  const leaf = k => `<div class="mag-leaf" data-k="${k}" style="z-index:${leaves - k}"><div class="mag-face mag-fr">${img(2 * k, k < 2)}</div><div class="mag-face mag-bk">${img(2 * k + 1, k < 2)}</div></div>`;
+  return `<div class="mag" data-at="0" data-leaves="${leaves}" data-pages="${n}" tabindex="0" role="group" aria-roledescription="magazine" aria-label="${esc(m.label)}. Use the left and right arrow keys to turn pages.">
+    <div class="mag-stage"><div class="mag-book closed-front">${Array.from({ length: leaves }, (_, k) => leaf(k)).join("")}</div></div>
+    <div class="mag-ui"><button type="button" class="mag-btn" data-dir="-1" aria-label="Previous page" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span class="mag-count" aria-live="polite">Front cover</span><button type="button" class="mag-btn" data-dir="1" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <div class="mag-strip" aria-label="${esc(m.label)}, swipe through the pages">${Array.from({ length: n }, (_, i) => `<div class="mag-sp">${img(i, i < 2)}</div>`).join("")}</div>
+  </div>`;
+}
+function magSet(mag, at) {
+  const L = +mag.dataset.leaves, n = +mag.dataset.pages; at = Math.max(0, Math.min(L, at));
+  const prev = +mag.dataset.at; mag.dataset.at = at;
+  const book = mag.querySelector(".mag-book");
+  book.classList.toggle("closed-front", at === 0); book.classList.toggle("closed-back", at === L);
+  mag.querySelectorAll(".mag-leaf").forEach(l => {
+    const k = +l.dataset.k, flipped = k < at;
+    l.style.transform = ""; l.classList.toggle("flipped", flipped);
+    // the leaf that's turning rides on top until it lands, then settles into its stack
+    const turning = (k === prev && at > prev) || (k === at && at < prev);
+    l.style.zIndex = turning ? 60 : flipped ? k + 1 : L - k;
+    if (turning) { clearTimeout(l._t); l._t = setTimeout(() => { l.style.zIndex = l.classList.contains("flipped") ? k + 1 : L - k; }, 820); }
+  });
+  const c = mag.querySelector(".mag-count");
+  c.textContent = at === 0 ? "Front cover" : at === L ? "Back cover" : `Pages ${2 * at - 1}–${2 * at} of ${n - 2}`;
+  mag.querySelector('[data-dir="-1"]').disabled = at === 0; mag.querySelector('[data-dir="1"]').disabled = at === L;
+}
+// one set of listeners for every magazine (they're rebuilt whenever a page renders)
+(() => {
+  let drag = null;
+  const page = e => { const b = e.target.closest(".mag-book"); return b ? b.closest(".mag") : null; };
+  document.addEventListener("pointerdown", e => {
+    const mag = page(e); if (!mag || e.button) return;
+    const book = mag.querySelector(".mag-book"), r = book.getBoundingClientRect(), at = +mag.dataset.at, L = +mag.dataset.leaves;
+    drag = { mag, book, x0: e.clientX, t0: performance.now(), w: r.width / 2, side: e.clientX < r.left + r.width / 2 ? -1 : 1, at, L, leaf: null, dir: 0, moved: false, id: e.pointerId };
+    e.preventDefault();
+  });
+  addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x0;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    if (!drag.moved) {
+      drag.moved = true; drag.dir = dx < 0 ? 1 : -1;
+      const k = drag.dir > 0 ? drag.at : drag.at - 1;
+      if (k < 0 || k >= drag.L) { drag.leaf = null; return; }
+      drag.leaf = drag.mag.querySelector(`.mag-leaf[data-k="${k}"]`); drag.leaf.classList.add("dragging"); drag.leaf.style.zIndex = 60;
+      drag.book.classList.add("turning");
+    }
+    if (!drag.leaf) return;
+    const p = Math.max(0, Math.min(1, (drag.dir > 0 ? -dx : dx) / (drag.w * 1.6)));
+    drag.p = p;
+    drag.leaf.style.transform = `rotateY(${drag.dir > 0 ? -180 * p : -180 + 180 * p}deg)`;
+  });
+  const end = e => {
+    if (!drag || (e.pointerId !== undefined && e.pointerId !== drag.id)) return;
+    const d = drag; drag = null;
+    d.book.classList.remove("turning");
+    if (!d.moved) { magSet(d.mag, d.at + d.side); return; } // a click: right side goes forward, left side back
+    if (!d.leaf) return;
+    d.leaf.classList.remove("dragging");
+    const fast = Math.abs(e.clientX - d.x0) / (performance.now() - d.t0) > .5;
+    const go = (d.p || 0) > .35 || (fast && (d.p || 0) > .05);
+    d.leaf.style.transform = "";
+    magSet(d.mag, go ? d.at + d.dir : d.at);
+    if (!go) { const k = +d.leaf.dataset.k; d.leaf.style.zIndex = 60; setTimeout(() => { magSet(d.mag, +d.mag.dataset.at); }, 820); }
+  };
+  addEventListener("pointerup", end); addEventListener("pointercancel", end);
+  document.addEventListener("click", e => { const b = e.target.closest(".mag-btn"); if (b) { const m = b.closest(".mag"); magSet(m, +m.dataset.at + +b.dataset.dir); } });
+  document.addEventListener("keydown", e => {
+    const m = e.target.closest && e.target.closest(".mag"); if (!m || !/^Arrow(Left|Right)$/.test(e.key)) return;
+    e.preventDefault(); magSet(m, +m.dataset.at + (e.key === "ArrowRight" ? 1 : -1));
+  });
+})();
 function block(b) {
   if (b.t) return `<h4 class="piece-h">${esc(b.t)}</h4>` + (b.p ? `<p class="col piece-p">${esc(b.p)}</p>` : "");
   if (b.h) return `<h3 class="sub-h">${esc(b.h)}</h3>` + (b.p ? `<p class="col sub-p">${esc(b.p)}</p>` : "");
@@ -1970,6 +2073,7 @@ function block(b) {
   if (b.cols) return `<div class="cols2">${b.cols.map(c => `<div><h5>${esc(c.h)}</h5><ul>${c.list.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div>`;
   if (b.swatches) return `<figure class="chips-fig"><div class="chips">${b.swatches.map(([n, h]) => `<div class="chip"><span style="background:${h}"></span><b>${esc(n)}</b><small>${h}</small></div>`).join("")}</div>${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ""}</figure>`;
   if (b.todo) return `<div class="col">${todo(b.todo)}</div>`;
+  if (b.mag) return magazine(b.mag);
   if (b.split) return `<div class="split"><div class="split-text">${b.split.ps.map(t => `<p>${esc(t)}</p>`).join("")}</div>${figs(b.split.figs, 0, b.split.kind)}</div>`;
   if (b.figs) return figs(b.figs, b.n, b.kind);
   if (b.impact) return `<div class="impact">${b.impact.map(([w, n, t]) => `<div><h4>${esc(w)}</h4><b>${esc(n)}</b><p>${esc(t)}</p></div>`).join("")}</div>`;
@@ -3972,6 +4076,7 @@ document.addEventListener("keydown", e => {
   // what a click on this element would do
   const context = t => {
     if (t.closest(".ascii-reveal, .big-name")) return ["brush"];
+    const mb = t.closest(".mag-book"); if (mb) { const r = mb.getBoundingClientRect(); return ["icon", x < r.left + r.width / 2 ? "left" : "right"]; }
     if (t.closest(".card.locked, [aria-disabled=true]")) return ["icon", "lock"]; // locked work: can't be opened yet
     if (t.closest(".arail pre")) return ["small"];
     const sp = t.closest(".proj > .sub-p"); if (sp) return ["icon", sp.closest(".proj").classList.contains("closed") ? "open" : "close"];
