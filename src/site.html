@@ -1109,6 +1109,129 @@ footer > .wrap { position: relative; z-index: 1; }
   .top nav a { font-size: 13.5px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- Header ideas (v2) ---------- */
+body.hero-home { overflow-x: clip; }
+.jh { position: relative; }
+.intro p.hero-status { display: inline-flex; align-items: center; gap: 9px; width: fit-content; margin: 0; padding: 6px 13px 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font-size: 14px; font-weight: 600; max-width: none; }
+.hero-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--link); animation: heroPulse 2.4s ease-out infinite; }
+@keyframes heroPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--link) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+@keyframes heroUp { from { opacity: 0; transform: translateY(18px); } }
+@keyframes heroFade { from { opacity: 0; } }
+@keyframes heroWipe { from { clip-path: inset(0 0 100% 0); transform: translateY(.22em); } to { clip-path: inset(0 0 -10% 0); } }
+.hero-cue { position: absolute; left: 50%; bottom: 22px; translate: -50% 0; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--muted); font-size: 13.5px; font-weight: 600; text-decoration: none; animation: heroFade 1s 1.6s both; }
+.hero-cue i { width: 1.5px; height: 38px; background: linear-gradient(var(--link) 0 40%, transparent 40%) 0 0 / 100% 200%; animation: heroCue 1.8s ease-in-out infinite; }
+.hero-cue span { padding: 4px 10px; border-radius: 999px; background: var(--bg); }
+.hero-cue:hover { color: var(--link); }
+@keyframes heroCue { from { background-position: 0 100%; } to { background-position: 0 -100%; } }
+/* the picker for comparing ideas */
+.hero-pick { position: fixed; left: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 8px 30px rgba(0, 0, 0, .12); font-size: 13px; }
+.hero-pick span { padding: 0 8px 0 6px; color: var(--muted); font-weight: 600; }
+.hero-pick button { border: 0; background: none; padding: 6px 11px; border-radius: 8px; color: var(--muted); font: 600 13px var(--font); }
+.hero-pick button:hover { color: var(--ink); }
+.hero-pick button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* 1. Trailhead */
+.hero-trail { --mh: clamp(260px, 44vh, 440px); min-height: calc(100svh - 116px); padding: 0 0 calc(var(--mh) - 30px); display: block; }
+.hero-trail .hero-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: center; column-gap: 64px; }
+.trail-cv { position: absolute; bottom: 0; left: calc(50% - 50vw); width: 100vw; height: var(--mh); z-index: 0; pointer-events: none; }
+.hero-trail .hero-status { animation: heroUp .7s .05s both; }
+.hero-trail .big-name { animation: heroWipe .9s .15s cubic-bezier(.2, .8, .2, 1) both; }
+.hero-trail .intro-sub { animation: heroUp .7s .35s both; }
+.hero-trail .intro-text > p:not([class]) { animation: heroUp .7s .45s both; }
+.hero-trail .qlinks { animation: heroUp .7s .55s both; }
+.hero-trail .portrait-wrap { animation: heroUp .9s .3s both; }
+
+/* 2. Cover */
+.hero-cover { display: grid; gap: 0; padding-bottom: 72px; }
+.cv-mast { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); font: 600 13px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--muted); animation: heroFade .8s both; }
+.cv-stage { position: relative; margin-top: 14px; }
+.intro h1.cv-name { display: grid; max-width: none; margin: 0; font-size: clamp(64px, 17.6vw, 240px); font-weight: 800; letter-spacing: -0.055em; line-height: .82; }
+.cv-l { display: block; overflow: hidden; padding: .02em 0 .07em; }
+.cv-l > span { display: inline-block; animation: cvRise 1.05s cubic-bezier(.2, .8, .2, 1) both; }
+.cv-l1 { translate: calc(var(--sp, 0) * -38%) 0; }
+.cv-l2 { text-align: right; translate: calc(var(--sp, 0) * 38%) 0; }
+.cv-l2 > span { animation-delay: .12s; }
+@keyframes cvRise { from { transform: translateY(105%); } }
+.cv-photo { position: absolute; left: 47%; top: 50%; width: clamp(130px, 19vw, 250px); margin: 0; z-index: 2; translate: -50% calc(-50% + var(--sp, 0) * 140px); rotate: calc(-5deg - var(--sp, 0) * 10deg); animation: cvDrop 1.1s .35s cubic-bezier(.2, .9, .25, 1.15) both; }
+@keyframes cvDrop { from { opacity: 0; transform: translateY(-60px) rotate(-14deg) scale(1.08); } }
+.cv-print { position: relative; padding: 10px 10px 34px; background: #FDFFF8; border-radius: 4px; box-shadow: 0 2px 4px rgba(0, 0, 0, .1), 0 24px 50px rgba(0, 0, 0, .22); overflow: hidden; }
+.cv-print img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+.cv-print::after { content: ""; position: absolute; top: -8px; left: 50%; width: 70px; height: 22px; translate: -50% 0; rotate: 3deg; background: color-mix(in srgb, #E8E2C8 80%, transparent); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.cv-foot { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; margin-top: 44px; align-items: start; }
+.cv-deck { display: grid; gap: 14px; animation: heroUp .8s .6s both; }
+.cv-deck .intro-sub { text-wrap: balance; }
+.cv-lines h2 { font: 600 13px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--muted); margin: 0 0 6px; }
+.cv-lines ol { list-style: none; margin: 0; padding: 0; counter-reset: cv; }
+.cv-lines li { counter-increment: cv; border-top: 1px solid var(--line); animation: heroUp .7s calc(.75s + var(--i) * 90ms) both; }
+.cv-lines li:last-child { border-bottom: 1px solid var(--line); }
+.cv-li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; padding: 13px 0; color: inherit; text-decoration: none; }
+.cv-li::before { content: counter(cv, decimal-leading-zero); font: 600 12.5px ui-monospace, Menlo, monospace; color: var(--muted); grid-row: span 2; }
+.cv-li::after { content: "→"; grid-column: 3; grid-row: 1 / span 2; align-self: center; color: var(--muted); transition: transform .2s, color .2s; }
+.cv-li.locked::after { content: "Soon"; font-size: 12.5px; }
+.cv-li b { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+.cv-li span { grid-column: 2; font-size: 14px; color: var(--muted); }
+a.cv-li:hover b { color: var(--link); }
+a.cv-li:hover::after { color: var(--link); transform: translateX(4px); }
+
+/* 3. Window */
+.hero-window { display: grid; gap: 22px; padding-bottom: 72px; }
+.hero-window > .hero-status { animation: heroUp .7s .05s both; }
+.intro h1.win-name { position: relative; max-width: none; margin: 0; font-size: clamp(58px, 15.6vw, 212px); font-weight: 800; letter-spacing: -0.055em; line-height: .9; white-space: nowrap; cursor: pointer; --px: 50%; --py: 50%; animation: heroFade 1.2s .1s both; }
+.win-ghost { display: block; color: transparent; -webkit-text-stroke: 1px var(--line); padding-bottom: .06em; }
+.win-l { position: absolute; inset: 0; display: block; padding-bottom: .06em; background: center / 170% auto no-repeat; background-position: var(--px) var(--py); -webkit-background-clip: text; background-clip: text; color: transparent; transition: opacity 1.2s ease; }
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) { .win-l { display: none; } .win-ghost { color: var(--ink); } }
+.win-row { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 64px; align-items: center; }
+.hero-window .intro-text { animation: heroUp .8s .45s both; }
+.win-side { display: grid; gap: 14px; animation: heroUp .9s .3s both; }
+.win-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; }
+.win-now span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.win-now b { grid-column: 1; font-size: 15px; }
+.win-now i { grid-column: 2; grid-row: 1 / span 2; font-style: normal; color: var(--muted); transition: transform .2s; }
+.win-now:hover { border-color: var(--link); } .win-now:hover i { color: var(--link); transform: translateX(3px); }
+.win-now.tick b { animation: heroUp .5s both; }
+
+/* 4. Motion */
+.hero-motion { min-height: min(calc(100svh - 116px), 760px); align-content: center; padding-bottom: 110px; }
+.dots-cv { position: absolute; top: -56px; left: calc(50% - 50vw); width: 100vw; height: calc(100% + 56px); z-index: 0; pointer-events: none;
+  -webkit-mask: linear-gradient(transparent, #000 12%, #000 75%, transparent); mask: linear-gradient(transparent, #000 12%, #000 75%, transparent); }
+.hero-motion > :not(.dots-cv):not(.hero-cue) { position: relative; z-index: 1; }
+.hero-motion .intro-text { translate: 0 calc(var(--sp, 0) * -70px); opacity: calc(1 - var(--sp, 0) * 1.1); }
+.hero-motion .portrait-wrap { translate: 0 calc(var(--sp, 0) * -30px); rotate: calc(var(--sp, 0) * -4deg); animation: mPortrait 1.1s .35s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes mPortrait { from { clip-path: inset(100% 0 0 0 round 10px); transform: translateY(30px) scale(.96); } to { clip-path: inset(0 0 0 0 round 10px); } }
+.hero-motion .hero-status { animation: heroUp .7s .05s both; }
+.hero-motion .big-name { animation: heroWipe .9s .15s cubic-bezier(.2, .8, .2, 1) both; }
+.hero-motion .intro-sub .w { display: inline-block; animation: heroUp .6s calc(.4s + var(--i) * 55ms) both; }
+.und { position: relative; display: inline-block; }
+.und svg { position: absolute; left: -2%; width: 104%; bottom: -.2em; height: .38em; overflow: visible; }
+.und path { fill: none; stroke: var(--link); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 230; stroke-dashoffset: 230; animation: undDraw .9s 1.05s cubic-bezier(.6, 0, .3, 1) forwards; vector-effect: non-scaling-stroke; }
+@keyframes undDraw { to { stroke-dashoffset: 0; } }
+.hero-motion .m-bio { animation: heroUp .7s .8s both; }
+.hero-motion .qlinks > * { animation: heroUp .6s both; }
+.hero-motion .qlinks > :nth-child(1) { animation-delay: .95s; } .hero-motion .qlinks > :nth-child(2) { animation-delay: 1.02s; } .hero-motion .qlinks > :nth-child(3) { animation-delay: 1.09s; } .hero-motion .qlinks > :nth-child(4) { animation-delay: 1.16s; }
+
+@media (max-width: 860px) {
+  .hero-trail .hero-in, .win-row { grid-template-columns: 1fr; row-gap: 28px; }
+  .hero-trail { --mh: 240px; min-height: 0; }
+  .hero-trail .portrait-wrap, .win-side { justify-items: start; }
+  .cv-foot { grid-template-columns: 1fr; gap: 36px; }
+  .hero-motion { min-height: 0; padding-bottom: 96px; }
+  .hero-cue { display: none; }
+}
+@media (max-width: 560px) {
+  .hero-pick { left: 8px; right: 8px; bottom: 8px; overflow-x: auto; }
+  .hero-pick span { display: none; }
+  .hero-pick button { flex: 1; padding: 8px 6px; }
+  .cv-photo { width: 34vw; left: 50%; }
+  .cv-mast { font-size: 11.5px; }
+  .intro h1.win-name { white-space: normal; font-size: 27vw; line-height: .84; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jh *, .jh { animation: none !important; }
+  .und path { stroke-dashoffset: 0; }
+  .cv-l1, .cv-l2, .cv-photo, .hero-motion .intro-text, .hero-motion .portrait-wrap { translate: none; }
+  .cv-photo { translate: -50% -50%; rotate: -5deg; }
+}
 </style>
 
 <header class="top"><div class="wrap">
@@ -2371,22 +2494,7 @@ function viewHome(three = false) {
   const byId = id => ALL.find(x => x.id === id);
   const big = three ? ["quarters", "amazon-music", "stewart-title"].map(byId) : FEATURED;
   const rest = (three ? [...FEATURED, ...MORE].filter(x => !big.includes(x)) : MORE).filter(x => !x.hidden); // hidden: no card (Bandcamp lives in Beyond UX, Research)
-  return `${three ? '<p class="preview-note">Preview: 3-wide home layout · <a href="#">Back to the current home page</a></p>' : ""}<section class="intro has-portrait">
-      <div class="intro-text">
-        <h1 class="big-name" id="big-name" aria-label="Jack Walker">Jack Walker</h1>
-        <p class="intro-sub">Designing new experiences in understandable ways.</p>
-        <p>I'm a UX designer finishing my BFA in UX Design at SCAD in May 2027. Most recently I redesigned title production software as a UX/UI design intern at Stewart Title.</p>
-        <div class="qlinks">
-          <a class="qlink" href="mailto:${EMAIL}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</a>
-          <a class="qlink" href="${LINKEDIN}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-2 2"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-4 4a3.5 3.5 0 0 0 5 5l2-2"/></svg>LinkedIn</a>
-          <a class="qlink" href="${INSTAGRAM}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a>
-          <span class="qlink qsplit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg><a href="${RESUME_VIEW}" target="_blank" rel="noopener">Résumé</a><i>·</i><a href="${RESUME_PDF}" target="_blank" rel="noopener">PDF</a></span>
-        </div>
-      </div>
-      <div class="portrait-wrap">
-        <figure class="ascii-reveal" id="portrait" aria-label="Portrait of Jack Walker, revealed as you move across it"></figure>
-      </div>
-    </section>
+  return `${three ? '<p class="preview-note">Preview: 3-wide home layout · <a href="#">Back to the current home page</a></p>' : ""}${heroHTML(heroKind())}
     <section class="featured${three ? " three" : ""}" id="projects"><h2>UX Projects</h2><div class="cards">${big.map(card).join("")}
       <div class="card capstone" aria-label="Capstone, in progress">
         <h2>Capstone</h2>
@@ -2404,7 +2512,233 @@ function viewHome(three = false) {
     <section class="more${three ? " four" : ""}"><h2>More work</h2><div class="cards">${rest.map(card).join("")}
       <a class="card" href="#beyond-ux"><div class="shot">${media("gd-type", "")}</div><h2>Beyond UX</h2><p>Graphic design, research, print and industrial design.</p><span class="meta">2023 to 2026</span></a>
     </div></section>
-    <section class="peaks" id="peaks"><h2>Where I'm Headed</h2><div class="peak-list">${peakCard(PEAKS[0], 0)}</div></section>`;
+    <section class="peaks" id="peaks"><h2>Where I'm Headed</h2><div class="peak-list">${peakCard(PEAKS[0], 0)}</div></section>${heroPicker(heroKind())}`;
+}
+
+/* ---------- Header ideas (v2) ----------
+   Four takes on the home page header, switchable from the picker at the bottom left (or ?hero=trail|cover|window|motion).
+   Every word is from the existing header; the images and links are the site's own. */
+const HERO_KINDS = [["trail", "Trailhead"], ["cover", "Cover"], ["window", "Window"], ["motion", "Motion"]];
+const HERO_STATUS = "Open to UX design roles · Winter 2026–27";
+const HERO_SUB = "Designing new experiences in understandable ways.";
+const HERO_BIO = "I'm a UX designer finishing my BFA in UX Design at SCAD in May 2027. Most recently I redesigned title production software as a UX/UI design intern at Stewart Title.";
+const HERO_FILLS = [ // the Window header fills the name with these, in turn
+  ["cover-amazon-music", "Amazon Music", "#amazon-music"], ["nps-real", "National Park Service", "#national-park-service"],
+  ["gd-chloris", "Graphic design", "#beyond-ux/graphic-design"], ["bc-cover", "Bandcamp usability research", "#beyond-ux/fridge-research"],
+  ["arc-cover", "Arc’teryx report book", "#beyond-ux/graphic-design"], ["gd-hwy-poster", "Highway Gothic poster", "#beyond-ux/graphic-design"]
+];
+function heroKind() {
+  const q = (location.search.match(/[?&]hero=(\w+)/) || [])[1];
+  let k = q; if (!k) try { k = localStorage.getItem("hero-kind"); } catch (e) {}
+  return HERO_KINDS.some(h => h[0] === k) ? k : "trail";
+}
+function heroLinks() {
+  return `<div class="qlinks">
+          <a class="qlink" href="mailto:${EMAIL}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</a>
+          <a class="qlink" href="${LINKEDIN}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-2 2"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-4 4a3.5 3.5 0 0 0 5 5l2-2"/></svg>LinkedIn</a>
+          <a class="qlink" href="${INSTAGRAM}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a>
+          <span class="qlink qsplit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg><a href="${RESUME_VIEW}" target="_blank" rel="noopener">Résumé</a><i>·</i><a href="${RESUME_PDF}" target="_blank" rel="noopener">PDF</a></span>
+        </div>`;
+}
+const heroStatus = () => `<p class="hero-status"><i aria-hidden="true"></i>${HERO_STATUS}</p>`;
+const heroPortrait = () => `<div class="portrait-wrap"><figure class="ascii-reveal" id="portrait" aria-label="Portrait of Jack Walker, revealed as you move across it"></figure></div>`;
+const heroCue = t => `<a class="hero-cue" href="#projects"><span>${t}</span><i aria-hidden="true"></i></a>`;
+const heroWords = t => t.split(" ").map((w, i) => `<span class="w" style="--i:${i}">${w === "understandable" ? `<span class="und">${w}<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C 40 3, 80 11, 120 6 S 180 4, 198 7"/></svg></span>` : w}</span>`).join(" ");
+
+function heroHTML(kind) {
+  if (kind === "trail") return `<section class="intro jh hero-trail" data-hero="trail">
+      <canvas class="trail-cv" aria-hidden="true"></canvas>
+      <div class="hero-in has-portrait">
+        <div class="intro-text">${heroStatus()}
+          <h1 class="big-name" id="big-name" aria-label="Jack Walker">Jack Walker</h1>
+          <p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}
+        </div>${heroPortrait()}
+      </div>${heroCue("Start the trail")}
+    </section>`;
+  if (kind === "cover") {
+    const lines = ["quarters", "amazon-music", "stewart-title", "national-park-service"].map(id => ALL.find(p => p.id === id)).filter(Boolean);
+    return `<section class="intro jh hero-cover" data-hero="cover">
+      <div class="cv-mast"><span>Portfolio</span><span>Savannah, GA · Dallas, TX</span></div>
+      <div class="cv-stage">
+        <h1 class="cv-name" aria-label="Jack Walker"><span class="cv-l cv-l1"><span>Jack</span></span><span class="cv-l cv-l2"><span>Walker</span></span></h1>
+        <figure class="cv-photo"><div class="cv-print">${media("jack-walker-headshot", "Portrait of Jack Walker", true)}</div></figure>
+      </div>
+      <div class="cv-foot">
+        <div class="cv-deck">${heroStatus()}<p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}</div>
+        <nav class="cv-lines" aria-label="Featured work"><h2>Featured work</h2><ol>${lines.map((p, i) => `<li style="--i:${i}">${p.locked ? `<div class="cv-li locked">` : `<a class="cv-li" href="#${p.id}">`}<b>${esc(p.title)}</b><span>${esc(p.meta)}</span>${p.locked ? "</div>" : "</a>"}</li>`).join("")}</ol></nav>
+      </div>
+    </section>`;
+  }
+  if (kind === "window") return `<section class="intro jh hero-window" data-hero="window">
+      ${heroStatus()}
+      <h1 class="win-name" aria-label="Jack Walker"><span class="win-l win-a" aria-hidden="true">Jack Walker</span><span class="win-l win-b" aria-hidden="true">Jack Walker</span><span class="win-ghost" aria-hidden="true">Jack Walker</span></h1>
+      <div class="win-row">
+        <div class="intro-text"><p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}</div>
+        <div class="win-side">${heroPortrait()}<a class="win-now" href="${HERO_FILLS[0][2]}"><span>In the letters</span><b>${HERO_FILLS[0][1]}</b><i aria-hidden="true">→</i></a></div>
+      </div>
+    </section>`;
+  return `<section class="intro jh hero-motion has-portrait" data-hero="motion">
+      <canvas class="dots-cv" aria-hidden="true"></canvas>
+      <div class="intro-text">${heroStatus()}
+        <h1 class="big-name" id="big-name" aria-label="Jack Walker">Jack Walker</h1>
+        <p class="intro-sub">${heroWords(HERO_SUB)}</p><p class="m-bio">${HERO_BIO}</p>${heroLinks()}
+      </div>${heroPortrait()}${heroCue("Scroll to see the work")}
+    </section>`;
+}
+function heroPicker(kind) {
+  return `<div class="hero-pick" role="group" aria-label="Header idea"><span>Header idea</span>${HERO_KINDS.map(([k, l]) => `<button type="button" data-hero="${k}" aria-pressed="${k === kind}">${l}</button>`).join("")}</div>`;
+}
+
+let heroStops = [];
+function initHero() {
+  heroStops.forEach(f => f()); heroStops = [];
+  const h = document.querySelector("#app .jh");
+  document.body.classList.toggle("hero-home", !!h);
+  if (!h) return;
+  const k = h.dataset.hero;
+  requestAnimationFrame(() => h.classList.add("in"));
+  if (k === "trail") heroTrail(h);
+  if (k === "cover") heroCover(h);
+  if (k === "window") heroWindow(h);
+  if (k === "motion") heroMotion(h);
+  // scroll: the header eases up and fades a little as the work comes into view
+  const onScroll = () => { const r = h.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height))); h.style.setProperty("--sp", p.toFixed(3)); };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll(); heroStops.push(() => removeEventListener("scroll", onScroll));
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".hero-pick button"); if (!b) return;
+  try { localStorage.setItem("hero-kind", b.dataset.hero); } catch (err) {}
+  if (/[?&]hero=/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/([?&])hero=\w+&?/, "$1").replace(/[?&]$/, "") + location.hash);
+  render(); scrollTo(0, 0);
+});
+
+/* 1. Trailhead: layered ASCII ridges along the bottom of the header. A green trail climbs the near ridge to the summit
+   when the page opens; the ridges shift with the pointer and settle at different speeds as you scroll. */
+function heroTrail(h) {
+  const cv = h.querySelector(".trail-cv"), g = cv.getContext("2d"), still = STILL();
+  const CW = 8, CH = 14;
+  let W, H, cols, rows, raf = 0, alive = true, t0 = performance.now(), px = 0, tx = 0, sp = 0, ink, link, dark, peakX, trail = [];
+  const ridge = (layer, x) => { // height in rows, for column x (fractional OK)
+    const u = x / cols;
+    if (layer === 0) return rows * (.55 + .16 * fbm(u * 3.2 + 11, 1.7) + .1 * Math.sin(u * 5.5 + 1));
+    if (layer === 1) return rows * (.36 + .2 * fbm(u * 4.4 + 3, 4.2) + .06 * Math.sin(u * 9 + 2));
+    const d = (u - peakX) / .16; // the near ridge carries the main summit
+    return rows * (.16 + .1 * fbm(u * 6 + 7, 8.5) + .6 * Math.exp(-Math.abs(d) * 1.9) + .04 * Math.sin(u * 14));
+  };
+  const size = () => {
+    W = cv.clientWidth; H = cv.clientHeight; const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cols = Math.ceil(W / CW); rows = Math.ceil(H / CH);
+    peakX = W > 900 ? .56 : .62;
+    const cs = getComputedStyle(h); ink = cs.color; link = getComputedStyle(document.documentElement).getPropertyValue("--link").trim();
+    dark = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255]).slice(0, 3).reduce((a, b) => a + +b, 0) < 300;
+    // the trail: up the near ridge from the left foothills to the summit, one point per column
+    trail = []; const x0 = Math.round(cols * (peakX - .3)), x1 = Math.round(cols * peakX);
+    let best = x1; for (let x = x1 - 6; x <= x1 + 6; x++) if (ridge(2, x) > ridge(2, best)) best = x;
+    for (let x = x0; x <= best; x++) trail.push(x);
+    kick();
+  };
+  const draw = now => {
+    const k = still ? 1 : Math.min(1, (now - t0 - 500) / 2600), shown = Math.max(0, Math.floor(trail.length * (1 - Math.pow(1 - Math.max(0, k), 2.2))));
+    g.clearRect(0, 0, W, H); g.font = `700 ${CH - 2}px ui-monospace, Menlo, Consolas, monospace`; g.textBaseline = "top";
+    tx += (px - tx) * .08;
+    const FILL = [".", ":", "=*#"], EDGE_A = [.28, .45, .85], FILL_A = [.13, .2, .3];
+    // stars in the dark sky
+    if (dark) for (let i = 0; i < 70; i++) { const sx = (i * 97.3) % cols, sy = (i * 37.7) % (rows * .55), tw = .3 + .7 * Math.abs(Math.sin(now / 900 + i));
+      g.globalAlpha = .35 * tw; g.fillStyle = ink; g.fillText(i % 7 ? "·" : "*", sx * CW, sy * CH); }
+    // ridge tops per layer and column, shifted by the pointer and lifted by scroll (nearer layers move more)
+    const tops = [0, 1, 2].map(L => { const sh = tx * (L + 1) * 1.6, lift = sp * rows * (.06 + L * .1); return Array.from({ length: cols + 2 }, (_, x) => rows - ridge(L, x - 1 + sh) + lift); });
+    g.fillStyle = ink;
+    for (let L = 0; L < 3; L++) for (let x = 0; x < cols; x++) {
+      const T = tops[L], top = T[x + 1], y0 = Math.max(0, Math.round(top)), s = T[x] - T[x + 2];
+      let yEnd = rows; for (let M = L + 1; M < 3; M++) yEnd = Math.min(yEnd, Math.round(tops[M][x + 1])); // nearer ridges cover farther ones
+      for (let y = y0; y < yEnd; y++) {
+        let ch;
+        if (y === y0) { ch = s > .7 ? "/" : s < -.7 ? "\\" : "_"; g.globalAlpha = EDGE_A[L]; }
+        else { if ((x + y * 2) % (L === 2 ? 2 : 3)) continue; const f = FILL[L]; ch = f[(x * 7 + y * 3) % f.length]; g.globalAlpha = FILL_A[L] * (1 - (y - y0) / (rows * 1.4)); }
+        g.fillText(ch, x * CW, y * CH);
+      }
+    }
+    // the trail, drawn on the near ridge's surface, with a walker at its head and a flag at the summit
+    g.fillStyle = link;
+    for (let i = 0; i < shown; i++) { const x = trail[i], y = Math.round(tops[2][x + 1]) - 1; g.globalAlpha = 1; g.fillText(i % 3 ? ":" : ".", x * CW, y * CH); }
+    if (shown) {
+      const last = trail[Math.min(trail.length - 1, shown)], y = Math.round(tops[2][last + 1]) - 2;
+      g.globalAlpha = 1; g.fillStyle = link; g.font = `800 ${CH}px ui-monospace, Menlo, Consolas, monospace`;
+      if (shown >= trail.length - 1) { g.fillText("|>", last * CW, (y - 1) * CH); } else g.fillText("@", last * CW, y * CH);
+    }
+    g.globalAlpha = 1;
+    return k < 1 || Math.abs(px - tx) > .01 || dark;
+  };
+  let vis = true;
+  const loop = now => { raf = 0; if (!alive) return; if (draw(now) && vis) raf = requestAnimationFrame(loop); };
+  const kick = () => { if (!raf && alive) raf = requestAnimationFrame(loop); };
+  const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }); io.observe(cv); heroStops.push(() => io.disconnect());
+  const onMove = e => { px = (e.clientX / innerWidth - .5) * 2; kick(); };
+  const onScroll = () => { sp = Math.max(0, Math.min(1, -h.getBoundingClientRect().top / h.offsetHeight)); kick(); };
+  addEventListener("pointermove", onMove, { passive: true }); addEventListener("scroll", onScroll, { passive: true });
+  const ro = new ResizeObserver(size); ro.observe(cv);
+  const mo = new MutationObserver(size); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); removeEventListener("pointermove", onMove); removeEventListener("scroll", onScroll); });
+}
+
+/* 2. Cover: an editorial cover. The name is set huge on two lines with the photo pinned between them; the lines slide
+   up into place, the photo drops in, and as you scroll the two halves of the name part like a cover opening. */
+function heroCover(h) {
+  const ph = h.querySelector(".cv-print");
+  if (ph && !STILL()) { const t = new TiltCard(ph); heroStops.push(() => t.destroy()); }
+}
+
+/* 3. Window: the name is cut out of the work. Project images fill the letters and cross-fade every few seconds; the
+   pointer pans the image inside the letters, and the link under the portrait says what you're looking at. */
+function heroWindow(h) {
+  const a = h.querySelector(".win-a"), b = h.querySelector(".win-b"), now = h.querySelector(".win-now"), name = h.querySelector(".win-name");
+  let i = 0, top = a, alive = true, timer = 0, px = 50, py = 50, tpx = 50, tpy = 50, raf = 0;
+  const set = (el, n) => { const [key] = HERO_FILLS[n]; el.style.backgroundImage = `url("${ASSETS[key]}")`; };
+  HERO_FILLS.forEach(([key]) => { const im = new Image(); im.src = ASSETS[key]; }); // warm the cache so fades never flash
+  set(a, 0); set(b, 1); b.style.opacity = 0;
+  const step = () => {
+    if (!alive) return; i = (i + 1) % HERO_FILLS.length;
+    const under = top === a ? b : a; set(under, i); under.style.opacity = 1; top.style.opacity = 0; top = under;
+    const [, label, href] = HERO_FILLS[i]; now.setAttribute("href", PATHS ? routeHref(href.slice(1)) : href); now.querySelector("b").textContent = label;
+    now.classList.remove("tick"); void now.offsetWidth; now.classList.add("tick");
+  };
+  const run = () => { clearInterval(timer); if (!STILL()) timer = setInterval(step, 3200); };
+  run();
+  const pan = () => { raf = 0; px += (tpx - px) * .08; py += (tpy - py) * .08; name.style.setProperty("--px", px.toFixed(2) + "%"); name.style.setProperty("--py", py.toFixed(2) + "%"); if (Math.abs(tpx - px) + Math.abs(tpy - py) > .1) raf = requestAnimationFrame(pan); };
+  name.addEventListener("pointerenter", () => clearInterval(timer));
+  name.addEventListener("pointermove", e => { const r = name.getBoundingClientRect(); tpx = (e.clientX - r.left) / r.width * 100; tpy = (e.clientY - r.top) / r.height * 100; if (!raf) raf = requestAnimationFrame(pan); });
+  name.addEventListener("pointerleave", () => { tpx = tpy = 50; if (!raf) raf = requestAnimationFrame(pan); run(); });
+  name.addEventListener("click", () => now.click());
+  heroStops.push(() => { alive = false; clearInterval(timer); cancelAnimationFrame(raf); });
+}
+
+/* 4. Motion: the current header, choreographed. Lines arrive in sequence, "understandable" gets a hand-drawn underline,
+   and a field of dots behind it leans toward the pointer and lights up green near it. */
+function heroMotion(h) {
+  const cv = h.querySelector(".dots-cv"), g = cv.getContext("2d"), GAP = 26, R = 150;
+  let W, H, raf = 0, alive = true, px = -999, py = -999, cx = -999, cy = -999, ink, link, t0 = performance.now();
+  const size = () => { W = cv.clientWidth; H = cv.clientHeight; const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ink = getComputedStyle(h).color; link = getComputedStyle(document.documentElement).getPropertyValue("--link").trim(); kick(); };
+  const draw = now => {
+    cx = cx < -900 ? px : cx + (px - cx) * .15; cy = cy < -900 ? py : cy + (py - cy) * .15;
+    g.clearRect(0, 0, W, H); const k = Math.min(1, (now - t0) / 1400), busy = k < 1 || Math.hypot(px - cx, py - cy) > .5;
+    for (let y = GAP / 2; y < H; y += GAP) for (let x = GAP / 2; x < W; x += GAP) {
+      const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy), f = px < -900 ? 0 : Math.max(0, 1 - d / R);
+      const wave = Math.max(0, Math.min(1, k * 2.2 - (x + y) / (W + H)));
+      const ox = f ? -dx / (d || 1) * f * 10 : 0, oy = f ? -dy / (d || 1) * f * 10 : 0;
+      g.globalAlpha = (.18 + f * .8) * wave; g.fillStyle = f > .35 ? link : ink;
+      g.beginPath(); g.arc(x + ox, y + oy, 1.1 + f * 2.2, 0, 6.283); g.fill();
+    }
+    g.globalAlpha = 1; return busy;
+  };
+  const loop = now => { raf = 0; if (alive && draw(now)) raf = requestAnimationFrame(loop); };
+  const kick = () => { if (!raf && alive) raf = requestAnimationFrame(loop); };
+  const onMove = e => { const r = cv.getBoundingClientRect(); px = e.clientX - r.left; py = e.clientY - r.top; if (py < -40 || py > H + 40) px = py = -999; kick(); };
+  addEventListener("pointermove", onMove, { passive: true });
+  const ro = new ResizeObserver(size); ro.observe(cv);
+  const mo = new MutationObserver(size); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); removeEventListener("pointermove", onMove); });
 }
 
 function viewCase(p) {
@@ -3895,6 +4229,7 @@ function render() {
   // pages marked tilt: every photo gets the About headshot's hover (tilt toward the pointer, lift, glare)
   if (p && p.tilt) document.querySelectorAll("#app .cs-body figure .img").forEach(el => { el.classList.add("tiltcard"); pageTilts.push(new TiltCard(el, { flat: true })); });
   initNameFx();
+  initHero();
   if (p && p.proto) mountProto(p.proto);
   initBux();
   initHomeLinks();
