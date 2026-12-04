@@ -1169,12 +1169,12 @@ body.dash-mode main.wrap { padding-block: 24px 72px; }
 .kpi .viz { height: 26px; margin-top: 8px; display: flex; align-items: flex-end; gap: 6px; }
 .meter { position: relative; width: 100%; height: 8px; border-radius: 99px; background: var(--track); overflow: hidden; align-self: center; }
 .meter span { position: absolute; inset: 0 auto 0 0; width: var(--v); border-radius: 99px; background: var(--link); transform-origin: left; animation: barGrow 1.1s cubic-bezier(.2, .8, .2, 1) both .2s; }
-.spark { display: flex; align-items: flex-end; gap: 8px; height: 34px; }
-.spark span { position: relative; width: 20px; height: var(--h); min-height: 2px; background: var(--link); border-radius: 3px 3px 0 0; transform-origin: bottom; animation: colGrow .9s cubic-bezier(.2, .8, .2, 1) both calc(.2s + var(--i) * 80ms); }
+.spark { display: flex; align-items: flex-end; gap: 6px; height: 26px; }
+.spark span { position: relative; width: 14px; height: var(--h); min-height: 2px; background: var(--link); border-radius: 3px 3px 0 0; transform-origin: bottom; animation: colGrow .9s cubic-bezier(.2, .8, .2, 1) both calc(.2s + var(--i) * 80ms); }
 .spark span.ghost { background: none; box-shadow: inset 0 0 0 1.5px var(--link); }
 .spark span.zero { background: var(--track); }
 .spark em { font: 600 10.5px ui-monospace, Menlo, monospace; color: var(--muted); font-style: normal; position: absolute; top: 100%; left: 50%; translate: -50% 3px; }
-.kpi .spark { margin: 8px 0 14px; }
+.kpi .spark { margin-bottom: 14px; }
 .ticks { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; width: 100%; align-self: center; }
 .ticks span { height: 18px; border-radius: 4px; background: var(--link); animation: colGrow .5s cubic-bezier(.2, .8, .2, 1) both calc(.2s + var(--i) * 60ms); transform-origin: bottom; }
 @keyframes barGrow { from { transform: scaleX(0); } }
@@ -1226,7 +1226,7 @@ a.tl-row:hover .tl-lab b { color: var(--link); }
 
 /* in progress + more work */
 .prog { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); }
-.pn-h + .prog { border-top: 0; padding-top: 0; }
+.prog:first-of-type { border-top: 0; padding-top: 0; }
 .prog h3 { font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .prog p { font-size: 14.5px; color: var(--muted); margin: 0; text-wrap: balance; }
 .prog .meta { font-size: 13px; color: var(--muted); }
@@ -1326,32 +1326,6 @@ a.tl-row:hover .tl-lab b { color: var(--link); }
   .seg { width: 100%; justify-content: space-between; }
   .seg button { padding: 7px 10px; }
   .dfilter .hint { display: none; }
-}
-/* ticker: the case studies' figures on a slow loop, like a market strip. Pauses on hover; static with reduced motion */
-.ticker { display: flex; overflow: hidden; padding: 0; border-radius: 12px; -webkit-mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
-.tk-run { display: flex; flex: none; animation: tkScroll 70s linear infinite; }
-.ticker:hover .tk-run { animation-play-state: paused; }
-@keyframes tkScroll { to { transform: translateX(-100%); } }
-.tk { display: inline-flex; align-items: baseline; gap: 8px; padding: 12px 22px; white-space: nowrap; border-right: 1px solid var(--line); font-size: 13.5px; cursor: default; }
-.tk em { font-style: normal; color: var(--muted); font-weight: 500; }
-.tk b { font-weight: 700; font-variant-numeric: tabular-nums; }
-.tk i { font-style: normal; font-weight: 700; color: var(--link); font-size: 12.5px; }
-.tk small { font: 600 11.5px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
-.tk:hover b { color: var(--link); }
-@media (prefers-reduced-motion: reduce) { .ticker { overflow-x: auto; } .tk-run { animation: none; } .tk-run[aria-hidden] { display: none; } }
-@media (max-width: 1180px) and (min-width: 701px) {
-  .kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .kpi:nth-child(-n + 3) { grid-column: span 2; }
-  .kpi:nth-child(n + 4) { grid-column: span 3; }
-}
-@media (max-width: 980px) and (min-width: 701px) {
-  .dash-me { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); grid-template-rows: auto; align-items: end; }
-  .dash-me .ascii-reveal { justify-self: start; }
-  .dash-me .me-foot { flex-direction: column; align-items: start; gap: 16px; padding-bottom: 8px; }
-  .dash-me .me-foot div:last-child { text-align: left; }
-  .dcol { grid-template-columns: 1fr 1fr; }
-  .dcol > :first-child { grid-column: span 2; }
-  .dash > .pn.s4[aria-labelledby="h-q"], .dash > .pn.s4[aria-labelledby="h-t"] { grid-column: span 6; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tl-bar, .meter span, .spark span, .ticks span, .hb .bar i, .db-plot .seg2 { animation: none; }
@@ -2697,19 +2671,6 @@ const DASH_RES = [
   ["19", "Participants tested", "Bandcamp usability study", "#beyond-ux/fridge-research", "bandcamp-testing"],
   ["10", "Interviews", "Quarters", "#quarters", "quarters"]
 ];
-const DASH_TICK = [ // [label, value, change, source, pid]: figures quoted from the case studies
-  ["SUS", "87.5", "▲ 6.8", "Quarters", "quarters"], ["NPS", "+71", "▲ 28", "Quarters", "quarters"],
-  ["Key tasks completed", "9/9", "", "Bandcamp", "bandcamp-testing"], ["Usability problems found", "3", "", "Bandcamp", "bandcamp-testing"],
-  ["Unique insights", "1000+", "", "The Ideal Fridge", ""], ["Core insights", "10", "", "The Ideal Fridge", ""],
-  ["Survey responses", "70+", "", "Quarters", "quarters"], ["U.S. households with roommates", "6.8M", "", "Quarters research", "quarters"],
-  ["Bill-splitting app market", "$612M", "▲ 7.1% a year", "Quarters research", "quarters"], ["GPA", "3.83", "", "SCAD", ""],
-  ["Next peak", "8,751 ft", "", "Guadalupe Peak", ""]
-];
-function dashTicker() {
-  const item = ([l, v, d, src, pid]) => `<span class="tk"${pid ? ` data-trace="${pid}"` : ""}><em>${esc(l)}</em><b>${esc(v)}</b>${d ? `<i>${esc(d)}</i>` : ""}<small>${esc(src)}</small></span>`;
-  const run = DASH_TICK.map(item).join("");
-  return `<section class="pn ticker s12" aria-label="Figures from the case studies"><div class="tk-run">${run}</div><div class="tk-run" aria-hidden="true">${run}</div></section>`;
-}
 const ARROW_R = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const dAttr = r => `data-pid="${r.pid}" data-yr="${dashYears(r).join(" ")}"`;
 const pidAttr = id => { const r = DASH_TL.find(x => x.pid === id); return r ? dAttr(r) : ""; };
@@ -2745,7 +2706,7 @@ function dashKpis() {
   return `<section class="pn kpis s12" aria-label="Highlights">
       <div class="kpi"><span class="kl">Case studies</span><b id="kpi-cases">${DASH_CASES.length}</b><span class="kf" id="kpi-cases-f">plus ${nIP} in progress</span><div class="spark" aria-hidden="true">${spark}</div></div>
       <div class="kpi"><span class="kl">GPA</span><b>3.83</b><span class="kf">Dean's Honor List, SCAD</span><div class="viz"><div class="meter" data-tip="GPA|3.83 of 4.0"><span style="--v:${(3.83 / 4 * 100).toFixed(1)}%"></span></div></div></div>
-      <div class="kpi"><span class="kl">Graduating</span><b class="nocount">May 2027</b><span class="kf">BFA, UX Design${left ? ` · ${left} month${left === 1 ? "" : "s"} to go` : ""}</span><div class="viz"><div class="meter" data-tip="BFA progress|${Math.round(done * 100)}% of the way from Sep 2023 to May 2027"><span style="--v:${(done * 100).toFixed(1)}%"></span></div></div></div>
+      <div class="kpi"><span class="kl">Graduating</span><b>May 2027</b><span class="kf">BFA, UX Design${left ? ` · ${left} month${left === 1 ? "" : "s"} to go` : ""}</span><div class="viz"><div class="meter" data-tip="BFA progress|${Math.round(done * 100)}% of the way from Sep 2023 to May 2027"><span style="--v:${(done * 100).toFixed(1)}%"></span></div></div></div>
       <div class="kpi" ${pidAttr("bandcamp-testing")} data-trace="bandcamp-testing"><span class="kl">Task completion</span><b>9/9</b><span class="kf">testers finished every key task on the Bandcamp redesign</span><div class="viz"><div class="ticks" data-tip="Bandcamp redesign|9 of 9 testers completed every key task">${Array.from({ length: 9 }, (_, i) => `<span style="--i:${i}"></span>`).join("")}</div></div></div>
       <div class="kpi" ${pidAttr("quarters")} data-trace="quarters"><span class="kl">SUS score</span><b>87.5</b><span class="kf"><span class="up">↑ 6.8</span> from 80.7, Quarters usability round 2</span><div class="viz"><div class="meter" data-tip="Quarters SUS|80.7 in round 1, 87.5 in round 2 (out of 100)"><span style="--v:87.5%"></span></div></div></div>
     </section>`;
@@ -2789,9 +2750,8 @@ function viewHome() {
     </section>
     <section class="pn dash-me s4" aria-label="Portrait">
       <figure class="ascii-reveal" id="portrait" aria-label="Portrait of Jack Walker, revealed as you move across it"></figure>
-      <div class="me-foot"><div><b>Savannah, GA · Dallas, TX</b>Based in</div><div><b id="dash-clock">&nbsp;</b>Savannah time</div></div>
+      <div class="me-foot"><div><b>Savannah, GA · Dallas, TX</b>Based in</div><div><b id="dash-clock">&nbsp;</b>Local time in Savannah</div></div>
     </section>
-    ${dashTicker()}
     <div class="dfilter">
       <div class="seg" role="group" aria-label="Filter by year"><span class="seg-l">Year</span>${["All", 2024, 2025, 2026, 2027].map(y => `<button type="button" data-year="${y}" aria-pressed="${y === "All"}">${y}</button>`).join("")}</div>
       <span class="hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z"/></svg>Hover any row, bar or chip to trace a project across the page</span>
@@ -3537,7 +3497,7 @@ function scrambleIn(root) {
 /* Stats count in: the first time a figure scrolls into view, it counts up from zero to its value,
    keeping its prefix and suffix (+71, 87.5, 9/9, 72%, $612M). */
 function initCountIn() {
-  const els = [...document.querySelectorAll("#app .nums b, #app .fs b, #app .impact b, #app .ins b, #app .kpi b:not(.nocount), #app .rv b")].filter(b => /\d/.test(b.textContent));
+  const els = [...document.querySelectorAll("#app .nums b, #app .fs b, #app .impact b, #app .ins b")].filter(b => /\d/.test(b.textContent));
   if (!els.length || STILL() || !("IntersectionObserver" in window)) return;
   const run = b => {
     const v = b.textContent, m = v.match(/(\d[\d,]*\.?\d*)/); if (!m) return;
