@@ -1186,24 +1186,7 @@ body.hero-home { overflow-x: clip; }
 a.cv-li:hover b { color: var(--link); }
 a.cv-li:hover::after { color: var(--link); transform: translateX(4px); }
 
-/* 3. Window */
-.hero-window { display: grid; gap: 22px; padding-bottom: 72px; }
-.hero-window > .hero-status { animation: heroUp .7s .05s both; }
-.intro h1.win-name { position: relative; max-width: none; margin: 0; font-size: clamp(58px, 15.6vw, 212px); font-weight: 800; letter-spacing: -0.055em; line-height: .9; white-space: nowrap; cursor: pointer; --px: 50%; --py: 50%; animation: heroFade 1.2s .1s both; }
-.win-ghost { display: block; color: transparent; -webkit-text-stroke: 1px var(--line); padding-bottom: .06em; }
-.win-l { position: absolute; inset: 0; display: block; padding-bottom: .06em; background: center / 170% auto no-repeat; background-position: var(--px) var(--py); -webkit-background-clip: text; background-clip: text; color: transparent; transition: opacity 1.2s ease; }
-@supports not ((-webkit-background-clip: text) or (background-clip: text)) { .win-l { display: none; } .win-ghost { color: var(--ink); } }
-.win-row { display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 64px; align-items: center; }
-.hero-window .intro-text { animation: heroUp .8s .45s both; }
-.win-side { display: grid; gap: 14px; animation: heroUp .9s .3s both; }
-.win-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; }
-.win-now span { font-size: 12.5px; color: var(--muted); font-weight: 600; }
-.win-now b { grid-column: 1; font-size: 15px; }
-.win-now i { grid-column: 2; grid-row: 1 / span 2; font-style: normal; color: var(--muted); transition: transform .2s; }
-.win-now:hover { border-color: var(--link); } .win-now:hover i { color: var(--link); transform: translateX(3px); }
-.win-now.tick b { animation: heroUp .5s both; }
-
-/* 4. Motion */
+/* 3. Motion */
 .hero-motion { min-height: min(calc(100svh - 116px), 760px); align-content: center; padding-bottom: 110px; }
 .dots-cv { position: absolute; top: -56px; left: calc(50% - 50vw); width: 100vw; height: calc(100% + 56px); z-index: 0; pointer-events: none;
   -webkit-mask: linear-gradient(transparent, #000 12%, #000 75%, transparent); mask: linear-gradient(transparent, #000 12%, #000 75%, transparent); }
@@ -1213,19 +1196,18 @@ a.cv-li:hover::after { color: var(--link); transform: translateX(4px); }
 @keyframes mPortrait { from { clip-path: inset(100% 0 0 0 round 10px); transform: translateY(30px) scale(.96); } to { clip-path: inset(0 0 0 0 round 10px); } }
 .hero-motion .hero-status { animation: heroUp .7s .05s both; }
 .hero-motion .big-name { animation: heroWipe .9s .15s cubic-bezier(.2, .8, .2, 1) both; }
-.hero-motion .intro-sub .w { display: inline-block; animation: heroUp .6s calc(.4s + var(--i) * 55ms) both; }
+.hero-motion .intro-sub .w { display: inline-block; animation: heroFade .3s calc(.38s + var(--i) * 70ms) both; }
 .und { position: relative; display: inline-block; }
-.und svg { position: absolute; left: -2%; width: 104%; bottom: -.2em; height: .38em; overflow: visible; }
-.und path { fill: none; stroke: var(--link); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 230; stroke-dashoffset: 230; animation: undDraw .9s 1.05s cubic-bezier(.6, 0, .3, 1) forwards; vector-effect: non-scaling-stroke; }
-@keyframes undDraw { to { stroke-dashoffset: 0; } }
+.und::after { content: "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"; position: absolute; left: 0; top: 74%; width: 0; max-width: 100%; overflow: hidden; white-space: nowrap; font: 700 .62em/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: -.08em; color: var(--link); animation: undType 1s 1.2s steps(18) forwards; pointer-events: none; }
+@keyframes undType { to { width: 100%; } }
 .hero-motion .m-bio { animation: heroUp .7s .8s both; }
 .hero-motion .qlinks > * { animation: heroUp .6s both; }
 .hero-motion .qlinks > :nth-child(1) { animation-delay: .95s; } .hero-motion .qlinks > :nth-child(2) { animation-delay: 1.02s; } .hero-motion .qlinks > :nth-child(3) { animation-delay: 1.09s; } .hero-motion .qlinks > :nth-child(4) { animation-delay: 1.16s; }
 
 @media (max-width: 860px) {
-  .hero-trail .hero-in, .win-row { grid-template-columns: 1fr; row-gap: 28px; }
+  .hero-trail .hero-in { grid-template-columns: 1fr; row-gap: 28px; }
   .hero-trail { --mh: 240px; min-height: 0; }
-  .hero-trail .portrait-wrap, .win-side { justify-items: start; }
+  .hero-trail .portrait-wrap { justify-items: start; }
   .cv-foot { grid-template-columns: 1fr; gap: 36px; }
   .hero-motion { min-height: 0; padding-bottom: 96px; }
   .hero-cue { display: none; }
@@ -1236,11 +1218,93 @@ a.cv-li:hover::after { color: var(--link); transform: translateX(4px); }
   .hero-pick button { flex: 1; padding: 8px 6px; }
   .cv-photo { width: 34vw; left: 50%; }
   .cv-mast { font-size: 11.5px; }
-  .intro h1.win-name { white-space: normal; font-size: 27vw; line-height: .84; }
+}
+/* 5. Pass */
+.hero-pass { display: grid; grid-template-columns: minmax(0, 1fr) 380px; column-gap: 48px; align-items: center; min-height: min(calc(100svh - 116px), 780px); padding-bottom: 40px; }
+.ps-field { position: absolute; top: -56px; left: calc(50% - 50vw); width: 100vw; height: calc(100% + 56px); z-index: 0; pointer-events: none;
+  -webkit-mask: linear-gradient(transparent, #000 10%, #000 80%, transparent); mask: linear-gradient(transparent, #000 10%, #000 80%, transparent); }
+.hero-pass > .intro-text { position: relative; z-index: 1; }
+.hero-pass .hero-status { animation: heroUp .7s .05s both; } .hero-pass .big-name { animation: heroWipe .9s .15s cubic-bezier(.2, .8, .2, 1) both; }
+.hero-pass .intro-sub, .hero-pass .intro-text > p:not([class]), .hero-pass .qlinks { animation: heroUp .7s .45s both; }
+.ps-stage { position: relative; z-index: 1; height: 600px; margin-top: -56px; perspective: 1300px; }
+.ps-rope { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.pass { position: absolute; left: 0; top: 0; width: 250px; height: 360px; transform-origin: 50% 0; transform-style: preserve-3d; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform; }
+.pass.held { cursor: grabbing; }
+.ps-face { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #FDFFF8; color: #161917; border: 1px solid rgba(0, 0, 0, .1); box-shadow: 0 2px 4px rgba(0, 0, 0, .08), 0 30px 60px -10px rgba(0, 0, 0, .32); display: flex; flex-direction: column; padding: 30px 20px 18px; gap: 6px; }
+.ps-back { transform: rotateY(180deg); background: #0D0D0D; color: #ECECEC; align-items: center; justify-content: center; gap: 12px; }
+.ps-slot { position: absolute; top: 10px; left: 50%; width: 46px; height: 7px; translate: -50% 0; border-radius: 9px; background: color-mix(in srgb, currentColor 14%, transparent); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .25); }
+.ps-top { display: flex; align-items: center; gap: 8px; font: 700 12px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; }
+.ps-logo { width: 14px; height: 18px; } .ps-logo .bk { fill: #161917; } .ps-logo .bg { fill: #007F3F; }
+.ps-photo { margin: 8px 0 6px; aspect-ratio: 1.15; border-radius: 10px; overflow: hidden; background: #E9ECEA; }
+.ps-photo img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.ps-name { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; }
+.ps-role { font-size: 14px; font-weight: 600; color: #007F3F; }
+.ps-meta { margin: auto 0 0; display: grid; gap: 3px; font-size: 11.5px; }
+.ps-meta div { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid rgba(0, 0, 0, .08); padding-top: 3px; }
+.ps-meta dt { color: #5C655F; } .ps-meta dd { margin: 0; font-weight: 600; text-align: right; }
+.ps-print { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; background: #FDFFF8; font: 600 12px ui-monospace, Menlo, monospace; color: #5C655F; transition: opacity .5s; }
+.ps-print b { font: 800 44px ui-monospace, Menlo, monospace; color: #161917; }
+.ps-print.done { opacity: 0; pointer-events: none; }
+.ps-ascii { margin: 0; font: 700 4.6px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0; color: #ECECEC; white-space: pre; }
+.ps-back p { margin: 0; font: 600 11.5px var(--font); color: #35C280; text-align: center; padding: 0 10px; }
+.ps-flip { position: absolute; left: 50%; bottom: 0; translate: -50% 0; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font: 600 13.5px var(--font); }
+.ps-flip:hover { border-color: var(--link); color: var(--link); }
+
+/* 6. Glyph */
+.hero-glyph { grid-template-columns: minmax(0, 1fr) 400px; min-height: min(calc(100svh - 116px), 720px); align-content: center; }
+.hero-glyph .hero-status { animation: heroUp .7s .05s both; } .hero-glyph .big-name { animation: heroWipe .9s .15s cubic-bezier(.2, .8, .2, 1) both; }
+.hero-glyph .intro-sub, .hero-glyph .intro-text > p:not([class]), .hero-glyph .qlinks { animation: heroUp .7s .45s both; }
+.gl-wrap { margin: 0; display: grid; gap: 8px; justify-items: center; }
+.gl-cv { width: 400px; height: 440px; max-width: 100%; cursor: crosshair; touch-action: pan-y; }
+.gl-wrap figcaption { font-size: 12px; color: var(--muted); }
+
+/* 7. Reel */
+.hero-reel { display: grid; gap: 34px; padding-bottom: 64px; }
+.rl-top { display: grid; grid-template-columns: minmax(0, 1fr) 240px; column-gap: 56px; align-items: center; }
+.rl-top .ascii-reveal { max-width: 240px; }
+.hero-reel .hero-status { animation: heroUp .7s .05s both; } .hero-reel .big-name { animation: heroWipe .9s .15s cubic-bezier(.2, .8, .2, 1) both; }
+.hero-reel .intro-sub, .hero-reel .intro-text > p:not([class]), .hero-reel .qlinks { animation: heroUp .7s .45s both; }
+.rl-stage { position: relative; height: clamp(300px, 46vw, 540px); border-radius: 14px; overflow: hidden; background: #0D0D0D; outline-offset: 4px; touch-action: pan-y; }
+.rl-slide { position: absolute; inset: 0; display: block; visibility: hidden; }
+.rl-slide.on, .rl-slide.next { visibility: visible; } .rl-slide.next { z-index: 1; }
+.rl-slide img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 6s ease-out; }
+.rl-slide.on img { transform: scale(1.04); }
+.rl-band { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+.rl-cap { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; gap: 2px; padding: 80px 26px 22px; color: #fff; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); pointer-events: none; }
+.rl-n { font-size: 12.5px; opacity: .8; }
+.rl-title { font-size: clamp(34px, 5.5vw, 72px); font-weight: 800; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; }
+.rl-meta { font-size: 14.5px; opacity: .85; }
+.rl-ctrl { position: absolute; right: 18px; bottom: 20px; z-index: 4; display: flex; gap: 8px; }
+.rl-ctrl button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35); background: rgba(13, 13, 13, .45); color: #fff; font-size: 17px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.rl-ctrl button:hover { border-color: #35C280; color: #35C280; }
+.rl-load { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: #0D0D0D; }
+.rl-load b { position: relative; z-index: 6; font-size: clamp(54px, 9vw, 110px); color: #ECECEC; font-weight: 800; }
+
+/* 8. Dither */
+.hero-dither { min-height: min(calc(100svh - 116px), 820px); padding-bottom: 210px; display: block; }
+.dt-cv { position: absolute; top: -56px; left: calc(50% - 50vw); width: 100vw; height: calc(100% + 56px); z-index: 0; image-rendering: pixelated; }
+.hero-dither .hero-in { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: center; column-gap: 64px; padding-top: 20px; }
+.hero-dither .hero-status { animation: heroUp .7s .05s both; } .hero-dither .big-name { animation: heroWipe .9s .15s cubic-bezier(.2, .8, .2, 1) both; }
+.hero-dither .intro-sub, .hero-dither .intro-text > p:not([class]), .hero-dither .qlinks { animation: heroUp .7s .45s both; }
+.dt-beacons { position: absolute; top: -56px; left: calc(50% - 50vw); width: 100vw; height: calc(100% + 56px); z-index: 2; pointer-events: none; }
+.dt-beacon { position: absolute; translate: -50% -100%; display: grid; justify-items: center; gap: 4px; pointer-events: auto; color: var(--ink); text-decoration: none; animation: heroUp .6s both 1.4s; }
+.dt-beacon i { width: 6px; height: 22px; background: var(--link); box-shadow: 0 -6px 0 -1px var(--link); position: relative; }
+.dt-beacon i::before { content: ""; position: absolute; left: 50%; top: -8px; width: 14px; height: 14px; translate: -50% 0; border-radius: 50%; background: color-mix(in srgb, var(--link) 35%, transparent); animation: dtPing 2s ease-out infinite; }
+@keyframes dtPing { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+.dt-beacon span { order: -1; padding: 3px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font: 600 12.5px var(--font); white-space: nowrap; opacity: .9; transition: opacity .2s, border-color .2s, color .2s; }
+.dt-beacon:hover span, .dt-beacon:focus-visible span { opacity: 1; border-color: var(--link); color: var(--link); }
+
+@media (max-width: 860px) {
+  .hero-pass, .hero-glyph, .rl-top, .hero-dither .hero-in { grid-template-columns: 1fr; }
+  .ps-stage { height: 520px; margin-top: 0; }
+  .gl-cv { width: min(400px, 100%); height: 400px; }
+  .rl-top .portrait-wrap { display: none; }
+  .hero-dither { padding-bottom: 300px; }
+  .hero-dither .portrait-wrap { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .jh *, .jh { animation: none !important; }
-  .und path { stroke-dashoffset: 0; }
+  .und::after { width: 100%; }
   .cv-l1, .cv-l2, .cv-photo, .hero-motion .intro-text, .hero-motion .portrait-wrap { translate: none; }
   .cv-photo { translate: -50% -50%; rotate: -5deg; }
 }
@@ -2528,17 +2592,12 @@ function viewHome(three = false) {
 }
 
 /* ---------- Header ideas (v2) ----------
-   Four takes on the home page header, switchable from the picker at the bottom left (or ?hero=trail|cover|window|motion).
+   Seven takes on the home page header, switchable from the picker at the bottom left (or ?hero=trail|cover|motion|pass|glyph|reel|dither).
    Every word is from the existing header; the images and links are the site's own. */
-const HERO_KINDS = [["trail", "Trailhead"], ["cover", "Cover"], ["window", "Window"], ["motion", "Motion"]];
+const HERO_KINDS = [["trail", "Trailhead"], ["cover", "Cover"], ["motion", "Motion"], ["pass", "Pass"], ["glyph", "Glyph"], ["reel", "Reel"], ["dither", "Dither"]];
 const HERO_STATUS = "Open to UX design roles · Winter 2026–27";
 const HERO_SUB = "Designing new experiences in understandable ways.";
 const HERO_BIO = "I'm a UX designer finishing my BFA in UX Design at SCAD in May 2027. Most recently I redesigned title production software as a UX/UI design intern at Stewart Title.";
-const HERO_FILLS = [ // the Window header fills the name with these, in turn
-  ["cover-amazon-music", "Amazon Music", "#amazon-music"], ["nps-real", "National Park Service", "#national-park-service"],
-  ["gd-chloris", "Graphic design", "#beyond-ux/graphic-design"], ["bc-cover", "Bandcamp usability research", "#beyond-ux/fridge-research"],
-  ["arc-cover", "Arc’teryx report book", "#beyond-ux/graphic-design"], ["gd-hwy-poster", "Highway Gothic poster", "#beyond-ux/graphic-design"]
-];
 function heroKind() {
   const q = (location.search.match(/[?&]hero=(\w+)/) || [])[1];
   let k = q; if (!k) try { k = localStorage.getItem("hero-kind"); } catch (e) {}
@@ -2555,9 +2614,10 @@ function heroLinks() {
 const heroStatus = () => `<p class="hero-status"><i aria-hidden="true"></i>${HERO_STATUS}</p>`;
 const heroPortrait = () => `<div class="portrait-wrap"><figure class="ascii-reveal" id="portrait" aria-label="Portrait of Jack Walker, revealed as you move across it"></figure></div>`;
 const heroCue = t => `<a class="hero-cue" href="#projects"><span>${t}</span><i aria-hidden="true"></i></a>`;
-const heroWords = t => t.split(" ").map((w, i) => `<span class="w" style="--i:${i}">${w === "understandable" ? `<span class="und">${w}<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M2 8 C 40 3, 80 11, 120 6 S 180 4, 198 7"/></svg></span>` : w}</span>`).join(" ");
+const heroWords = t => t.split(" ").map((w, i) => w === "understandable" ? `<span class="w und" style="--i:${i}">${w}</span>` : `<span class="w" style="--i:${i}">${w}</span>`).join(" ");
 
 function heroHTML(kind) {
+  if (["pass", "glyph", "reel", "dither"].includes(kind)) return heroExtra(kind);
   if (kind === "trail") return `<section class="intro jh hero-trail" data-hero="trail">
       <canvas class="trail-cv" aria-hidden="true"></canvas>
       <div class="hero-in has-portrait">
@@ -2581,14 +2641,6 @@ function heroHTML(kind) {
       </div>
     </section>`;
   }
-  if (kind === "window") return `<section class="intro jh hero-window" data-hero="window">
-      ${heroStatus()}
-      <h1 class="win-name" aria-label="Jack Walker"><span class="win-l win-a" aria-hidden="true">Jack Walker</span><span class="win-l win-b" aria-hidden="true">Jack Walker</span><span class="win-ghost" aria-hidden="true">Jack Walker</span></h1>
-      <div class="win-row">
-        <div class="intro-text"><p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}</div>
-        <div class="win-side">${heroPortrait()}<a class="win-now" href="${HERO_FILLS[0][2]}"><span>In the letters</span><b>${HERO_FILLS[0][1]}</b><i aria-hidden="true">→</i></a></div>
-      </div>
-    </section>`;
   return `<section class="intro jh hero-motion has-portrait" data-hero="motion">
       <canvas class="dots-cv" aria-hidden="true"></canvas>
       <div class="intro-text">${heroStatus()}
@@ -2597,6 +2649,294 @@ function heroHTML(kind) {
       </div>${heroPortrait()}${heroCue("Scroll to see the work")}
     </section>`;
 }
+const heroIntro = (sub = HERO_SUB) => `${heroStatus()}
+        <h1 class="big-name" id="big-name" aria-label="Jack Walker">Jack Walker</h1>
+        <p class="intro-sub">${sub}</p><p>${HERO_BIO}</p>${heroLinks()}`;
+// the headshot as text, for the back of the pass
+function heroAsciiShot(pre, cols) {
+  xpSample(ASSETS["jack-walker-headshot"], cols, .5).then(g => { if (!g || !pre.isConnected) return; const R = "@%#*+=-:. "; pre.textContent = g.map(r => r.map(c => R[Math.min(R.length - 1, Math.floor(c.l * R.length))]).join("")).join("\n"); });
+}
+function heroExtra(kind) {
+  if (kind === "pass") return `<section class="intro jh hero-pass" data-hero="pass">
+      <canvas class="ps-field" aria-hidden="true"></canvas>
+      <div class="intro-text">${heroIntro()}</div>
+      <div class="ps-stage">
+        <canvas class="ps-rope" aria-hidden="true"></canvas>
+        <div class="pass" role="img" aria-label="An ID pass for Jack Walker, UX designer, hanging on a lanyard. Drag it to swing it.">
+          <div class="ps-face ps-front">
+            <i class="ps-slot" aria-hidden="true"></i>
+            <div class="ps-top">${brandMark("ps-logo")}<span>TRAIL WLK.R</span></div>
+            <div class="ps-photo">${media("jack-walker-headshot", "", true)}</div>
+            <b class="ps-name">Jack Walker</b><span class="ps-role">UX Designer</span>
+            <dl class="ps-meta"><div><dt>School</dt><dd>SCAD, BFA UX Design</dd></div><div><dt>Graduating</dt><dd>May 2027</dd></div><div><dt>Based in</dt><dd>Savannah, GA · Dallas, TX</dd></div></dl>
+            <div class="ps-print" aria-hidden="true"><span>Printing pass</span><b>00</b></div>
+          </div>
+          <div class="ps-face ps-back"><i class="ps-slot" aria-hidden="true"></i><pre class="ps-ascii" aria-hidden="true"></pre><p>${HERO_STATUS}</p></div>
+        </div>
+        <button type="button" class="ps-flip">Flip the pass</button>
+      </div>
+    </section>`;
+  if (kind === "glyph") return `<section class="intro jh hero-glyph has-portrait" data-hero="glyph">
+      <div class="intro-text">${heroIntro()}</div>
+      <figure class="gl-wrap"><canvas class="gl-cv" role="img" aria-label="Portrait of Jack Walker made of characters. Move across it to scatter them; click to send a ripple."></canvas><figcaption class="mono">Move to scatter · click to ripple</figcaption></figure>
+    </section>`;
+  if (kind === "reel") {
+    const S = [["quarters", "q-lookbook"], ["amazon-music", "cover-amazon-music"], ["national-park-service", "cover-nps-card"], ["bandcamp-testing", "bc-cover"]].map(([id, img]) => { const p = ALL.find(x => x.id === id); return { p, img, href: p.href || "#" + p.id }; });
+    return `<section class="intro jh hero-reel" data-hero="reel">
+      <div class="rl-top has-portrait"><div class="intro-text">${heroIntro()}</div>${heroPortrait()}</div>
+      <div class="rl-stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Featured work">
+        ${S.map((s, i) => `<a class="rl-slide${i ? "" : " on"}" href="${s.href}" data-title="${esc(s.p.title)}" data-meta="${esc(s.p.meta)}" aria-label="${esc(s.p.title)}"${i ? ' tabindex="-1"' : ""}>${media(s.img, "", true)}</a>`).join("")}
+        <canvas class="rl-band" aria-hidden="true"></canvas>
+        <div class="rl-cap" aria-live="polite"><span class="rl-n mono">01 / 0${S.length}</span><b class="rl-title">${esc(S[0].p.title)}</b><span class="rl-meta">${esc(S[0].p.meta)}</span></div>
+        <div class="rl-ctrl"><button type="button" data-d="-1" aria-label="Previous project">←</button><button type="button" data-d="1" aria-label="Next project">→</button></div>
+        <div class="rl-load" aria-hidden="true"><b class="mono">000</b></div>
+      </div>
+    </section>`;
+  }
+  if (kind === "dither") {
+    const B = [["quarters", .2], ["amazon-music", .36], ["national-park-service", .74], ["bandcamp-testing", .88]].map(([id, x]) => { const p = ALL.find(q => q.id === id); return `<a class="dt-beacon" href="${p.href || "#" + p.id}" data-x="${x}"><i aria-hidden="true"></i><span>${esc(p.title)}</span></a>`; }).join("");
+    return `<section class="intro jh hero-dither" data-hero="dither">
+      <canvas class="dt-cv" aria-hidden="true"></canvas>
+      <div class="hero-in has-portrait"><div class="intro-text">${heroIntro()}</div>${heroPortrait()}</div>
+      <nav class="dt-beacons" aria-label="Featured work">${B}</nav>
+    </section>`;
+  }
+  return "";
+}
+
+/* 5. Pass: an ID pass on a lanyard, inspired by header.design's lanyard portfolio. It prints, drops in and swings to rest;
+   drag and throw it (a rope simulation), it turns toward the pointer, and it flips to an ASCII back. Behind it, a field of
+   characters points at the pass like compass needles, and sends out a ring when you let go. */
+function heroPass(h) {
+  const stage = h.querySelector(".ps-stage"), card = h.querySelector(".pass"), rope = h.querySelector(".ps-rope"), field = h.querySelector(".ps-field");
+  const rg = rope.getContext("2d"), fg = field.getContext("2d"), still = STILL();
+  heroAsciiShot(card.querySelector(".ps-ascii"), 46);
+  const N = 9, SEG = 22; let CWd = 250, CHd = 360;
+  let W, H, FW, FH, pts = [], grab = null, raf = 0, alive = true, flip = 0, flipTo = 0, turn = 0, cur = null, rings = [], t0 = performance.now(), ink, link, vis = true, rest = 0;
+  const reset = drop => { pts = []; for (let i = 0; i <= N; i++) { const y = i < N ? i * SEG : (N - 1) * SEG + CHd * .5; pts.push({ x: W / 2, y: y - (drop ? 520 : 0), px: W / 2 + (drop ? 30 : 0), py: y - (drop ? 540 : 0) }); } };
+  const size = () => {
+    W = stage.clientWidth; H = stage.clientHeight; const dpr = Math.min(2, devicePixelRatio || 1);
+    rope.width = W * dpr; rope.height = H * dpr; rg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    FW = field.clientWidth; FH = field.clientHeight; field.width = FW * dpr; field.height = FH * dpr; fg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    CWd = card.offsetWidth; CHd = card.offsetHeight; ink = getComputedStyle(h).color; link = getComputedStyle(document.documentElement).getPropertyValue("--link").trim();
+    if (!pts.length) reset(!still); else pts[0].x = pts[0].px = W / 2;
+    kick();
+  };
+  const step = () => {
+    const G = .55;
+    for (let i = 1; i <= N; i++) { const p = pts[i]; if (grab && grab.i === i) continue; const vx = (p.x - p.px) * .985, vy = (p.y - p.py) * .985; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + G; }
+    pts[0].x = W / 2; pts[0].y = 0;
+    for (let k = 0; k < 14; k++) for (let i = 0; i < N; i++) {
+      const a = pts[i], b = pts[i + 1], L = i === N - 1 ? CHd * .5 : SEG, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, diff = (d - L) / d;
+      const wa = i === 0 ? 0 : (grab && grab.i === i ? 0 : (i + 1 === N ? .75 : .5)), wb = grab && grab.i === i + 1 ? 0 : (i + 1 === N ? .25 : .5), s = wa + wb || 1;
+      a.x += dx * diff * wa / s; a.y += dy * diff * wa / s; b.x -= dx * diff * wb / s; b.y -= dy * diff * wb / s;
+    }
+    if (grab) { const g = pts[grab.i]; g.x = grab.x; g.y = grab.y; }
+  };
+  const draw = now => {
+    const a = pts[N - 1], c = pts[N], ang = Math.atan2(c.x - a.x, c.y - a.y), motion = pts.reduce((m, p) => m + Math.abs(p.x - p.px) + Math.abs(p.y - p.py), 0);
+    // the lanyard: a strap from the top of the stage to the clip, drawn as a soft curve through the rope points
+    rg.clearRect(0, 0, W, H); rg.lineCap = "round"; rg.lineJoin = "round";
+    rg.beginPath(); rg.moveTo(pts[0].x, pts[0].y - 40);
+    for (let i = 0; i < N - 1; i++) rg.quadraticCurveTo(pts[i].x, pts[i].y, (pts[i].x + pts[i + 1].x) / 2, (pts[i].y + pts[i + 1].y) / 2);
+    rg.lineTo(a.x, a.y); rg.strokeStyle = link; rg.lineWidth = 11; rg.stroke();
+    rg.strokeStyle = "rgba(255,255,255,.35)"; rg.lineWidth = 1; rg.setLineDash([2, 5]); rg.stroke(); rg.setLineDash([]);
+    rg.fillStyle = ink; rg.fillRect(a.x - 7, a.y - 4, 14, 10);
+    // the card hangs from the clip; it also turns toward the pointer and flips
+    flip += (flipTo - flip) * .12;
+    const tt = cur && !grab ? Math.max(-1, Math.min(1, (cur.x - a.x) / 500)) * 22 : 0; turn += (tt - turn) * .08;
+    card.style.transform = `translate(${(a.x - CWd / 2).toFixed(1)}px, ${(a.y + 2).toFixed(1)}px) rotate(${(-ang).toFixed(4)}rad) rotateY(${(turn + flip).toFixed(2)}deg)`;
+    // the needle field
+    const fr = field.getBoundingClientRect(), sr = stage.getBoundingClientRect(), tx = sr.left - fr.left + (a.x + c.x) / 2, ty = sr.top - fr.top + (a.y + c.y) / 2;
+    const px = cur ? cur.fx : tx, py = cur ? cur.fy : ty, GAP = 24;
+    fg.clearRect(0, 0, FW, FH); fg.font = "700 13px ui-monospace, Menlo, Consolas, monospace"; fg.textAlign = "center"; fg.textBaseline = "middle";
+    rings = rings.filter(r => (r.r += 9) < Math.hypot(FW, FH));
+    for (let y = GAP / 2; y < FH; y += GAP) for (let x = GAP / 2; x < FW; x += GAP) {
+      const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy), e = Math.hypot(px - x, py - y);
+      let an = Math.atan2(dy, dx) + (cur ? Math.atan2(py - y, px - x) * .0 : 0), hot = 0;
+      for (const r of rings) { const k = 1 - Math.abs(Math.hypot(x - r.x, y - r.y) - r.r) / 50; if (k > 0) { hot = Math.max(hot, k); an += k * 1.4; } }
+      const near = Math.max(0, 1 - Math.min(d, e) / 260);
+      const q = ((an % Math.PI) + Math.PI) % Math.PI, ch = q < Math.PI / 8 || q > Math.PI * 7 / 8 ? "-" : q < Math.PI * 3 / 8 ? "\\" : q < Math.PI * 5 / 8 ? "|" : "/";
+      fg.globalAlpha = .12 + near * .55 + hot * .6; fg.fillStyle = hot > .3 || near > .6 ? link : ink; fg.fillText(ch, x, y);
+    }
+    fg.globalAlpha = 1;
+    rest = motion < .05 && Math.abs(flipTo - flip) < .1 && Math.abs(tt - turn) < .05 && !rings.length && !grab ? rest + 1 : 0;
+    return rest < 30;
+  };
+  const loop = now => { raf = 0; if (!alive) return; step(); step(); if (draw(now) && vis) raf = requestAnimationFrame(loop); };
+  const kick = () => { rest = 0; if (!raf && alive) raf = requestAnimationFrame(loop); };
+  const local = e => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  card.addEventListener("pointerdown", e => { const p = local(e); card.setPointerCapture(e.pointerId); grab = { i: N, x: p.x, y: p.y, ox: pts[N].x - p.x, oy: pts[N].y - p.y }; grab.x += grab.ox; grab.y += grab.oy; card.classList.add("held"); kick(); });
+  card.addEventListener("pointermove", e => { if (!grab) return; const p = local(e); grab.x = p.x + grab.ox; grab.y = p.y + grab.oy; kick(); });
+  const drop = () => { if (!grab) return; grab = null; card.classList.remove("held"); const fr = field.getBoundingClientRect(), sr = stage.getBoundingClientRect(); rings.push({ x: sr.left - fr.left + pts[N].x, y: sr.top - fr.top + pts[N].y, r: 0 }); kick(); };
+  card.addEventListener("pointerup", drop); card.addEventListener("pointercancel", drop);
+  card.addEventListener("dblclick", () => { flipTo = flipTo ? 0 : 180; kick(); });
+  h.querySelector(".ps-flip").addEventListener("click", () => { flipTo = flipTo ? 0 : 180; pts[N].px -= 6; kick(); });
+  const onMove = e => { const fr = field.getBoundingClientRect(); cur = { x: e.clientX - stage.getBoundingClientRect().left, fx: e.clientX - fr.left, fy: e.clientY - fr.top }; if (cur.fy < -50 || cur.fy > FH + 50) cur = null; kick(); };
+  h.addEventListener("pointermove", onMove); h.addEventListener("pointerleave", () => { cur = null; kick(); });
+  field.parentNode.addEventListener("click", e => { if (e.target.closest("a, button, .pass")) return; const fr = field.getBoundingClientRect(); rings.push({ x: e.clientX - fr.left, y: e.clientY - fr.top, r: 0 }); kick(); });
+  // the print: a counter on the blank card while it drops in
+  const pr = card.querySelector(".ps-print"), pb = pr.querySelector("b");
+  if (still) pr.remove(); else { const t1 = performance.now(), tick = now => { const k = Math.min(1, (now - t1) / 1100); pb.textContent = String(Math.round(k * 100)).padStart(2, "0"); if (k < 1 && alive) requestAnimationFrame(tick); else pr.classList.add("done"); }; requestAnimationFrame(tick); }
+  const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }); io.observe(h);
+  const ro = new ResizeObserver(size); ro.observe(stage); ro.observe(field);
+  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); });
+}
+
+/* 6. Glyph: the headshot rebuilt from a few thousand characters, inspired by header.design's glyph-moth studio header. A boot
+   bar fills, then the characters fly in and settle into the portrait. Move across it to scatter them; click to send a ripple. */
+function heroGlyph(h) {
+  const cv = h.querySelector(".gl-cv"), g = cv.getContext("2d"), still = STILL(), RAMP = "@%#*+=-:.";
+  let W, H, P = [], raf = 0, alive = true, cur = null, rings = [], t0 = 0, ink, link, vis = true, built = false;
+  const img = new Image(); img.src = ASSETS["jack-walker-headshot"];
+  const build = () => {
+    W = cv.clientWidth; H = cv.clientHeight; const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ink = getComputedStyle(h).color; link = getComputedStyle(document.documentElement).getPropertyValue("--link").trim();
+    const CW = 6.2, CH = 9, cols = Math.floor(W / CW), rows = Math.floor(H / CH), o = document.createElement("canvas"); o.width = cols; o.height = rows;
+    const og = o.getContext("2d", { willReadFrequently: true }), s = Math.max(cols / img.naturalWidth, rows * (CH / CW) / img.naturalHeight);
+    og.drawImage(img, (cols - img.naturalWidth * s) / 2, (rows - img.naturalHeight * s * CW / CH) / 2, img.naturalWidth * s, img.naturalHeight * s * CW / CH);
+    const d = og.getImageData(0, 0, cols, rows).data, old = P; P = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = (y * cols + x) * 4, l = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255; if (l > .86) continue;
+      const ch = RAMP[Math.min(RAMP.length - 1, Math.floor(l / .86 * RAMP.length))], tx = x * CW + CW / 2, ty = y * CH + CH / 2, j = P.length, prev = old[j];
+      P.push({ tx, ty, ch, l, x: prev ? prev.x : still ? tx : W / 2 + (Math.random() - .5) * 60, y: prev ? prev.y : still ? ty : H - 18, vx: prev ? prev.vx : (Math.random() - .5) * 14, vy: prev ? prev.vy : -Math.random() * 16, d: Math.random() });
+    }
+    built = true; kick();
+  };
+  const draw = now => {
+    const k = (now - t0) / 1000; g.clearRect(0, 0, W, H);
+    g.font = "700 9px ui-monospace, Menlo, Consolas, monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+    if (k < 1.1 && !still) { // boot bar
+      const n = 28, f = Math.max(0, Math.min(n, Math.floor(k * n))); g.fillStyle = ink; g.globalAlpha = .8; g.font = "700 12px ui-monospace, Menlo, Consolas, monospace";
+      g.fillText("[" + "#".repeat(f) + ".".repeat(n - f) + "] " + String(Math.max(0, Math.min(100, Math.round(k * 100)))).padStart(3, "0") + "%", W / 2, H - 18); g.globalAlpha = 1; return true;
+    }
+    rings = rings.filter(r => (r.r += 7) < Math.hypot(W, H));
+    let moving = 0; const go = Math.max(0, k - 1.1);
+    for (const p of P) {
+      if (go < p.d * .6) { p.px = p.x; continue; }
+      let ax = (p.tx - p.x) * .045, ay = (p.ty - p.y) * .045;
+      if (cur) { const dx = p.x - cur.x, dy = p.y - cur.y, d = Math.hypot(dx, dy); if (d < 70) { const f = (70 - d) / 70 * 3.2; ax += dx / (d || 1) * f; ay += dy / (d || 1) * f; } }
+      for (const r of rings) { const dx = p.x - r.x, dy = p.y - r.y, d = Math.hypot(dx, dy), e = 1 - Math.abs(d - r.r) / 26; if (e > 0) { ax += dx / (d || 1) * e * 2.4; ay += dy / (d || 1) * e * 2.4; } }
+      p.vx = (p.vx + ax) * .84; p.vy = (p.vy + ay) * .84; p.x += p.vx; p.y += p.vy; moving += Math.abs(p.vx) + Math.abs(p.vy);
+    }
+    for (const p of P) {
+      const off = Math.hypot(p.x - p.tx, p.y - p.ty), hot = Math.min(1, off / 30);
+      g.globalAlpha = (1 - p.l * .7) * (.55 + hot * .45); g.fillStyle = hot > .35 ? link : ink;
+      g.fillText(hot > .6 && (p.d * 97 + now / 90 | 0) % 3 === 0 ? RAMP[(p.d * 9 | 0)] : p.ch, p.x, p.y);
+    }
+    g.globalAlpha = 1;
+    return moving > 2 || rings.length || cur;
+  };
+  const loop = now => { raf = 0; if (!alive) return; if (draw(now) && vis) raf = requestAnimationFrame(loop); };
+  const kick = () => { if (!raf && alive && built) raf = requestAnimationFrame(loop); };
+  cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); cur = { x: e.clientX - r.left, y: e.clientY - r.top }; kick(); });
+  cv.addEventListener("pointerleave", () => { cur = null; kick(); });
+  cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); rings.push({ x: e.clientX - r.left, y: e.clientY - r.top, r: 0 }); kick(); });
+  img.decode().then(() => { if (!alive) return; t0 = performance.now(); build(); const ro = new ResizeObserver(() => build()); ro.observe(cv); heroStops.push(() => ro.disconnect()); }).catch(() => {});
+  const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }); io.observe(cv);
+  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); });
+}
+
+/* 7. Reel: featured work as the header's centrepiece, inspired by header.design's architecture slider. A counter runs 000 to 100
+   over drifting characters, then a band of random ASCII sweeps up the frame to reveal each project, while its title
+   unscrambles. It moves on every few seconds; arrows, swipe or the arrow keys move it by hand, and hovering pauses it. */
+function heroReel(h) {
+  const st = h.querySelector(".rl-stage"), slides = [...st.querySelectorAll(".rl-slide")], band = st.querySelector(".rl-band"), g = band.getContext("2d");
+  const cap = st.querySelector(".rl-cap"), tEl = cap.querySelector(".rl-title"), mEl = cap.querySelector(".rl-meta"), nEl = cap.querySelector(".rl-n"), load = st.querySelector(".rl-load");
+  const still = STILL(), POOL = "@#%*+=-:;!?/\\<>[]01";
+  let W, H, at = 0, busy = false, timer = 0, alive = true, paused = false, raf = 0;
+  const size = () => { W = st.clientWidth; H = st.clientHeight; const dpr = Math.min(2, devicePixelRatio || 1); band.width = W * dpr; band.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  const scram = (el, to) => { if (still) { el.textContent = to; return; } const t0 = performance.now(); const f = now => { const k = Math.min(1, (now - t0) / 650), n = Math.floor(to.length * k); el.textContent = [...to].map((c, i) => i < n || c === " " ? c : POOL[Math.random() * POOL.length | 0]).join(""); if (k < 1 && alive) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const paintBand = (y0, y1, a = 1) => { const CW = 9, CH = 14; g.clearRect(0, 0, W, H); g.font = "700 12px ui-monospace, Menlo, Consolas, monospace"; g.textBaseline = "top";
+    for (let y = Math.max(0, Math.floor(y0 / CH) * CH); y < Math.min(H, y1); y += CH) { const e = Math.max(0, Math.min(1, (y - y0) / 40, (y1 - y) / 40));
+      g.globalAlpha = a * e * .94; g.fillStyle = "#0D0D0D"; g.fillRect(0, y, W, CH);
+      for (let x = 0; x < W; x += CW) { if (Math.random() > .8) continue;
+      g.globalAlpha = a * Math.max(.2, e); g.fillStyle = Math.random() < .14 ? "#35C280" : "#ECECEC"; g.fillText(POOL[Math.random() * POOL.length | 0], x, y); } }
+    g.globalAlpha = 1; };
+  const go = n => {
+    if (busy) return; n = (n + slides.length) % slides.length; if (n === at) return; busy = true;
+    const from = slides[at], to = slides[n], BH = Math.max(110, H * .28); at = n;
+    to.classList.add("next"); to.style.clipPath = `inset(100% 0 0 0)`;
+    scram(tEl, to.dataset.title); mEl.textContent = to.dataset.meta; nEl.textContent = `${String(n + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+    const done = () => { from.classList.remove("on"); from.tabIndex = -1; to.classList.add("on"); to.classList.remove("next"); to.style.clipPath = ""; to.tabIndex = 0; g.clearRect(0, 0, W, H); busy = false; };
+    if (still) { done(); return; }
+    const t0 = performance.now(), D = 900;
+    const f = now => { if (!alive) return; const k = Math.min(1, (now - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, y = H + BH - e * (H + 2 * BH);
+      to.style.clipPath = `inset(${Math.max(0, y + BH * .5).toFixed(1)}px 0 0 0)`; paintBand(y, y + BH); if (k < 1) requestAnimationFrame(f); else done(); };
+    requestAnimationFrame(f);
+  };
+  const auto = () => { clearInterval(timer); if (!still) timer = setInterval(() => { if (!paused && !document.hidden) go(at + 1); }, 5200); };
+  st.querySelector(".rl-ctrl").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { go(at + +b.dataset.d); auto(); } });
+  st.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(at + (e.key === "ArrowRight" ? 1 : -1)); auto(); } });
+  st.addEventListener("pointerenter", () => paused = true); st.addEventListener("pointerleave", () => paused = false);
+  st.addEventListener("focusin", () => paused = true); st.addEventListener("focusout", () => paused = false);
+  let sx = null; st.addEventListener("pointerdown", e => sx = e.clientX); st.addEventListener("pointerup", e => { if (sx != null && Math.abs(e.clientX - sx) > 50) { go(at + (e.clientX < sx ? 1 : -1)); auto(); } sx = null; });
+  st.addEventListener("click", e => { if (sx === null && e.target.closest(".rl-slide") && busy) e.preventDefault(); });
+  size(); const ro = new ResizeObserver(size); ro.observe(st);
+  // loader: rolling count over drifting characters, then the band lifts it away
+  if (still) load.remove(); else {
+    const lb = load.querySelector("b"), t0 = performance.now(), D = 1100;
+    const f = now => { if (!alive) return; const k = Math.min(1, (now - t0) / D); lb.textContent = String(Math.round(k * 100)).padStart(3, "0");
+      if (k < 1) { paintBand(0, H, .35 + .25 * Math.sin(now / 200)); requestAnimationFrame(f); }
+      else { const t1 = performance.now(), BH = Math.max(110, H * .28); const lift = now2 => { if (!alive) return; const q = Math.min(1, (now2 - t1) / 800), y = H - q * (H + BH); load.style.clipPath = `inset(0 0 ${(H - y).toFixed(1)}px 0)`; paintBand(y - BH * .2, y + BH * .8); if (q < 1) requestAnimationFrame(lift); else { load.remove(); g.clearRect(0, 0, W, H); } }; requestAnimationFrame(lift); } };
+    requestAnimationFrame(f);
+  }
+  auto();
+  heroStops.push(() => { alive = false; clearInterval(timer); cancelAnimationFrame(raf); ro.disconnect(); });
+}
+
+/* 8. Dither: a one-bit dithered landscape behind the header, inspired by header.design's dithered-sky portfolio. The sky dithers
+   in pixel by pixel, clouds drift, the four featured projects stand on the ridge as beacons, and a click sends a shooting star. */
+function heroDither(h) {
+  const cv = h.querySelector(".dt-cv"), g = cv.getContext("2d"), beacons = [...h.querySelectorAll(".dt-beacon")], still = STILL();
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16), PX = 3;
+  let W, H, w, hh, buf, img, off, og, raf = 0, alive = true, t0 = performance.now(), vis = true, cur = null, stars = [], ridgeN = [], ridgeF = [], dark = false, inkRGB = [22, 25, 23], last = 0;
+  const size = () => {
+    W = cv.clientWidth; H = cv.clientHeight; cv.width = W; cv.height = H; w = Math.ceil(W / PX); hh = Math.ceil(H / PX);
+    off = document.createElement("canvas"); off.width = w; off.height = hh; og = off.getContext("2d"); img = og.createImageData(w, hh); buf = img.data;
+    const c = getComputedStyle(h).color.match(/\d+/g) || [22, 25, 23]; inkRGB = c.slice(0, 3).map(Number);
+    dark = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255]).slice(0, 3).reduce((a, b) => a + +b, 0) < 300;
+    const L = Math.min(hh, Math.round((W < 700 ? 250 : 400) / PX)); // the land keeps a fixed height, so tall phone headers don't bury the text
+    ridgeF = Array.from({ length: w }, (_, x) => L * (.62 + .2 * fbm(x / w * 3 + 5, 2) + .1 * Math.sin(x / w * 7)));
+    ridgeN = Array.from({ length: w }, (_, x) => L * (.36 + .14 * fbm(x / w * 5 + 1, 7) + .22 * Math.exp(-Math.pow((x / w - .62) / .12, 2))));
+    // the beacons stand on the near ridge
+    beacons.forEach(b => { const x = Math.round(+b.dataset.x * (w - 1)); b.style.left = (x * PX) + "px"; b.style.top = ((hh - ridgeN[x]) * PX - 4) + "px"; });
+    kick();
+  };
+  const draw = now => {
+    const k = still ? 1 : Math.min(1, (now - t0) / 1600), t = now / 1000, sunX = w * .82, sunY = hh * .34, sunR = hh * .09;
+    for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) {
+      const yb = hh - y; let v;
+      if (yb < ridgeN[x]) v = .56 + .1 * (1 - yb / ridgeN[x]);
+      else if (yb < ridgeF[x]) v = .26 + .06 * ((yb - ridgeN[x]) / Math.max(1, ridgeF[x] - ridgeN[x]));
+      else {
+        v = dark ? .02 * (1 - y / hh) : .01 + .09 * Math.pow(y / hh, 2.2);
+        if (dark && ((x * 73856093) ^ (y * 19349663)) % 211 === 0) v = .5 + .5 * Math.sin(t * 2 + x); // stars
+        const sd = Math.hypot(x - sunX, (y - sunY) * 1.05);
+        if (sd < sunR) v = .42; else if (sd < sunR * 2.2) v += (1 - (sd - sunR) / (sunR * 1.2)) * .07;
+        const cl = fbm(x * .018 - t * .05, y * .06 + 3); if (cl > .62 && y < hh * .3 && x > w * .62 && W > 860) v += (cl - .62) * .9;
+        if (cur) { const d = Math.hypot(x - cur.x / PX, y - cur.y / PX); if (d < 22) v += (1 - d / 22) * .12; }
+      }
+      const on = v * k > BAYER[(y & 3) * 4 + (x & 3)], i = (y * w + x) * 4;
+      buf[i] = inkRGB[0]; buf[i + 1] = inkRGB[1]; buf[i + 2] = inkRGB[2]; buf[i + 3] = on ? (yb < ridgeF[x] ? 235 : 150) : 0;
+    }
+    // shooting stars
+    stars = stars.filter(s => (s.k += .035) < 1);
+    for (const s of stars) for (let j = 0; j < 18; j++) { const q = s.k - j * .012; if (q < 0) continue; const x = Math.round(s.x + q * 120), y = Math.round(s.y + q * 46); if (x < 0 || y < 0 || x >= w || y >= hh) continue; const i = (y * w + x) * 4; buf[i] = 53; buf[i + 1] = 194; buf[i + 2] = 128; buf[i + 3] = 255 * (1 - j / 18); }
+    og.putImageData(img, 0, 0); g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = false; g.drawImage(off, 0, 0, w * PX, hh * PX);
+    return true;
+  };
+  const loop = now => { raf = 0; if (!alive) return; if (now - last > 40) { last = now; draw(now); } if (vis && !still) raf = requestAnimationFrame(loop); };
+  const kick = () => { if (still) { draw(performance.now()); return; } if (!raf && alive) raf = requestAnimationFrame(loop); };
+  h.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); cur = { x: e.clientX - r.left, y: e.clientY - r.top }; });
+  h.addEventListener("pointerleave", () => cur = null);
+  h.addEventListener("click", e => { if (e.target.closest("a, button, figure")) return; const r = cv.getBoundingClientRect(); stars.push({ x: (e.clientX - r.left) / PX - 40, y: (e.clientY - r.top) / PX - 16, k: 0 }); kick(); });
+  const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }); io.observe(cv);
+  const ro = new ResizeObserver(size); ro.observe(cv);
+  const mo = new MutationObserver(size); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); mo.disconnect(); });
+}
+
 function heroPicker(kind) {
   return `<div class="hero-pick" role="group" aria-label="Header idea"><span>Header idea</span>${HERO_KINDS.map(([k, l]) => `<button type="button" data-hero="${k}" aria-pressed="${k === kind}">${l}</button>`).join("")}</div>`;
 }
@@ -2611,7 +2951,10 @@ function initHero() {
   requestAnimationFrame(() => h.classList.add("in"));
   if (k === "trail") heroTrail(h);
   if (k === "cover") heroCover(h);
-  if (k === "window") heroWindow(h);
+  if (k === "pass") heroPass(h);
+  if (k === "glyph") heroGlyph(h);
+  if (k === "reel") heroReel(h);
+  if (k === "dither") heroDither(h);
   if (k === "motion") heroMotion(h);
   // scroll: the header eases up and fades a little as the work comes into view
   const onScroll = () => { const r = h.getBoundingClientRect(), p = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height))); h.style.setProperty("--sp", p.toFixed(3)); };
@@ -2701,46 +3044,27 @@ function heroCover(h) {
   if (ph && !STILL()) { const t = new TiltCard(ph); heroStops.push(() => t.destroy()); }
 }
 
-/* 3. Window: the name is cut out of the work. Project images fill the letters and cross-fade every few seconds; the
-   pointer pans the image inside the letters, and the link under the portrait says what you're looking at. */
-function heroWindow(h) {
-  const a = h.querySelector(".win-a"), b = h.querySelector(".win-b"), now = h.querySelector(".win-now"), name = h.querySelector(".win-name");
-  let i = 0, top = a, alive = true, timer = 0, px = 50, py = 50, tpx = 50, tpy = 50, raf = 0;
-  const set = (el, n) => { const [key] = HERO_FILLS[n]; el.style.backgroundImage = `url("${ASSETS[key]}")`; };
-  HERO_FILLS.forEach(([key]) => { const im = new Image(); im.src = ASSETS[key]; }); // warm the cache so fades never flash
-  set(a, 0); set(b, 1); b.style.opacity = 0;
-  const step = () => {
-    if (!alive) return; i = (i + 1) % HERO_FILLS.length;
-    const under = top === a ? b : a; set(under, i); under.style.opacity = 1; top.style.opacity = 0; top = under;
-    const [, label, href] = HERO_FILLS[i]; now.setAttribute("href", PATHS ? routeHref(href.slice(1)) : href); now.querySelector("b").textContent = label;
-    now.classList.remove("tick"); void now.offsetWidth; now.classList.add("tick");
-  };
-  const run = () => { clearInterval(timer); if (!STILL()) timer = setInterval(step, 3200); };
-  run();
-  const pan = () => { raf = 0; px += (tpx - px) * .08; py += (tpy - py) * .08; name.style.setProperty("--px", px.toFixed(2) + "%"); name.style.setProperty("--py", py.toFixed(2) + "%"); if (Math.abs(tpx - px) + Math.abs(tpy - py) > .1) raf = requestAnimationFrame(pan); };
-  name.addEventListener("pointerenter", () => clearInterval(timer));
-  name.addEventListener("pointermove", e => { const r = name.getBoundingClientRect(); tpx = (e.clientX - r.left) / r.width * 100; tpy = (e.clientY - r.top) / r.height * 100; if (!raf) raf = requestAnimationFrame(pan); });
-  name.addEventListener("pointerleave", () => { tpx = tpy = 50; if (!raf) raf = requestAnimationFrame(pan); run(); });
-  name.addEventListener("click", () => now.click());
-  heroStops.push(() => { alive = false; clearInterval(timer); cancelAnimationFrame(raf); });
-}
-
-/* 4. Motion: the current header, choreographed. Lines arrive in sequence, "understandable" gets a hand-drawn underline,
-   and a field of dots behind it leans toward the pointer and lights up green near it. */
+/* 3. Motion: the current header, choreographed in characters. Lines arrive in sequence, the tagline decodes from glyphs,
+   "understandable" gets a typed ~~~ underline, and a field of characters behind it thickens and turns green near the pointer. */
 function heroMotion(h) {
-  const cv = h.querySelector(".dots-cv"), g = cv.getContext("2d"), GAP = 26, R = 150;
+  const cv = h.querySelector(".dots-cv"), g = cv.getContext("2d"), GX = 16, GY = 24, R = 170, RAMP = ".:-=+*#%@";
+  // the tagline decodes from glyphs, word by word
+  if (!STILL()) h.querySelectorAll(".intro-sub .w").forEach((w, i) => { const tn = [...w.childNodes].find(n => n.nodeType === 3); if (!tn) return; const to = tn.nodeValue, t0 = performance.now() + 380 + i * 70;
+    const f = now => { const k = Math.min(1, Math.max(0, (now - t0) / 420)), n = Math.floor(to.length * k); tn.nodeValue = k >= 1 ? to : [...to].map((c, j) => j < n ? c : SCRAMBLE_POOL[Math.random() * SCRAMBLE_POOL.length | 0]).join(""); if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f); });
   let W, H, raf = 0, alive = true, px = -999, py = -999, cx = -999, cy = -999, ink, link, t0 = performance.now();
   const size = () => { W = cv.clientWidth; H = cv.clientHeight; const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     ink = getComputedStyle(h).color; link = getComputedStyle(document.documentElement).getPropertyValue("--link").trim(); kick(); };
   const draw = now => {
     cx = cx < -900 ? px : cx + (px - cx) * .15; cy = cy < -900 ? py : cy + (py - cy) * .15;
     g.clearRect(0, 0, W, H); const k = Math.min(1, (now - t0) / 1400), busy = k < 1 || Math.hypot(px - cx, py - cy) > .5;
-    for (let y = GAP / 2; y < H; y += GAP) for (let x = GAP / 2; x < W; x += GAP) {
+    g.font = "700 12px ui-monospace, Menlo, Consolas, monospace"; g.textAlign = "center"; g.textBaseline = "middle";
+    for (let y = GY / 2; y < H; y += GY) for (let x = GX / 2; x < W; x += GX) {
       const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy), f = px < -900 ? 0 : Math.max(0, 1 - d / R);
       const wave = Math.max(0, Math.min(1, k * 2.2 - (x + y) / (W + H)));
-      const ox = f ? -dx / (d || 1) * f * 10 : 0, oy = f ? -dy / (d || 1) * f * 10 : 0;
-      g.globalAlpha = (.18 + f * .8) * wave; g.fillStyle = f > .35 ? link : ink;
-      g.beginPath(); g.arc(x + ox, y + oy, 1.1 + f * 2.2, 0, 6.283); g.fill();
+      if (!f && ((x / GX | 0) + (y / GY | 0)) % 3) continue; // sparse where the pointer isn't
+      g.globalAlpha = (.16 + f * .8) * wave; g.fillStyle = f > .45 ? link : ink;
+      g.fillText(RAMP[Math.min(RAMP.length - 1, Math.floor(f * f * RAMP.length))], x, y);
     }
     g.globalAlpha = 1; return busy;
   };
