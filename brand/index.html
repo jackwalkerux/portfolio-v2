@@ -1443,6 +1443,33 @@ a.dk-obj:hover span { color: var(--link); }
   .dk-desk { height: 760px; }
   .dk-note { width: 240px; } .dk-card { width: 220px; } .dk-polaroid { width: 160px; } .dk-shot { width: 170px; } .dk-mag { width: 120px; }
 }
+/* Head */
+.hero-head { display: grid; gap: 18px; padding-bottom: 72px; }
+.hd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 8px; margin-top: -24px; }
+.hd-side { display: grid; gap: 8px; align-content: center; animation: heroUp .8s .5s both; }
+.hd-l { justify-items: start; } .hd-r { justify-items: end; text-align: right; }
+.intro h1.hd-name { margin: 0; font-size: clamp(30px, 4vw, 60px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.02; max-width: none; }
+.hd-side .mono { font-size: 12.5px; color: var(--muted); }
+.intro p.hd-role { margin: 0; font-size: clamp(30px, 4vw, 60px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.02; color: var(--muted); max-width: none; }
+.hd-text .hero-status { margin-bottom: 4px; }
+.hd-stage { position: relative; margin: 0; width: clamp(300px, 44vw, 640px); height: clamp(420px, 74vh, 720px); }
+.hd-cv { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; outline-offset: 6px; border-radius: 12px; }
+.hd-cv.held { cursor: grabbing; }
+.hd-stage figcaption { position: absolute; left: 0; right: 0; bottom: -6px; display: flex; justify-content: center; align-items: center; gap: 12px; }
+.hd-hint { font-size: 12px; color: var(--muted); transition: opacity .6s; animation: heroFade 1s 1.6s both; }
+.hd-hint.off { opacity: 0; }
+.hd-color { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--muted); font: 600 12px var(--font); }
+.hd-color:hover, .hd-color[aria-pressed="true"] { color: var(--link); border-color: var(--link); }
+.hd-text { display: grid; justify-items: center; text-align: center; gap: 12px; animation: heroUp .8s .7s both; }
+.hd-text .intro-sub { margin: 0; }
+.hd-text > p:not([class]) { margin: 0; max-width: 58ch; }
+.hd-text .qlinks { justify-content: center; margin-top: 4px; }
+@media (max-width: 860px) {
+  .hd-row { grid-template-columns: 1fr; row-gap: 12px; justify-items: center; }
+  .hd-l, .hd-r { justify-items: center; text-align: center; }
+  .hd-stage { width: min(100%, 420px); height: 440px; order: 2; }
+  .hd-l { order: 1; } .hd-r { order: 3; }
+}
 @media (prefers-reduced-motion: reduce) {
   .jh *, .jh { animation: none !important; }
   .und::after { width: 100%; }
@@ -2735,7 +2762,7 @@ function viewHome(three = false) {
 /* ---------- Header ideas (v2) ----------
    Seven takes on the home page header, switchable from the picker at the bottom left (or ?hero=trail|cover|motion|pass|glyph|reel|dither).
    Every word is from the existing header; the images and links are the site's own. */
-const HERO_KINDS = [["summit", "Summit"], ["relief", "Relief"], ["blueprint", "Blueprint"], ["terminal", "Terminal"], ["marquee", "Marquee"], ["desk", "Desk"]];
+const HERO_KINDS = [["head", "Head"], ["summit", "Summit"], ["relief", "Relief"], ["blueprint", "Blueprint"], ["terminal", "Terminal"], ["marquee", "Marquee"], ["desk", "Desk"]];
 const HERO_ALL = [...HERO_KINDS.map(k => k[0]), "trail", "cover", "motion", "pass", "glyph", "reel", "dither"];
 const HERO_STATUS = "Open to UX design roles · Winter 2026–27";
 const HERO_SUB = "Designing new experiences in understandable ways.";
@@ -2743,7 +2770,7 @@ const HERO_BIO = "I'm a UX designer finishing my BFA in UX Design at SCAD in May
 function heroKind() {
   const q = (location.search.match(/[?&]hero=(\w+)/) || [])[1];
   let k = q; if (!k) try { k = localStorage.getItem("hero-kind"); } catch (e) {}
-  return HERO_ALL.includes(k) ? k : "summit";
+  return HERO_ALL.includes(k) ? k : "head";
 }
 function heroLinks() {
   return `<div class="qlinks">
@@ -2759,6 +2786,7 @@ const heroCue = t => `<a class="hero-cue" href="#projects"><span>${t}</span><i a
 const heroWords = t => t.split(" ").map((w, i) => w === "understandable" ? `<span class="w und" style="--i:${i}">${w}</span>` : `<span class="w" style="--i:${i}">${w}</span>`).join(" ");
 
 function heroHTML(kind) {
+  if (kind === "head") return heroHeadHTML();
   if (["summit", "relief", "blueprint", "terminal", "marquee", "desk"].includes(kind)) return heroR6(kind);
   if (["pass", "glyph", "reel", "dither"].includes(kind)) return heroExtra(kind);
   if (kind === "trail") return `<section class="intro jh hero-trail" data-hero="trail">
@@ -3391,6 +3419,282 @@ function heroDesk(h) {
   heroStops.push(() => { alive = false; removeEventListener("scroll", onScroll); ro.disconnect(); });
 }
 
+/* ---------- Head: a turning ASCII head ----------
+   A 3D model of my head built in code: signed-distance shapes for the skull, face, nose, lips, ears, neck, hair and cap.
+   The front is coloured from my headshot (projected onto the face); everything the photo can't see (the back of the cap,
+   its seams and button, the hair, the ears, the neck) is filled in. The model is turned into a mesh once, then drawn every
+   frame by a small software rasteriser into a grid of characters. */
+let HEAD_MESH = null;
+const HEAD_PHOTO = { cx: 566, cy: 484, s: 226, roll: .11, yaw: .12 }; // how the model lines up with the headshot (pixels)
+function headSDF() {
+  const L3 = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
+  const ell = (px, py, pz, cx, cy, cz, rx, ry, rz) => { const x = (px - cx) / rx, y = (py - cy) / ry, z = (pz - cz) / rz, k0 = L3(x, y, z), k1 = L3(x / rx, y / ry, z / rz); return k1 ? k0 * (k0 - 1) / k1 : -Math.min(rx, ry, rz); };
+  const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
+  const smax = (a, b, k) => -smin(-a, -b, k);
+  const capsule = (px, py, pz, ax, ay, az, bx, by, bz, r) => { const pax = px - ax, pay = py - ay, paz = pz - az, bax = bx - ax, bay = by - ay, baz = bz - az, h = Math.max(0, Math.min(1, (pax * bax + pay * bay + paz * baz) / (bax * bax + bay * bay + baz * baz))); return L3(pax - bax * h, pay - bay * h, paz - baz * h) - r; };
+  const skin = (x, y, z) => {
+    let d = ell(x, y, z, 0, .2, -.12, .95, 1.1, 1.16);                 // skull
+    d = smin(d, ell(x, y, z, 0, -.5, .2, .8, .82, .93), .35);          // face and jaw
+    d = smin(d, ell(x, y, z, 0, -1.02, .5, .36, .26, .36), .22);       // chin
+    d = smin(d, ell(x, y, z, -.5, -.32, .6, .36, .32, .38), .2);       // cheeks
+    d = smin(d, ell(x, y, z, .5, -.32, .6, .36, .32, .38), .2);
+    d = smin(d, capsule(x, y, z, 0, .06, 1.02, 0, -.28, 1.29, .1), .12); // nose bridge
+    d = smin(d, ell(x, y, z, 0, -.33, 1.28, .16, .12, .14), .08);      // nose tip
+    d = smin(d, ell(x, y, z, 0, -.64, 1.0, .27, .1, .15), .08);        // lips
+    d = smin(d, capsule(x, y, z, -.48, .2, .97, .48, .2, .97, .1), .15); // brow
+    d = smax(d, -ell(x, y, z, -.4, .02, 1.1, .19, .12, .14), .06);     // eye sockets
+    d = smax(d, -ell(x, y, z, .4, .02, 1.1, .19, .12, .14), .06);
+    d = smin(d, ell(x, y, z, -.93, -.05, -.05, .09, .24, .17), .1);    // ears, mostly under the hair
+    d = smin(d, ell(x, y, z, .93, -.05, -.05, .09, .24, .17), .1);
+    d = smin(d, Math.max(capsule(x, y, z, 0, -.7, -.25, 0, -2.2, -.12, .5), -(y + 1.9)), .25); // neck, cut flat
+    return d;
+  };
+  const hair = (x, y, z) => {
+    const a = Math.atan2(x, z), fl = Math.max(0, -.2 - y);            // fl: hair flares out toward the ends
+    let d = ell(x, y, z, 0, -.08, -.2, 1.07 + fl * .22, 1.22, 1.2 + fl * .1) - .045 * Math.sin(a * 9 + y * 6) - .03 * Math.sin(a * 23 - y * 11);
+    d = Math.max(d, -(y + 1.3 + .1 * Math.sin(a * 6) + .05 * Math.sin(a * 17)));   // uneven ends
+    d = Math.max(d, -Math.max(.32 - z, Math.abs(x) - .86));                         // open at the face
+    return d;
+  };
+  const cap = (x, y, z) => {
+    let d = Math.max(ell(x, y, z, 0, .4, -.13, 1.06, 1.13, 1.23), .27 + .1 * z - y);   // crown, its band higher at the front
+    const lift = .22 * x * x + .1 * Math.max(0, z - 1);                                   // brim curves down at the sides
+    d = Math.min(d, Math.max(ell(x, y + lift, z, 0, .36, 1.2, .86, .045, .62), .9 - z));
+    return Math.min(d, L3(x, y - 1.52, z + .13) - .07);                                   // button
+  };
+  const shirt = (x, y, z) => { const q = Math.hypot(x, z + .18) - .56; return Math.hypot(q, y + 1.8) - .09; };   // the T-shirt collar
+  const parts = [skin, hair, cap, shirt];
+  return { parts, sdf: (x, y, z) => Math.min(skin(x, y, z), hair(x, y, z), cap(x, y, z), shirt(x, y, z)) };
+}
+function headBuild(photo) {
+  const { parts, sdf } = headSDF(), N = 132, Y0 = 1.64, Y1 = -1.94, DY = .028, AXZ = -.05, R0 = 2.3;
+  const rows = []; for (let y = Y0; y >= Y1; y -= DY) rows.push(y);
+  const R = rows.length, n = R * N, P = new Float32Array(n * 3), Nn = new Float32Array(n * 3), C = new Float32Array(n * 3), M = new Uint8Array(n), hit = new Uint8Array(n);
+  const { cx, cy, s, roll, yaw } = HEAD_PHOTO, cr = Math.cos(roll), sr = Math.sin(roll), cyw = Math.cos(yaw), syw = Math.sin(yaw);
+  // The headshot has the sun on one side of my face. That lighting is taken out (each pixel divided by a heavily blurred
+  // copy of the photo) so only the features carry over; the model's own light does the shading as it turns.
+  let blur = null, BW = 0, BH = 0;
+  if (photo) { const K = 22; BW = Math.ceil(photo.width / K); BH = Math.ceil(photo.height / K); blur = new Float32Array(BW * BH); const cnt = new Float32Array(BW * BH), d = photo.data;
+    for (let y = 0; y < photo.height; y += 2) for (let x = 0; x < photo.width; x += 2) { const i = (y * photo.width + x) * 4, o = (y / K | 0) * BW + (x / K | 0); blur[o] += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; cnt[o]++; }
+    for (let o = 0; o < blur.length; o++) blur[o] /= cnt[o] || 1;
+    for (let pass = 0; pass < 3; pass++) { const b2 = blur.slice(); for (let y = 0; y < BH; y++) for (let x = 0; x < BW; x++) { let a = 0, n = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const yy = y + dy, xx = x + dx; if (yy >= 0 && yy < BH && xx >= 0 && xx < BW) { a += b2[yy * BW + xx]; n++; } } blur[y * BW + x] = a / n; } } }
+  const blurAt = (px, py) => { const fx = Math.max(0, Math.min(BW - 1.001, px / 22 - .5)), fy = Math.max(0, Math.min(BH - 1.001, py / 22 - .5)), x0 = fx | 0, y0 = fy | 0, tx = fx - x0, ty = fy - y0;
+    return blur[y0 * BW + x0] * (1 - tx) * (1 - ty) + blur[y0 * BW + x0 + 1] * tx * (1 - ty) + blur[(y0 + 1) * BW + x0] * (1 - tx) * ty + blur[(y0 + 1) * BW + x0 + 1] * tx * ty; };
+  const TARGET = 150;
+  const photoAt = (x, y, z) => { // colour from the headshot at the point that sits in front of the camera, with the sun taken out
+    if (!photo) return null; const xr = x * cyw + z * syw, xx = xr * cr - y * sr, yy = xr * sr + y * cr, px = Math.round(cx + xx * s), py = Math.round(cy - yy * s);
+    if (px < 0 || py < 0 || px >= photo.width || py >= photo.height) return null; const i = (py * photo.width + px) * 4, d = photo.data;
+    const k = Math.max(.6, Math.min(1.8, TARGET / Math.max(30, blurAt(px, py)))); return [Math.min(255, d[i] * k), Math.min(255, d[i + 1] * k), Math.min(255, d[i + 2] * k), d[i], d[i + 1], d[i + 2]];
+  };
+  for (let i = 0; i < R; i++) for (let j = 0; j < N; j++) {
+    const th = j / N * Math.PI * 2, dx = Math.sin(th), dz = Math.cos(th), y = rows[i], k = i * N + j;
+    let t = 0, ok = false, x = 0, z = 0;
+    for (let it = 0; it < 90 && t < R0; it++) { x = dx * (R0 - t); z = AXZ + dz * (R0 - t); const d = sdf(x, y, z); if (d < .002) { ok = true; break; } t += Math.max(d * .85, .004); }
+    if (!ok) { x = 0; z = AXZ; }
+    P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = z; hit[k] = ok ? 1 : 0;
+  }
+  // normals (from the field's gradient), material (whichever part is nearest) and colour
+  const e = .012;
+  for (let k = 0; k < n; k++) {
+    const x = P[k * 3], y = P[k * 3 + 1], z = P[k * 3 + 2];
+    let gx = sdf(x + e, y, z) - sdf(x - e, y, z), gy = sdf(x, y + e, z) - sdf(x, y - e, z), gz = sdf(x, y, z + e) - sdf(x, y, z - e), gl = Math.hypot(gx, gy, gz) || 1;
+    if (!hit[k]) { gx = 0; gy = 1; gz = 0; gl = 1; }
+    Nn[k * 3] = gx / gl; Nn[k * 3 + 1] = gy / gl; Nn[k * 3 + 2] = gz / gl;
+    let best = 0, bd = 1e9; parts.forEach((f, m) => { const d = Math.abs(f(x, y, z)); if (d < bd) { bd = d; best = m; } }); M[k] = best;
+    const a = Math.atan2(x, z - AXZ), nz = Nn[k * 3 + 2];
+    let col;
+    if (best === 0) col = [214, 160, 134];                                                               // skin
+    else if (best === 1) { const st = .82 + .1 * Math.sin(a * 70 + Math.sin(y * 3 + a * 2) * 2.5) + .08 * Math.sin(y * 5 - a * 3); col = [74 * st, 52 * st, 36 * st]; } // hair: fine strands that wave down the head
+    else if (best === 2) { const seam = Math.abs(Math.sin(a * 3)) < .06 && y > .5, sh = seam ? .72 : 1; col = [108 * sh, 118 * sh, 94 * sh]; } // cap, six panels
+    else col = [236, 236, 232];                                                                          // shirt
+    const ph = photoAt(x, y, z);
+    if (ph && hit[k]) {
+      const sky = ph[5] > ph[3] + 12 && (ph[3] + ph[4] + ph[5]) / 3 > 150; // the sky behind me isn't part of me
+      let w = Math.max(0, Math.min(1, (nz - .12) / .45)) * (sky ? 0 : 1) * (y > -1.75 ? 1 : 0);
+      if (best === 1) w *= .35;
+      col = col.map((c, q) => c + (ph[q] - c) * w);
+      if (best === 0 && w > .3) { const lum = col[0] * .3 + col[1] * .59 + col[2] * .11; if (lum < 95) col = col.map(c => c * .8); } // ink in the dark features (frames, brows, lips)
+    }
+    C[k * 3] = col[0] / 255; C[k * 3 + 1] = col[1] / 255; C[k * 3 + 2] = col[2] / 255;
+  }
+  return { P, N: Nn, C, M, R, cols: N, hit };
+}
+function headPhoto() {
+  return new Promise(res => { const im = new Image(); im.decoding = "async"; im.onload = () => { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0); try { res(g.getImageData(0, 0, c.width, c.height)); } catch (e) { res(null); } }; im.onerror = () => res(null); im.src = ASSETS["jack-walker-headshot"]; });
+}
+
+function heroHeadHTML() {
+  return `<section class="intro jh hero-head" data-hero="head">
+      <div class="hd-row">
+        <div class="hd-side hd-l"><h1 class="hd-name">Jack Walker</h1><span class="mono">Savannah, GA · Dallas, TX</span></div>
+        <figure class="hd-stage"><canvas class="hd-cv" role="img" aria-label="A 3D model of Jack Walker's head drawn in characters, turning slowly. Drag to spin it."></canvas>
+          <figcaption><span class="hd-hint mono">Drag to spin</span><button type="button" class="hd-color" aria-pressed="false">Color</button></figcaption></figure>
+        <div class="hd-side hd-r"><p class="hd-role">UX Designer</p><span class="mono">SCAD, BFA UX Design · 2027</span></div>
+      </div>
+      <div class="hd-text">${heroStatus()}<p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}</div>
+    </section>`;
+}
+
+function heroHead(h) {
+  const cv = h.querySelector(".hd-cv"), g = cv.getContext("2d"), stage = h.querySelector(".hd-stage"), still = STILL(), hint = h.querySelector(".hd-hint"), colBtn = h.querySelector(".hd-color");
+  const DECODE = "@#%*+=-:;!?/\\<>[]01";
+  const RAMP = [..." .:-=+*#%@"], RAMPN = RAMP.length - 1; // the site's own ramp
+  const GAM = 2; // tone curve: keeps skin light and sparse, so the features carry the face
+  let W, H, cols, rows, CW, CH, bw, bh, ZB, LB, MB, RB, GB, BB, mesh = null, raf = 0, alive = true, vis = true, t0 = 0, last = 0;
+  let yaw = still ? .5 : -1.2, pitch = 0, yawV = 0, look = null, drag = null, color = false, dark = false, ink = "#161917", link = "#007F3F", muted = "#5C655F", touched = false;
+  const SPIN = .42; // radians a second
+  const FIX = (location.search.match(/[?&]headyaw=(-?[\d.]+)/) || [])[1]; // for checking a fixed angle: ?headyaw=0.3
+  if (FIX != null) { yaw = +FIX; h.dataset.fixed = "1"; }
+  const size = () => {
+    W = stage.clientWidth; H = stage.clientHeight; const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    CH = W < 500 ? 5.5 : 6.5; g.font = `700 ${CH}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`; CW = g.measureText("M").width || CH * .6; /* the font's real advance, so a whole row can be drawn as one string */  cols = Math.floor(W / CW); rows = Math.floor(H / CH); bw = cols * 2; bh = rows * 2;
+    ZB = new Float32Array(bw * bh); LB = new Float32Array(bw * bh); MB = new Uint8Array(bw * bh); RB = new Float32Array(bw * bh); GB = new Float32Array(bw * bh); BB = new Float32Array(bw * bh);
+    const cs = getComputedStyle(h); ink = cs.color; link = getComputedStyle(document.documentElement).getPropertyValue("--link").trim(); muted = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim();
+    dark = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255, 255, 255]).slice(0, 3).reduce((a, b) => a + +b, 0) < 300;
+    kick();
+  };
+  // light from the upper right, the same side as the sun in the headshot, so the front view agrees with the photo; it stays
+  // put while the head turns, so the shading moves across the face
+  const Lx = .42, Ly = .5, Lz = .76;
+  let SX, SY, SZ, SL, SR, SG, SB, BL, CV, CZ, CC, CK, rlo = .1, rhi = .8;
+  const EDGES = true, ZEDGE = .3;
+  const LMIX = .45, SHARP = 2; // how much the 3D light shades the photo's colours; how hard features are sharpened
+  const render = now => {
+    const { P, N: Nn, C, M, R, cols: NC, hit } = mesh, n = R * NC;
+    if (!SX || SX.length !== n) { SX = new Float32Array(n); SY = new Float32Array(n); SZ = new Float32Array(n); SL = new Float32Array(n); SR = new Float32Array(n); SG = new Float32Array(n); SB = new Float32Array(n); }
+    const k = still ? 1 : Math.min(1, (now - t0) / 1300), intro = 1 - Math.pow(1 - k, 3);
+    const S = Math.min(W / 3.2, H / 4.15) * (.94 + .06 * intro), hx = 2 / CW, hy = 2 / CH, ox = W / 2, oy = H * .48, F = 7; // S: CSS px per model unit
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    for (let i = 0; i < n; i++) {
+      const x = P[i * 3], y = P[i * 3 + 1] + .1, z = P[i * 3 + 2] + .05;
+      const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, ps = F / (F - z2);
+      SX[i] = (ox + x1 * S * ps) * hx; SY[i] = (oy - y2 * S * ps) * hy; SZ[i] = z2;
+      const nx = Nn[i * 3], ny = Nn[i * 3 + 1], nz = Nn[i * 3 + 2], nx1 = nx * cy + nz * sy, nz1 = -nx * sy + nz * cy, ny2 = ny * cp - nz1 * sp, nz2 = ny * sp + nz1 * cp;
+      const dif = Math.max(0, nx1 * Lx + ny2 * Ly + nz2 * Lz), rim = Math.pow(1 - Math.max(0, nz2), 3), spec = Math.pow(Math.max(0, nz2 * .8 + ny2 * .3 - nx1 * .3), 24) * .25;
+      const sh = (1 - LMIX) + LMIX * (.42 + .66 * dif) - .16 * rim + spec;
+      SR[i] = C[i * 3] * sh; SG[i] = C[i * 3 + 1] * sh; SB[i] = C[i * 3 + 2] * sh;
+      SL[i] = (C[i * 3] * .3 + C[i * 3 + 1] * .59 + C[i * 3 + 2] * .11) * sh;
+    }
+    ZB.fill(-1e9); MB.fill(255);
+    const tri = (a, b, c) => {
+      const ax = SX[a], ay = SY[a], bx = SX[b], by = SY[b], cx = SX[c], cy2 = SY[c];
+      const area = (bx - ax) * (cy2 - ay) - (by - ay) * (cx - ax); if (area <= 0) return;
+      let x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(bw - 1, Math.ceil(Math.max(ax, bx, cx))), y0 = Math.max(0, Math.floor(Math.min(ay, by, cy2))), y1 = Math.min(bh - 1, Math.ceil(Math.max(ay, by, cy2)));
+      const ia = 1 / area;
+      for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
+        const qx = px + .5, qy = py + .5;
+        const w0 = ((bx - qx) * (cy2 - qy) - (by - qy) * (cx - qx)) * ia, w1 = ((cx - qx) * (ay - qy) - (cy2 - qy) * (ax - qx)) * ia, w2 = 1 - w0 - w1;
+        if (w0 < -1e-4 || w1 < -1e-4 || w2 < -1e-4) continue;
+        const z = w0 * SZ[a] + w1 * SZ[b] + w2 * SZ[c], o = py * bw + px; if (z <= ZB[o]) continue;
+        ZB[o] = z; LB[o] = w0 * SL[a] + w1 * SL[b] + w2 * SL[c]; MB[o] = M[w0 > w1 && w0 > w2 ? a : w1 > w2 ? b : c];
+        if (color) { RB[o] = w0 * SR[a] + w1 * SR[b] + w2 * SR[c]; GB[o] = w0 * SG[a] + w1 * SG[b] + w2 * SG[c]; BB[o] = w0 * SB[a] + w1 * SB[b] + w2 * SB[c]; }
+      }
+    };
+    for (let i = 0; i < R - 1; i++) for (let j = 0; j < NC; j++) {
+      const a = i * NC + j, b = i * NC + (j + 1) % NC, c = a + NC, d = b + NC;
+      if (!hit[a] && !hit[b] && !hit[c] && !hit[d]) continue;
+      tri(a, b, c); tri(b, d, c);
+    }
+    // characters: each cell averages its 2×2 samples
+    g.clearRect(0, 0, W, H); g.font = `700 ${CH}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`; g.textBaseline = "top";
+    const cstr = color ? [] : null;
+    // local contrast: lift each sample away from its neighbourhood average, so glasses, brows and the mouth survive the
+    // drop to character resolution
+    if (!BL || BL.length !== LB.length) BL = new Float32Array(LB.length);
+    for (let y = 0; y < bh; y++) { let acc = 0, cnt = 0; const row = y * bw;
+      for (let x = -3; x < bw; x++) { const a = x + 3, b = x - 4;
+        if (a < bw && MB[row + a] !== 255) { acc += LB[row + a]; cnt++; } if (b >= 0 && MB[row + b] !== 255) { acc -= LB[row + b]; cnt--; }
+        if (x >= 0) BL[row + x] = cnt ? acc / cnt : LB[row + x]; } }
+    for (let x = 0; x < bw; x++) { let acc = 0, cnt = 0; const col = [];
+      for (let y = -3; y < bh; y++) { const a = y + 3, b = y - 4;
+        if (a < bh && MB[a * bw + x] !== 255) { acc += BL[a * bw + x]; cnt++; } if (b >= 0 && MB[b * bw + x] !== 255) { acc -= BL[b * bw + x]; cnt--; }
+        if (y >= 0) col.push(cnt ? acc / cnt : LB[y * bw + x]); }
+      for (let y = 0; y < bh; y++) { const o = y * bw + x; if (MB[o] !== 255) LB[o] = LB[o] + SHARP * (MB[o] === 1 ? .35 : 1) * (LB[o] - col[y]); } } // the hair is sharpened less, so it stays soft
+    // contrast from the 3rd to the 97th percentile of what's on screen, eased over time so it never pumps
+    const hist = new Uint32Array(64); let tot = 0; for (let o = 0; o < bw * bh; o += 2) if (MB[o] !== 255) { hist[Math.max(0, Math.min(63, LB[o] * 50 | 0))]++; tot++; }
+    if (tot) { let a = 0, lo = 0, hi = 63; for (let i = 0; i < 64; i++) { a += hist[i]; if (a < tot * .03) lo = i; if (a < tot * .97) hi = i + 1; } rlo += (lo / 50 - rlo) * .12; rhi += (hi / 50 - rhi) * .12; }
+    const span = Math.max(.15, rhi - rlo);
+    const reveal = intro; // the head decodes from random glyphs as it arrives
+    // pass 1: per cell coverage, tone, depth and material
+    const NC2 = cols * rows; if (!CV || CV.length !== NC2) { CV = new Float32Array(NC2); CZ = new Float32Array(NC2); CC = new Uint8Array(NC2); CK = new Uint8Array(NC2); }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      let cov = 0, l = 0, cap = 0, z = 0; const ci = r * cols + c;
+      for (let q = 0; q < 4; q++) { const o = (r * 2 + (q >> 1)) * bw + c * 2 + (q & 1); if (MB[o] === 255) continue; cov++; l += LB[o]; z += ZB[o]; if (MB[o] === 2) cap++; }
+      CC[ci] = cov; CK[ci] = cap; if (!cov) { CV[ci] = 0; CZ[ci] = -9; continue; }
+      l = Math.max(0, Math.min(1, (l / cov - rlo) / span)); CV[ci] = dark ? l : 1 - l; CZ[ci] = z / cov;
+    }
+    // pass 2: characters. Where depth or tone breaks sharply, an outline character follows the edge's direction
+    // (the brim, the jaw, the nose, the glasses); everywhere else the tone picks from the ramp.
+    const at = (r, c) => (r < 0 || c < 0 || r >= rows || c >= cols) ? -1 : r * cols + c;
+    // characters go into 3 colours × 5 opacities; each row of each set is then drawn as one string
+    const AL = [.38, .54, .7, .85, 1], GR = Array.from({ length: 15 }, () => new Array(cols * rows).fill(" ")); let used = 0;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const ci = r * cols + c, cov = CC[ci]; if (!cov) continue;
+      let v = .06 + .94 * Math.pow(CV[ci], dark ? GAM * .7 : GAM); if (cov < 3) v *= .6 + cov * .1;
+      if (dark) v = Math.max(v, .2); // in dark mode the dark hair would vanish; keep a floor so the head holds its shape all the way round
+      const fade = Math.max(0, Math.min(1, (rows * .93 - r) / (rows * .1))); v *= fade; if (v < .06) continue; // the bust dissolves at the bottom
+      if (color) v = .3 + .7 * v; // in colour the hue carries the picture, so the characters stay fuller
+      let ch = RAMP[Math.min(RAMPN, Math.max(1, Math.round(v * RAMPN)))], edge = false;
+      if (EDGES && fade > .9) {
+        const N4 = [at(r - 1, c), at(r + 1, c), at(r, c - 1), at(r, c + 1)];
+        const empty = N4.map(i => i < 0 || !CC[i]);
+        if (empty.some(Boolean)) { // the silhouette: one character thick, following the outline
+          const ex = (empty[3] ? 1 : 0) - (empty[2] ? 1 : 0), ey = (empty[1] ? 1 : 0) - (empty[0] ? 1 : 0);
+          ch = !ey ? "|" : !ex ? (ey < 0 ? "_" : "-") : ex * ey > 0 ? "\\" : "/"; if (!ex && ey < 0) ch = "."; edge = true; v = Math.max(v, .55);
+        } else { // a break in depth: something in front of something else (the brim over the face, the nose, the ear)
+          let best = 0, bd = 0; N4.forEach((i, k2) => { const d = CZ[i] - CZ[ci]; if (d > bd) { bd = d; best = k2; } });
+          if (bd > ZEDGE) { ch = best < 2 ? "_" : "|"; edge = true; v = Math.max(v, .7); }
+        }
+      }
+      if (reveal < 1 && Math.random() > reveal * 1.15) ch = DECODE[Math.random() * DECODE.length | 0];
+      if (color) { let rr = 0, gg = 0, bb = 0; for (let q = 0; q < 4; q++) { const o = (r * 2 + (q >> 1)) * bw + c * 2 + (q & 1); if (MB[o] === 255) continue; rr += RB[o]; gg += GB[o]; bb += BB[o]; }
+        const f = 255 / cov * (dark ? 1.3 : .62); cstr.push([`rgb(${Math.min(255, rr * f) / 16 * 16 | 0},${Math.min(255, gg * f) / 16 * 16 | 0},${Math.min(255, bb * f) / 16 * 16 | 0})`, ch, c * CW, r * CH]); }
+      else { const gi = CK[ci] >= 2 ? 1 : 0, ai = edge ? 3 : Math.min(4, v * 5.2 | 0); GR[gi * 5 + ai][ci] = ch; used |= 1 << (gi * 5 + ai); }
+    }
+    if (!color) for (let k2 = 0; k2 < 15; k2++) { if (!(used & 1 << k2)) continue; g.fillStyle = k2 < 5 ? ink : link; g.globalAlpha = AL[k2 % 5]; const A = GR[k2];
+      for (let r = 0; r < rows; r++) { const o = r * cols; let a = 0, b = cols - 1; while (a <= b && A[o + a] === " ") a++; if (a > b) continue; while (A[o + b] === " ") b--;
+        let line = ""; for (let c = a; c <= b; c++) line += A[o + c]; g.fillText(line, a * CW, r * CH); } }
+    g.globalAlpha = 1;
+    if (color) { const byCol = new Map(); cstr.forEach(([s2, ch, x, y]) => { let a = byCol.get(s2); if (!a) byCol.set(s2, a = []); a.push(ch, x, y); }); byCol.forEach((a, s2) => { g.fillStyle = s2; for (let i = 0; i < a.length; i += 3) g.fillText(a[i], a[i + 1], a[i + 2]); }); }
+    return k < 1;
+  };
+  const step = now => {
+    raf = 0; if (!alive || !mesh) return;
+    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+    if (drag) { /* yaw follows the drag */ }
+    else if (look) { // the pointer is near: turn to look at it
+      let d = look.yaw - yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); yaw += d * Math.min(1, dt * 5); yawV = 0;
+      pitch += (look.pitch - pitch) * Math.min(1, dt * 5);
+    } else if (FIX != null) { yaw = +FIX; pitch = 0; } else { if (!still) { yawV += (SPIN - yawV) * Math.min(1, dt * 1.5); yaw += yawV * dt; } pitch += ((still ? .04 : .05 * Math.sin(now / 1600)) - pitch) * Math.min(1, dt * 2); }
+    render(now);
+    if (vis && (!still || drag)) raf = requestAnimationFrame(step);
+  };
+  const kick = () => { if (!raf && alive && mesh) raf = requestAnimationFrame(step); };
+  const used = () => { if (!touched) { touched = true; hint.classList.add("off"); } };
+  // near the head (within 90px of the stage), it turns to look at the pointer; away from it, it eases back into the spin
+  const onLook = e => {
+    if (drag || e.pointerType !== "mouse") return; const r = stage.getBoundingClientRect(), M = 90;
+    if (e.clientX < r.left - M || e.clientX > r.right + M || e.clientY < r.top - M || e.clientY > r.bottom + M) { if (look) { look = null; yawV = 0; } return; }
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .45;
+    look = { yaw: Math.max(-1.1, Math.min(1.1, x * 2.2)), pitch: Math.max(-.32, Math.min(.32, y * .8)) }; kick();
+  };
+  addEventListener("pointermove", onLook, { passive: true });
+  cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, yaw, t: performance.now(), v: 0 }; cv.setPointerCapture(e.pointerId); cv.classList.add("held"); used(); kick(); });
+  cv.addEventListener("pointermove", e => { if (!drag) return; const now = performance.now(), ny = drag.yaw + (e.clientX - drag.x) * .011; drag.v = (ny - yaw) / Math.max(.008, (now - drag.t) / 1000); drag.t = now; yaw = ny; kick(); });
+  const up = () => { if (!drag) return; yawV = Math.max(-8, Math.min(8, drag.v)); drag = null; look = null; cv.classList.remove("held"); };
+  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  cv.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); yaw += e.key === "ArrowLeft" ? -.3 : .3; used(); kick(); } });
+  cv.tabIndex = 0;
+  if (/[?&]headcolor/.test(location.search)) { color = true; colBtn.setAttribute("aria-pressed", "true"); }
+  colBtn.addEventListener("click", () => { color = !color; colBtn.setAttribute("aria-pressed", String(color)); kick(); });
+  const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) { last = 0; kick(); } }); io.observe(stage);
+  const ro = new ResizeObserver(size); ro.observe(stage);
+  const mo = new MutationObserver(size); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  (HEAD_MESH ? Promise.resolve(HEAD_MESH) : headPhoto().then(ph => (HEAD_MESH = headBuild(ph)))).then(m => { if (!alive) return; mesh = m; t0 = performance.now(); size(); kick(); });
+  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); mo.disconnect(); removeEventListener("pointermove", onLook); });
+}
+
 function heroPicker(kind) {
   return `<div class="hero-pick" role="group" aria-label="Header idea"><span>Header idea</span>${HERO_KINDS.map(([k, l]) => `<button type="button" data-hero="${k}" aria-pressed="${k === kind}">${l}</button>`).join("")}</div>`;
 }
@@ -3406,6 +3710,7 @@ function initHero() {
   if (k === "trail") heroTrail(h);
   if (k === "cover") heroCover(h);
   if (k === "pass") heroPass(h);
+  if (k === "head") heroHead(h);
   if (k === "summit") heroSummit(h);
   if (k === "relief") heroRelief(h);
   if (k === "blueprint") heroBlueprint(h);
