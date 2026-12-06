@@ -3233,11 +3233,43 @@ function heroSummit(h) {
    drawing, shading from grey on the ground to ink on the slopes to green on the letter tops. On load the lines draw in,
    then the name rises in a wave from left to right. The pointer lifts the ground and leaves a wake, a click drops a
    ripple, and scrolling tilts the field back so the letters stand taller as the page moves on. */
+/* Relief's motion, shared by both renderers. The hill rides on springs: its position chases the pointer and its height
+   swells in, so it overshoots a little and settles, and dips slightly below the ground when the pointer leaves. Fast
+   pointer movement throws ripples whose strength follows the speed; a click throws a strong one. */
+function reliefMotion(cv, kick) {
+  const m = { cur: null, hx: -999, hy: -999, vx: 0, vy: 0, bump: 0, bv: 0, rings: [], last: 0, lastRing: 0, spd: 0, px: 0, py: 0, pt: 0 };
+  const ring = (x, y, s) => { m.rings.push({ x, y, r: 0, s }); if (m.rings.length > 3) m.rings.shift(); };
+  cv.addEventListener("pointermove", e => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, now = performance.now();
+    if (m.pt) { const dt = Math.max(8, now - m.pt), v = Math.hypot(x - m.px, y - m.py) / dt; m.spd += (v - m.spd) * .35; } // px per ms, smoothed
+    m.px = x; m.py = y; m.pt = now; m.cur = { x, y };
+    if (m.spd > 1.1 && now - m.lastRing > 140) { m.lastRing = now; ring(x, y, Math.min(11, 2.5 + m.spd * 2.6)); }
+    kick();
+  });
+  cv.addEventListener("pointerleave", () => { m.cur = null; m.pt = 0; m.spd = 0; kick(); });
+  cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); ring(e.clientX - r.left, e.clientY - r.top, 10); kick(); });
+  m.step = (now, W, H) => {
+    const dt = Math.min(.05, m.last ? (now - m.last) / 1000 : .016); m.last = now;
+    if (m.cur) {
+      if (m.hx < -900) { m.hx = m.cur.x; m.hy = m.cur.y; }
+      const K = 70, D = 10;                                    // position spring: under-damped, a small overshoot
+      m.vx += (K * (m.cur.x - m.hx) - D * m.vx) * dt; m.vy += (K * (m.cur.y - m.hy) - D * m.vy) * dt;
+      m.hx += m.vx * dt; m.hy += m.vy * dt;
+    }
+    const KB = 90, DB = 10;                                     // height spring: swells past full height, then settles
+    m.bv += (KB * ((m.cur ? 1 : 0) - m.bump) - DB * m.bv) * dt; m.bump += m.bv * dt; m.bump = Math.max(-.25, m.bump);
+    for (let i = m.rings.length - 1; i >= 0; i--) { const g = m.rings[i]; g.r += 320 * dt; if (g.r > Math.max(W, H)) m.rings.splice(i, 1); }
+    return !!m.cur || Math.abs(m.bump) > .003 || Math.abs(m.bv) > .01 || Math.hypot(m.vx, m.vy) > 1 || m.rings.length > 0;
+  };
+  m.amp = (g, W, H) => g.s * (1 - g.r / Math.max(W, H));
+  return m;
+}
+
 function heroRelief(h) {
   const cv = h.querySelector(".rf-cv"), g = cv.getContext("2d"), still = STILL(), cap = h.querySelector(".rf-cap");
   let W, H, HF, fw, fh, S = 2, raf = 0, alive = true, t0 = performance.now(), vis = true, sp = 0, spS = 0, last = 0;
   let ink = "#161917", link = "#007F3F", muted = "#5C655F", bg = "#fff", dark = false, rows = [], LS = 7, busyRow = [];
-  const rings = []; let cur = null, hx = -999, hy = -999, bump = 0;
+  let RM = null;
   const build = () => {
     W = cv.clientWidth; H = cv.clientHeight; const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     fw = Math.ceil(W / S); fh = Math.ceil(H / S);
@@ -3263,22 +3295,21 @@ function heroRelief(h) {
   const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3);
   const draw = now => {
     const T = still ? 99 : (now - t0) / 1000, t = now / 1000; spS += (sp - spS) * .12;
-    const AMP = H * (W < 700 ? .04 : .062) * (1 + spS * .25), STEP = W < 700 ? 2.5 : 3, HILL = W < 700 ? 16 : 24;
+    const AMP = H * (W < 700 ? .04 : .062) * (1 + spS * .25), STEP = W < 700 ? 2.5 : 3, HILL = W < 700 ? 20 : 32;
     // the pointer raises one soft hill that eases after it, and settles when it leaves
-    if (cur) { if (hx < -900) { hx = cur.x; hy = cur.y; } hx += (cur.x - hx) * .12; hy += (cur.y - hy) * .12; bump += (1 - bump) * .07; } else bump *= .93;
-    for (let i = rings.length - 1; i >= 0; i--) { rings[i].r += 5; if (rings[i].r > Math.max(W, H)) rings.splice(i, 1); }
+    const moving = RM.step(now, W, H), { hx, hy, bump, rings } = RM;
     g.clearRect(0, 0, W, H); g.lineJoin = "round"; g.lineCap = "round";
     const n = rows.length, vanish = H * (.08 + spS * .15); // the field tilts back a little as you scroll
     cv.style.transform = spS > .001 ? `translateY(${(spS * H * .12).toFixed(1)}px)` : "";
     const pens = [];
-    let busy = T < 4.5 || rings.length || Math.abs(sp - spS) > .002 || !!cur || bump > .003;
+    let busy = T < 4.5 || moving || Math.abs(sp - spS) > .002;
     for (let j = 0; j < n; j++) {
       const v = j / (n - 1), base = rows[j], y0 = vanish + (base - vanish) * (1 - spS * .3 * (1 - v));
       const draw0 = still ? 1 : ease((T - j * .012) / .9);                        // each line draws in from the left
       if (draw0 <= 0) continue;
       const depth = .55 + .45 * v;                                                  // nearer (lower) lines are stronger
       const pts = [], hs = []; const xEnd = W * draw0, busy = busyRow[j];
-      const hillRow = bump > .003 && Math.abs(base - hy) < 170;
+      const hillRow = Math.abs(bump) > .003 && Math.abs(base - hy) < 170;
       const rg = rings.filter(r => Math.abs(Math.abs(base - r.y) * 1.6 - r.r) < 70 || Math.abs(base - r.y) * 1.6 < r.r);
       const near = x => { if (hillRow && Math.abs(x - hx) < 260) return true; for (const r of rg) { const d = Math.hypot(x - r.x, (base - r.y) * 1.6) - r.r; if (Math.abs(d) < 70) return true; } return false; };
       for (let x = 0; x <= xEnd + STEP;) {
@@ -3287,7 +3318,7 @@ function heroRelief(h) {
         let lift = hv * AMP * rise * (.8 + .25 * v);
         lift += (Math.sin(xc * .011 + t * .7 + base * .05) * .55 + Math.sin(xc * .027 - t * .45 + base * .13) * .3 + Math.sin(xc * .004 + base * .02 + t * .2) * .6) * 2.4 * (1 - hv * .8); // the ground breathes a little
         if (hillRow) { const d2 = ((xc - hx) ** 2) / 9000 + ((base - hy) ** 2) / 4200; if (d2 < 7) lift += HILL * bump * Math.exp(-d2); }
-        for (const r of rg) { const d = Math.hypot(xc - r.x, (base - r.y) * 1.6) - r.r; if (Math.abs(d) < 60) lift += 6 * (1 - r.r / Math.max(W, H)) * (1 + Math.cos(d / 60 * Math.PI)) * Math.cos(d / 30 * Math.PI) * .5; }
+        for (const r of rg) { const d = Math.hypot(xc - r.x, (base - r.y) * 1.6) - r.r; if (Math.abs(d) < 60) lift += RM.amp(r, W, H) * (1 + Math.cos(d / 60 * Math.PI)) * Math.cos(d / 30 * Math.PI) * .5; }
         pts.push(xc, y0 - lift); hs.push(hv * rise);
         if (x >= xEnd) break;
         x += busy[x / 24 | 0] || near(x) ? STEP : 12; // flat ground is sampled coarsely
@@ -3326,9 +3357,7 @@ function heroRelief(h) {
   };
   const loop = now => { raf = 0; if (!alive) return; if (now - last > 15) { last = now; if (!draw(now)) return; } if (vis) raf = requestAnimationFrame(loop); };
   const kick = () => { if (!alive || !W) return; if (still) { draw(performance.now()); return; } if (!raf) raf = requestAnimationFrame(loop); };
-  cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); cur = { x: e.clientX - r.left, y: e.clientY - r.top }; kick(); });
-  cv.addEventListener("pointerleave", () => { cur = null; kick(); });
-  cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); rings.push({ x: e.clientX - r.left, y: e.clientY - r.top, r: 0 }); kick(); });
+  RM = reliefMotion(cv, () => kick());
   const onScroll = () => { sp = Math.max(0, Math.min(1, -h.getBoundingClientRect().top / Math.max(1, h.offsetHeight * .8))); kick(); };
   addEventListener("scroll", onScroll, { passive: true });
   const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }); io.observe(cv);
@@ -3477,7 +3506,7 @@ float lift(float x, float base, float v, out float hv) {
   hv = nameAt(x, base) * rise;
   float l = hv * uAmp * (0.82 + 0.22 * v);
   l += (sin(x * 0.011 + uTime * 0.7 + base * 0.05) * 0.55 + sin(x * 0.027 - uTime * 0.45 + base * 0.13) * 0.3 + sin(x * 0.004 + base * 0.02 + uTime * 0.2) * 0.6) * 2.2 * (1.0 - hv * 0.85);
-  if (uHill.z > 0.002) { float d2 = (x - uHill.x) * (x - uHill.x) / 9000.0 + (base - uHill.y) * (base - uHill.y) / 4200.0; l += uLW * 0.0 + (uRes.x < 700.0 ? 16.0 : 24.0) * uHill.z * exp(-d2); }
+  if (abs(uHill.z) > 0.002) { float d2 = (x - uHill.x) * (x - uHill.x) / 9000.0 + (base - uHill.y) * (base - uHill.y) / 4200.0; l += (uRes.x < 700.0 ? 20.0 : 32.0) * uHill.z * exp(-d2); }
   vec2 p = vec2(x, base); l += ripple(uRip0, p) + ripple(uRip1, p) + ripple(uRip2, p);
   return l;
 }
@@ -3525,9 +3554,8 @@ function heroReliefGL(h) {
   gl.useProgram(P);
   const U = {}; ["uRes", "uName", "uT", "uTime", "uLS", "uY0", "uRows", "uAmp", "uSp", "uKind", "uLW", "uDpr", "uStill", "uHill", "uRip0", "uRip1", "uRip2", "uBg", "uInk", "uMuted", "uLink", "uFace"].forEach(n => U[n] = gl.getUniformLocation(P, n));
   const vbo = gl.createBuffer(), tex = gl.createTexture();
-  let W = 0, H = 0, rows = 0, M = 0, LS = 7, Y0 = 10, raf = 0, alive = true, vis = true, t0 = performance.now(), sp = 0, spS = 0, cur = null, hx = -999, hy = -999, bump = 0, dpr = 1;
+  let W = 0, H = 0, rows = 0, M = 0, LS = 7, Y0 = 10, raf = 0, alive = true, vis = true, t0 = performance.now(), sp = 0, spS = 0, dpr = 1;
   let QS = 1.5, QD = 2, slow = 0, lastF = 0, frames = 0; // sample spacing and pixel ratio; both step down if frames run long
-  const rings = [];
   const col = s => { const m = (s.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); return m.map(v => v / 255); };
   const hexOrRgb = s => { s = s.trim(); if (s[0] === "#") { const n = parseInt(s.length === 4 ? s.slice(1).split("").map(c => c + c).join("") : s.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; } return col(s); };
   let C = {};
@@ -3563,15 +3591,14 @@ function heroReliefGL(h) {
   const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3);
   const frame = now => {
     const T = still ? 99 : (now - t0) / 1000; spS += (sp - spS) * .12;
-    if (cur) { if (hx < -900) { hx = cur.x; hy = cur.y; } hx += (cur.x - hx) * .12; hy += (cur.y - hy) * .12; bump += (1 - bump) * .07; } else bump *= .93;
-    for (let i = rings.length - 1; i >= 0; i--) { rings[i].r += 5; if (rings[i].r > Math.max(W, H)) rings.splice(i, 1); }
+    const moving = RM.step(now, W, H), rings = RM.rings;
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform2f(U.uRes, W, H); gl.uniform1i(U.uName, 0); gl.uniform1f(U.uT, T); gl.uniform1f(U.uTime, now / 1000);
     gl.uniform1f(U.uLS, LS); gl.uniform1f(U.uY0, Y0); gl.uniform1f(U.uRows, rows); gl.uniform1f(U.uAmp, H * (W < 700 ? .042 : .066) * (1 + spS * .25));
     gl.uniform1f(U.uSp, spS); gl.uniform1f(U.uLW, W < 700 ? .8 : 1.05); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uStill, still ? 1 : 0);
-    gl.uniform3f(U.uHill, hx, hy, bump);
-    [U.uRip0, U.uRip1, U.uRip2].forEach((u, i) => { const r = rings[rings.length - 1 - i]; gl.uniform4f(u, r ? r.x : 0, r ? r.y : 0, r ? r.r : 0, r ? 6 * (1 - r.r / Math.max(W, H)) : 0); });
+    gl.uniform3f(U.uHill, RM.hx, RM.hy, RM.bump);
+    [U.uRip0, U.uRip1, U.uRip2].forEach((u, i) => { const r = rings[rings.length - 1 - i]; gl.uniform4f(u, r ? r.x : 0, r ? r.y : 0, r ? r.r : 0, r ? RM.amp(r, W, H) : 0); });
     gl.uniform3fv(U.uBg, C.bg); gl.uniform3fv(U.uInk, C.ink); gl.uniform3fv(U.uMuted, C.muted); gl.uniform3fv(U.uLink, C.link); gl.uniform1f(U.uFace, C.dark ? .06 : .035);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
     for (let j = 0; j < rows; j++) { const first = j * M * 2;
@@ -3579,15 +3606,13 @@ function heroReliefGL(h) {
       gl.uniform1f(U.uKind, 1); gl.drawArrays(gl.TRIANGLE_STRIP, first, M * 2); }
     cv.style.transform = spS > .001 ? `translateY(${(spS * H * .12).toFixed(1)}px)` : "";
     if (cap) { cap.classList.toggle("on", T > 2.4); cap.style.opacity = T > 2.4 ? String(Math.max(0, 1 - spS * 3)) : ""; }
-    return T < 4.5 || rings.length || Math.abs(sp - spS) > .002 || !!cur || bump > .003;
+    return T < 4.5 || moving || Math.abs(sp - spS) > .002;
   };
   const loop = now => { raf = 0; if (!alive) return;
     if (lastF && now - lastF < 1000) { frames++; if (now - lastF > 30) slow++; if (frames > 20 && slow > frames * .5 && (QS < 3 || QD > 1)) { if (QS < 3) QS += .75; else QD = 1; slow = frames = 0; build(); } }
     lastF = now; const more = frame(now); if (vis && more) raf = requestAnimationFrame(loop); else lastF = 0; };
   const kick = () => { if (!alive || !W) return; if (!raf) raf = requestAnimationFrame(loop); };
-  cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); cur = { x: e.clientX - r.left, y: e.clientY - r.top }; kick(); });
-  cv.addEventListener("pointerleave", () => { cur = null; kick(); });
-  cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); rings.push({ x: e.clientX - r.left, y: e.clientY - r.top, r: 0 }); if (rings.length > 3) rings.shift(); kick(); });
+  const RM = reliefMotion(cv, () => kick());
   const onScroll = () => { sp = Math.max(0, Math.min(1, -h.getBoundingClientRect().top / Math.max(1, h.offsetHeight * .8))); kick(); };
   addEventListener("scroll", onScroll, { passive: true });
   const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }); io.observe(cv);
