@@ -1449,51 +1449,6 @@ a.dk-obj:hover span { color: var(--link); }
   .dk-desk { height: 760px; }
   .dk-note { width: 240px; } .dk-card { width: 220px; } .dk-polaroid { width: 160px; } .dk-shot { width: 170px; } .dk-mag { width: 120px; }
 }
-/* Head */
-.hero-head { display: grid; gap: 18px; padding-bottom: 72px; }
-.hd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; column-gap: 8px; margin-top: -24px; }
-.hd-side { display: grid; gap: 8px; align-content: center; animation: heroUp .8s .5s both; }
-.hd-l { justify-items: start; } .hd-r { justify-items: end; text-align: right; }
-.intro h1.hd-name { margin: 0; font-size: clamp(30px, 4vw, 60px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.02; max-width: none; }
-.hd-side .mono { font-size: 12.5px; color: var(--muted); }
-.intro p.hd-role { margin: 0; font-size: clamp(30px, 4vw, 60px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.02; color: var(--muted); max-width: none; }
-.hd-text .hero-status { margin-bottom: 4px; }
-.hd-stage { position: relative; margin: 0; width: clamp(300px, 44vw, 640px); height: clamp(420px, 74vh, 720px); }
-.hd-cv { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; outline-offset: 6px; border-radius: 12px; }
-.hd-cv.held { cursor: grabbing; }
-.hd-stage figcaption { position: absolute; left: 0; right: 0; bottom: -6px; display: flex; justify-content: center; align-items: center; gap: 12px; }
-.hd-hint { font-size: 12px; color: var(--muted); transition: opacity .6s; animation: heroFade 1s 1.6s both; }
-.hd-hint.off { opacity: 0; }
-.hd-color { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--muted); font: 600 12px var(--font); }
-.hd-color:hover, .hd-color[aria-pressed="true"] { color: var(--link); border-color: var(--link); }
-.hd-text { display: grid; justify-items: center; text-align: center; gap: 12px; animation: heroUp .8s .7s both; }
-.hd-text .intro-sub { margin: 0; }
-.hd-text > p:not([class]) { margin: 0; max-width: 58ch; }
-.hd-text .qlinks { justify-content: center; margin-top: 4px; }
-@media (max-width: 860px) {
-  .hd-row { grid-template-columns: 1fr; row-gap: 12px; justify-items: center; }
-  .hd-l, .hd-r { justify-items: center; text-align: center; }
-  .hd-stage { width: min(100%, 420px); height: 440px; order: 2; }
-  .hd-l { order: 1; } .hd-r { order: 3; }
-}
-/* Head (3D) */
-.hd-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; outline-offset: 6px; border-radius: 12px; opacity: 0; transition: opacity .9s ease; }
-.hd-stage.ready .hd-gl { opacity: 1; }
-.hd-gl.held { cursor: grabbing; }
-.hd-stage .hd-cv { position: absolute; inset: 0; pointer-events: none; display: none; }
-.hd-stage.ascii .hd-cv { display: block; }
-.hd-stage.ascii .hd-gl { opacity: 0; }
-/* Portrait */
-.hero-portrait { grid-template-columns: minmax(0, 1fr) 420px; min-height: min(calc(100svh - 116px), 720px); align-content: center; }
-.hero-portrait .intro-sub, .hero-portrait .intro-text > p:not([class]), .hero-portrait .qlinks { animation: heroUp .7s .45s both; }
-.pt-wrap { margin: 0; display: grid; gap: 10px; justify-items: center; animation: heroUp .9s .25s both; }
-.pt-frame { position: relative; width: 100%; aspect-ratio: 1194 / 1078; }
-.pt-frame img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; transition: opacity .4s; }
-.pt-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
-.pt-frame.held canvas { cursor: grabbing; }
-.pt-frame.ready img { opacity: 0; transition-delay: .1s; }
-.pt-hint { font-size: 12px; color: var(--muted); }
-@media (max-width: 860px) { .hero-portrait { grid-template-columns: 1fr; row-gap: 28px; } .pt-wrap { justify-items: start; max-width: 420px; } }
 @media (prefers-reduced-motion: reduce) {
   .jh *, .jh { animation: none !important; }
   .und::after { width: 100%; }
@@ -2786,7 +2741,7 @@ function viewHome(three = false) {
 /* ---------- Header ideas (v2) ----------
    Seven takes on the home page header, switchable from the picker at the bottom left (or ?hero=trail|cover|motion|pass|glyph|reel|dither).
    Every word is from the existing header; the images and links are the site's own. */
-const HERO_KINDS = [["head", "Head"], ["portrait", "Portrait"], ["summit", "Summit"], ["relief", "Relief"], ["blueprint", "Blueprint"], ["terminal", "Terminal"], ["marquee", "Marquee"], ["desk", "Desk"]];
+const HERO_KINDS = [["relief", "Relief"], ["summit", "Summit"], ["blueprint", "Blueprint"], ["terminal", "Terminal"], ["marquee", "Marquee"], ["desk", "Desk"]];
 const HERO_ALL = [...HERO_KINDS.map(k => k[0]), "trail", "cover", "motion", "pass", "glyph", "reel", "dither"];
 const HERO_STATUS = "Open to UX design roles · Winter 2026–27";
 const HERO_SUB = "Designing new experiences in understandable ways.";
@@ -2794,7 +2749,7 @@ const HERO_BIO = "I'm a UX designer finishing my BFA in UX Design at SCAD in May
 function heroKind() {
   const q = (location.search.match(/[?&]hero=(\w+)/) || [])[1];
   let k = q; if (!k) try { k = localStorage.getItem("hero-kind"); } catch (e) {}
-  return HERO_ALL.includes(k) ? k : "head";
+  return HERO_ALL.includes(k) ? k : "relief";
 }
 function heroLinks() {
   return `<div class="qlinks">
@@ -2810,8 +2765,6 @@ const heroCue = t => `<a class="hero-cue" href="#projects"><span>${t}</span><i a
 const heroWords = t => t.split(" ").map((w, i) => w === "understandable" ? `<span class="w und" style="--i:${i}">${w}</span>` : `<span class="w" style="--i:${i}">${w}</span>`).join(" ");
 
 function heroHTML(kind) {
-  if (kind === "head") return heroHeadHTML();
-  if (kind === "portrait") return heroPortraitHTML();
   if (["summit", "relief", "blueprint", "terminal", "marquee", "desk"].includes(kind)) return heroR6(kind);
   if (["pass", "glyph", "reel", "dither"].includes(kind)) return heroExtra(kind);
   if (kind === "trail") return `<section class="intro jh hero-trail" data-hero="trail">
@@ -3293,11 +3246,11 @@ function heroRelief(h) {
     const fam = getComputedStyle(document.body).fontFamily, lines = W < 700 ? ["Jack", "Walker"] : ["Jack Walker"];
     let fs = fh * (lines.length > 1 ? .3 : .5); mg.font = `800 ${fs}px ${fam}`; mg.letterSpacing = "-0.02em";
     const tw = Math.max(...lines.map(l => mg.measureText(l).width)); fs = Math.min(fs, fs * fw * (lines.length > 1 ? .8 : .86) / tw); mg.font = `800 ${fs}px ${fam}`;
-    mg.filter = `blur(${Math.max(1.4, fs * .05)}px)`; mg.fillStyle = "#000"; mg.textBaseline = "alphabetic";
+    mg.filter = `blur(${Math.max(1.2, fs * .025)}px)`; mg.fillStyle = "#000"; mg.textBaseline = "alphabetic";
     const lh = fs * 1.28, y0 = fh * .56 - (lines.length - 1) * lh / 2 + fs * .34; // on two lines, room for the lower line to rise without covering the upper
     lines.forEach((l, i) => mg.fillText(l, (fw - mg.measureText(l).width) / 2, y0 + i * lh));
     const d = mg.getImageData(0, 0, fw, fh).data; HF = new Float32Array(fw * fh);
-    for (let i = 0; i < fw * fh; i++) { const a = d[i * 4 + 3] / 255, t = Math.max(0, Math.min(1, (a - .08) / .84)); HF[i] = t * t * (3 - 2 * t); } // rounded shoulders
+    for (let i = 0; i < fw * fh; i++) { const a = d[i * 4 + 3] / 255, t = Math.max(0, Math.min(1, (a - .16) / .68)); HF[i] = t * t * (3 - 2 * t); } // steep walls, slightly rounded shoulders
     LS = W < 700 ? 4 : 7; rows = []; for (let y = LS * 1.5; y < H + LS * 4; y += LS) rows.push(y);
     // which 24px stretches of each line cross a letter: only those are sampled finely
     busyRow = rows.map(y => { const a = new Uint8Array(Math.ceil(W / 24) + 2); for (let x = 0; x < W; x += S) if (hAt(x, y) > .002) a[x / 24 | 0] = 1;
@@ -3351,7 +3304,7 @@ function heroRelief(h) {
       const N = hs.length - 1;
       if (hasLift) { g.beginPath(); curve(0, N, true); g.lineTo(pts[N * 2], y0 + 5); g.lineTo(pts[0], y0 + 5); g.closePath(); g.fillStyle = bg; g.fill(); }
       // the line, in three tones by height: ground, slope, letter top
-      const tones = [[muted, .5 * depth, 1], [ink, .85 * depth, 1.2], [link, 1, 1.5]];
+      const tones = [[muted, .5 * depth, 1], [ink, .9 * depth, 1.45], [link, 1, 1.6]];
       const tk = i => hs[i] > .78 ? 2 : hs[i] > .05 ? 1 : 0;
       for (let k = 0; k < 3; k++) {
         g.beginPath(); let i = 0;
@@ -3505,289 +3458,143 @@ function heroDesk(h) {
   heroStops.push(() => { alive = false; removeEventListener("scroll", onScroll); ro.disconnect(); });
 }
 
-/* ---------- Head, in 3D ----------
-   A model of my head built from the headshot (tools/head/build_head.py): the face is the photo's own landmark mesh, the
-   rest (skull, hair, cap, ears, neck) is fitted to the photo's silhouette. It's drawn with WebGL: the photo is projected
-   onto the model wherever the camera could see it, at full resolution, and everything the photo couldn't see is filled
-   with hair and cap fabric made from patches of the photo itself. Facing front, the render is the photo, pixel for pixel. */
-let HEAD3D = null;
-function head3dLoad() {
-  if (HEAD3D) return HEAD3D;
-  const img = src => new Promise((res, rej) => { const i = new Image(); i.decoding = "async"; i.onload = () => res(i); i.onerror = rej; i.src = src; });
-  HEAD3D = Promise.all([fetch("assets/head/mesh.bin").then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }), fetch("assets/head/meta.json").then(r => r.json()),
-    img("assets/head/photo.webp"), img("assets/head/hair.webp"), img("assets/head/cap.webp"), img("assets/head/card.webp")])
-    .then(([buf, meta, photo, hair, cap, card]) => {
-      const dv = new DataView(buf), nv = dv.getUint32(4, true), nf = dv.getUint32(8, true), hdr = new Float32Array(buf, 12, 6); let o = 36;
-      const pos = new Uint16Array(buf, o, nv * 3); o += nv * 6;
-      const nor = new Int8Array(buf, o, nv * 4); o += nv * 4;
-      const mat = new Uint8Array(buf, o, nv * 4); o += nv * 4;
-      const aux = new Uint8Array(buf, o, nv * 4); o += nv * 4;
-      const idx = new Uint16Array(buf, o, nf * 3);
-      return { meta, nv, nf, lo: [hdr[0], hdr[1], hdr[2]], sc: [hdr[3] * 65535, hdr[4] * 65535, hdr[5] * 65535], pos, nor, mat, aux, idx, photo, hair, cap, card };
-    });
-  HEAD3D.catch(() => { HEAD3D = null; });
-  return HEAD3D;
-}
-const HEAD_GLSL_COMMON = `
-float bayer4(vec2 p) { vec2 q = mod(floor(p), 4.0), a = mod(q, 2.0), b = floor(q / 2.0);
-  float x = a.x * 2.0 + a.y * 3.0 - 4.0 * a.x * a.y, y = b.x * 2.0 + b.y * 3.0 - 4.0 * b.x * b.y; return (x * 4.0 + y + 0.5) / 16.0; }
-vec3 rotAxis(vec3 v, vec3 k, float a) { float c = cos(a), s = sin(a); return v * c + cross(k, v) * s + k * dot(k, v) * (1.0 - c); }`;
-const HEAD_VS = `precision highp float;
-attribute vec3 aPos; attribute vec3 aNor; attribute vec4 aMat; attribute vec4 aAux;
-uniform vec3 uLo, uSc, uO, uU; uniform float uYawTop, uYawBase, uPitch; uniform vec4 uView;
-varying vec3 vP, vNw, vNm; varying vec4 vMat, vAux; varying float vYaw;
-${HEAD_GLSL_COMMON}
-void main() {
-  vec3 p = uLo + aPos * uSc; vNm = aNor;
-  float t = smoothstep(-1.62, -0.8, p.y);                // the neck twists: its base turns with the body, the head turns fully
-  float yaw = mix(uYawBase, uYawTop, t), pc = uPitch * t;
-  vec3 q = rotAxis(p - uO, uU, yaw), n = rotAxis(aNor, uU, yaw);
-  q = vec3(q.x, q.y * cos(pc) - q.z * sin(pc), q.y * sin(pc) + q.z * cos(pc));
-  n = vec3(n.x, n.y * cos(pc) - n.z * sin(pc), n.y * sin(pc) + n.z * cos(pc));
-  vec3 w = q + uO; vP = p; vNw = n; vMat = aMat; vAux = aAux; vYaw = yaw;
-  gl_Position = vec4(w.x * uView.x + uView.z, w.y * uView.y + uView.w, -w.z * 0.18, 1.0);
-}`;
-const HEAD_FS = `precision highp float;
-uniform sampler2D uPhoto, uHair, uCap; uniform vec3 uR, uU, uF, uO, uSkin, uL; uniform vec4 uPh; uniform vec2 uPhWH;
-uniform float uCutY, uFadeY, uCollar, uMaskAll;
-varying vec3 vP, vNw, vNm; varying vec4 vMat, vAux; varying float vYaw;
-${HEAD_GLSL_COMMON}
-void main() {
-  if (vP.y < uCutY) discard;
-  vec3 n = normalize(vNw);
-  vec4 ph = texture2D(uPhoto, vec2((uPh.x + vP.x * uPh.z) / uPhWH.x, (uPh.y - vP.y * uPh.z) / uPhWH.y));
-  vec3 d = vP - uO, h = vec3(dot(d, uR), dot(d, uU), dot(d, uF));
-  float ang = atan(h.x, -h.z) / 6.28318 + 0.5;
-  // hair: strands run down the head; cap: fabric, six panel seams, a darker underside to the brim
-  vec3 hairC = mix(texture2D(uHair, vec2(ang * 3.0, -h.y * 0.42)).rgb, texture2D(uHair, vec2(ang * 5.1 + 0.37, -h.y * 0.71 + 0.2)).rgb, 0.45) * 1.15;
-  vec3 capC = texture2D(uCap, vec2(ang * 5.0, h.y * 0.8)).rgb * 0.78;
-  float f6 = fract(ang * 6.0 + 0.5), seam = smoothstep(0.016, 0.004, min(f6, 1.0 - f6)) * (1.0 - vAux.y) * step(0.45, h.y);
-  capC *= (1.0 - 0.32 * seam) * mix(1.0, 0.58, vAux.y * smoothstep(0.2, -0.4, n.y));
-  float frames = clamp(1.0 - dot(vMat, vec4(1.0)), 0.0, 1.0);
-  if (vMat.w > 0.5 && uCollar < 0.5) discard;
-  vec3 base = uSkin * vMat.x + hairC * vMat.y + capC * vMat.z + vec3(0.93, 0.93, 0.92) * vMat.w + vec3(0.06) * frames;
-  float nl = dot(n, uL), dif = max(nl, 0.0), wrap = max((nl + 0.4) / 1.4, 0.0), ao = mix(1.0, vAux.z, 0.75);
-  vec3 H = normalize(uL + vec3(0.0, 0.0, 1.0));
-  float spec = pow(max(dot(n, H), 0.0), 36.0) * (0.10 * vMat.x + 0.07 * vMat.z + 0.16 * vMat.y + 0.3 * frames);
-  float rim = pow(1.0 - clamp(n.z, 0.0, 1.0), 3.0) * 0.14;
-  // hair: a soft sheen across the strands, which run down the head (Kajiya-Kay)
-  float th = dot(uU, H), sheen = pow(sqrt(max(0.0, 1.0 - th * th)), 48.0) * 0.22 * vMat.y * (0.4 + 0.6 * dif) * (0.5 + hairC.r * 3.0);
-  vec3 shaded = base * (0.34 + 0.8 * mix(dif, wrap, vMat.x)) * ao + spec + rim * base + vec3(0.95, 0.85, 0.75) * sheen;
-  // the photo, lit as it was taken when facing front; the 3D light takes over as the head turns
-  float yw = abs(atan(sin(vYaw), cos(vYaw))), lit = min(1.0, yw / 0.6);
-  // sky caught between strands of hair would smear across the cheek once the head turns: drop it then
-  float lum = dot(ph.rgb, vec3(0.3, 0.59, 0.11)), sky = smoothstep(0.03, 0.12, ph.b - ph.r) * smoothstep(0.7, 0.84, lum);
-  // facing front, whatever the camera sees is exactly what the photo shows; turning, only what the photo really saw keeps it
-  float turnK = smoothstep(0.0, 0.07, yw);
-  float w = mix(uMaskAll > 0.5 ? 1.0 : ph.a, vAux.x * ph.a * (1.0 - sky), lit);
-  vec3 photo = ph.rgb * mix(1.0, (0.74 + 0.4 * dif) * mix(1.0, ao, 0.6) + spec * 0.6, lit);
-  vec3 col = mix(shaded, photo, w);
-  // at the hair's edge, the photo's own wisps decide what's hair and what's sky (on the side the photo saw)
-  float hw = vMat.y * max(vAux.x, smoothstep(-0.1, 0.2, normalize(vNm).z)), a = 1.0;
-  hw *= 1.0 - 0.9 * lit;                                               // turned well away, the hair is solid
-  if (hw > 0.2) a = mix(1.0, smoothstep(0.12, 0.5, ph.a), min(1.0, hw * 1.4));
-  a = mix(a, mix(1.0, a, turnK), uMaskAll);   // facing front the head is drawn solid, in the photo's own pixels
-  float fy = smoothstep(uFadeY, uFadeY + 0.42, vP.y);
-  if (fy < bayer4(gl_FragCoord.xy)) discard;
-  if (uMaskAll > 0.5) { if (a < 0.02) discard; gl_FragColor = vec4(col * a, a); }   // blended over the print
-  else { if (a < bayer4(gl_FragCoord.xy + 1.7)) discard; gl_FragColor = vec4(col, 1.0); }
-}`;
-const CARD_VS = `precision highp float;
-attribute vec2 aXY; uniform vec3 uO, uU; uniform float uYaw; uniform vec4 uView, uRect; varying vec2 vUV;
-${HEAD_GLSL_COMMON}
-void main() { vec3 q = rotAxis(vec3(aXY, uO.z) - uO, uU, uYaw) + uO; vUV = vec2((aXY.x - uRect.x) / (uRect.z - uRect.x), 1.0 - (aXY.y - uRect.y) / (uRect.w - uRect.y));
-  gl_Position = vec4(q.x * uView.x + uView.z, q.y * uView.y + uView.w, 0.99, 1.0); }`;
-const CARD_FS = `precision highp float;
-uniform sampler2D uCard; uniform float uFade, uRad; uniform vec2 uPx; varying vec2 vUV;
-${HEAD_GLSL_COMMON}
-void main() {
-  vec2 p = vUV * uPx, c = clamp(p, vec2(uRad), uPx - uRad);       // rounded corners, like the photo's frame
-  if (length(p - c) > uRad) discard;
-  if (uFade < bayer4(gl_FragCoord.xy / 3.0)) discard;              // the print dissolves in a coarse dither
-  gl_FragColor = texture2D(uCard, vUV);
-}`;
 
-function head3d(canvas, D, opts = {}) {
-  const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: !!opts.readback });
-  if (!gl) return null;
-  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
-  const prog = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
-  const P = prog(HEAD_VS, HEAD_FS), C = prog(CARD_VS, CARD_FS);
-  const U = (p, n) => gl.getUniformLocation(p, n);
-  const buf = (data, target = gl.ARRAY_BUFFER) => { const b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, data, gl.STATIC_DRAW); return b; };
-  const bPos = buf(D.pos), bNor = buf(D.nor), bMat = buf(D.mat), bAux = buf(D.aux), bIdx = buf(D.idx, gl.ELEMENT_ARRAY_BUFFER);
-  const M = D.meta, X0 = -M.cx / M.S, X1 = (M.W - M.cx) / M.S, Y0 = (M.cy - M.H) / M.S, Y1 = M.cy / M.S;
-  const bCard = buf(new Float32Array([X0, Y0, X1, Y0, X0, Y1, X1, Y1]));
-  const tex = (im, repeat) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im);
-    if (repeat) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT); }
-    else { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
-  const tPhoto = tex(D.photo), tHair = tex(D.hair, true), tCap = tex(D.cap, true), tCard = opts.card ? tex(D.card) : null;
-  const attr = (p, name, b, size, type, norm) => { const l = gl.getAttribLocation(p, name); if (l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, type, norm, 0, 0); return l; };
-  let view = [1, 1, 0, 0], pxW = 1, pxH = 1;
-  const setView = (cxv, cyv, halfH) => { const aspect = (canvas.clientWidth && canvas.clientHeight) ? canvas.clientWidth / canvas.clientHeight : canvas.width / canvas.height, sy = 1 / halfH, sx = sy / aspect; view = [sx, sy, -cxv * sx, -cyv * sy]; };
-  const resize = () => { const dpr = Math.min(2, devicePixelRatio || 1), r = canvas.getBoundingClientRect(); pxW = Math.max(2, Math.round(r.width * dpr)); pxH = Math.max(2, Math.round(r.height * dpr));
-    if (opts.fixedSize) { pxW = opts.fixedSize[0]; pxH = opts.fixedSize[1]; } canvas.width = pxW; canvas.height = pxH; };
-  const draw = s => {
-    gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    if (opts.card) setView((X0 + X1) / 2, (Y0 + Y1) / 2, (Y1 - Y0) / 2); else setView(0, s.viewY ?? -.05, s.halfH ?? 2.3);
-    // 1. the photo's background, as a flat print behind everything
-    if (tCard && s.cardFade > .001) {
-      gl.useProgram(C); gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
-      for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i);
-      attr(C, "aXY", bCard, 2, gl.FLOAT, false);
-      gl.uniform3fv(U(C, "uO"), M.O); gl.uniform3fv(U(C, "uU"), M.U); gl.uniform1f(U(C, "uYaw"), s.cardYaw); gl.uniform4fv(U(C, "uView"), view);
-      gl.uniform4f(U(C, "uRect"), X0, Y0, X1, Y1); gl.uniform1f(U(C, "uFade"), s.cardFade); gl.uniform1f(U(C, "uRad"), (opts.radius || 10) * (canvas.width / canvas.clientWidth || 1));
-      gl.uniform2f(U(C, "uPx"), canvas.width, canvas.height);
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tCard); gl.uniform1i(U(C, "uCard"), 0);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    }
-    // 2. the head
-    gl.useProgram(P); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LESS);
-    gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
-    if (opts.card) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND);
-    for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i);
-    attr(P, "aPos", bPos, 3, gl.UNSIGNED_SHORT, true); attr(P, "aNor", bNor, 3, gl.BYTE, true); attr(P, "aMat", bMat, 4, gl.UNSIGNED_BYTE, true); attr(P, "aAux", bAux, 4, gl.UNSIGNED_BYTE, true);
-    // aNor is stored 4 bytes per vertex
-    const ln = gl.getAttribLocation(P, "aNor"); gl.bindBuffer(gl.ARRAY_BUFFER, bNor); gl.vertexAttribPointer(ln, 3, gl.BYTE, true, 4, 0);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
-    gl.uniform3fv(U(P, "uLo"), D.lo); gl.uniform3fv(U(P, "uSc"), D.sc); gl.uniform3fv(U(P, "uO"), M.O); gl.uniform3fv(U(P, "uU"), M.U); gl.uniform3fv(U(P, "uR"), M.R); gl.uniform3fv(U(P, "uF"), M.F);
-    gl.uniform1f(U(P, "uYawTop"), s.yaw); gl.uniform1f(U(P, "uYawBase"), s.yawBase ?? s.yaw); gl.uniform1f(U(P, "uPitch"), s.pitch || 0); gl.uniform4fv(U(P, "uView"), view);
-    gl.uniform3fv(U(P, "uSkin"), M.skin); gl.uniform3fv(U(P, "uL"), [.5, .42, .76]);
-    gl.uniform4f(U(P, "uPh"), M.cx, M.cy, M.S, 0); gl.uniform2f(U(P, "uPhWH"), M.W, M.H);
-    gl.uniform1f(U(P, "uCutY"), opts.card ? -1.76 : -9); gl.uniform1f(U(P, "uFadeY"), opts.card ? -1.78 - 8 * Math.min(1, s.cardFade * 2) : -1.74); gl.uniform1f(U(P, "uCollar"), opts.card ? 1 : 0); gl.uniform1f(U(P, "uMaskAll"), opts.card ? 1 : 0);
-    [tPhoto, tHair, tCap].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
-    gl.uniform1i(U(P, "uPhoto"), 0); gl.uniform1i(U(P, "uHair"), 1); gl.uniform1i(U(P, "uCap"), 2);
-    gl.drawElements(gl.TRIANGLES, D.nf * 3, gl.UNSIGNED_SHORT, 0);
-    gl.disable(gl.CULL_FACE);
-  };
-  resize();
-  return { gl, draw, resize, destroy: () => { const ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); } };
+/* Relief, drawn on the GPU. Every line is a strip of triangles whose height is worked out in the vertex shader: the
+   name (a texture with crisp, slightly bevelled edges, so the letters stand up as mesas with steep walls), a little
+   breathing in the ground, the pointer's hill and any ripples. Each line keeps the same thickness however steep it
+   gets, so the walls read as strong strokes. Lines are painted back to front, each with a strip of page colour under
+   it that hides the lines behind, like a plotter drawing. Falls back to the canvas version without WebGL. */
+const RELIEF_VS = `precision highp float;
+attribute float aX, aSide, aRow;
+uniform vec2 uRes; uniform sampler2D uName; uniform float uT, uTime, uLS, uY0, uRows, uAmp, uSp, uKind, uLW, uDpr, uStill;
+uniform vec3 uHill; uniform vec4 uRip0, uRip1, uRip2;
+varying float vH, vSide, vX, vDepth, vWall, vLift, vTip;
+float ease(float k) { k = clamp(k, 0.0, 1.0); return 1.0 - pow(1.0 - k, 3.0); }
+float ripple(vec4 r, vec2 p) { if (r.w <= 0.0) return 0.0; float d = length((p - r.xy) * vec2(1.0, 1.6)) - r.z; return abs(d) < 60.0 ? r.w * (1.0 + cos(d / 60.0 * 3.14159)) * cos(d / 30.0 * 3.14159) * 0.5 : 0.0; }
+float nameAt(float x, float y) { float t = texture2D(uName, vec2(x / uRes.x, y / uRes.y)).r; return smoothstep(0.18, 0.82, t); }
+float lift(float x, float base, float v, out float hv) {
+  float rise = uStill > 0.5 ? 1.0 : ease((uT - 1.0 - x / uRes.x * 0.9 - (1.0 - v) * 0.25) / 1.1);   // the name rises left to right
+  hv = nameAt(x, base) * rise;
+  float l = hv * uAmp * (0.82 + 0.22 * v);
+  l += (sin(x * 0.011 + uTime * 0.7 + base * 0.05) * 0.55 + sin(x * 0.027 - uTime * 0.45 + base * 0.13) * 0.3 + sin(x * 0.004 + base * 0.02 + uTime * 0.2) * 0.6) * 2.2 * (1.0 - hv * 0.85);
+  if (uHill.z > 0.002) { float d2 = (x - uHill.x) * (x - uHill.x) / 9000.0 + (base - uHill.y) * (base - uHill.y) / 4200.0; l += uLW * 0.0 + (uRes.x < 700.0 ? 16.0 : 24.0) * uHill.z * exp(-d2); }
+  vec2 p = vec2(x, base); l += ripple(uRip0, p) + ripple(uRip1, p) + ripple(uRip2, p);
+  return l;
 }
-
-/* Head: the 3D head turning slowly in the middle of the page. It looks toward the pointer when it comes near; drag to
-   spin it. "ASCII" draws the same render in characters. */
-function heroHeadHTML() {
-  return `<section class="intro jh hero-head" data-hero="head">
-      <div class="hd-row">
-        <div class="hd-side hd-l"><h1 class="hd-name">Jack Walker</h1><span class="mono">Savannah, GA · Dallas, TX</span></div>
-        <figure class="hd-stage"><canvas class="hd-gl" role="img" aria-label="A 3D model of Jack Walker's head, made from his headshot, turning slowly. Drag to spin it."></canvas><canvas class="hd-cv" aria-hidden="true"></canvas>
-          <figcaption><span class="hd-hint mono">Drag to spin</span><button type="button" class="hd-color" aria-pressed="false">ASCII</button></figcaption></figure>
-        <div class="hd-side hd-r"><p class="hd-role">UX Designer</p><span class="mono">SCAD, BFA UX Design · 2027</span></div>
-      </div>
-      <div class="hd-text">${heroStatus()}<p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}</div>
-    </section>`;
-}
-function heroHead(h) {
-  const stage = h.querySelector(".hd-stage"), glc = h.querySelector(".hd-gl"), cv = h.querySelector(".hd-cv"), g = cv.getContext("2d"), hint = h.querySelector(".hd-hint"), btn = h.querySelector(".hd-color");
-  const still = STILL(), FIX = (location.search.match(/[?&]headyaw=(-?[\d.]+)/) || [])[1];
-  let R3 = null, raf = 0, alive = true, vis = true, last = 0, t0 = 0, ascii = false, touched = false;
-  let yaw = FIX != null ? +FIX : still ? .5 : -.9, pitch = 0, yawV = 0, look = null, drag = null;
-  const SPIN = .38, RAMP = [..." .:-=+*#%@"];
-  const used = () => { if (!touched) { touched = true; hint.classList.add("off"); } };
-  const asciiDraw = () => { // read the render back at character resolution and draw it as text
-    const gl = R3.gl, w = glc.width, hh = glc.height, px = new Uint8Array(w * hh * 4); gl.readPixels(0, 0, w, hh, gl.RGBA, gl.UNSIGNED_BYTE, px);
-    const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    const cols = w >> 1, rows = hh >> 1, CW = W / cols, CH = H / rows, ink = getComputedStyle(h).color;
-    g.font = `700 ${CH * 1.02}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`; g.textBaseline = "top"; g.fillStyle = ink;
-    const dark = (getComputedStyle(document.body).backgroundColor.match(/\d+/g) || [255]).slice(0, 3).reduce((a, b) => a + +b, 0) < 300;
-    const lines = [[], [], [], []], LUM = new Float32Array(cols * rows).fill(-1), seen = [];
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { let a = 0, l = 0;
-      for (let q = 0; q < 4; q++) { const y = hh - 1 - (r * 2 + (q >> 1)), x = c * 2 + (q & 1), i = (y * w + x) * 4; if (px[i + 3]) { a++; l += (px[i] * .3 + px[i + 1] * .59 + px[i + 2] * .11) / px[i + 3]; } }
-      if (a >= 2) { LUM[r * cols + c] = l / a; seen.push(l / a); } }
-    seen.sort((x, y) => x - y); const lo = seen[Math.floor(seen.length * .04)] || 0, hi = seen[Math.floor(seen.length * .97)] || 1, span = Math.max(.15, hi - lo);
-    for (let r = 0; r < rows; r++) { const L = [0, 1, 2, 3].map(() => new Array(cols).fill(" "));
-      for (let c = 0; c < cols; c++) { const l0 = LUM[r * cols + c]; if (l0 < 0) continue;
-        const l = Math.max(0, Math.min(1, (l0 - lo) / span)); let v = dark ? l : 1 - l; v = .08 + .92 * Math.pow(v, 1.5);
-        L[Math.min(3, v * 4 | 0)][c] = RAMP[Math.min(9, Math.max(1, Math.round(v * 9)))]; }
-      L.forEach((arr, gi) => lines[gi].push(arr.join(""))); }
-    [.45, .65, .85, 1].forEach((al, gi) => { g.globalAlpha = al; lines[gi].forEach((s, r) => { if (s.trim()) g.fillText(s, 0, r * CH); }); });
-    g.globalAlpha = 1;
+void main() {
+  float v = aRow / max(1.0, uRows - 1.0), base = uY0 + aRow * uLS;
+  float vanish = uRes.y * (0.08 + uSp * 0.15), y0 = vanish + (base - vanish) * (1.0 - uSp * 0.3 * (1.0 - v));
+  float drawn = uStill > 0.5 ? 1.0 : ease((uT - aRow * 0.012) / 0.9);         // each line draws in from the left
+  float xEnd = uRes.x * drawn, x = min(aX * uRes.x, xEnd), dx = 1.5;
+  float hv, h1, h2, l = lift(x, base, v, hv), la = lift(x - dx, base, v, h1), lb = lift(x + dx, base, v, h2);
+  vec2 p = vec2(x, y0 - l), tng = normalize(vec2(2.0 * dx, la - lb)), nrm = vec2(-tng.y, tng.x);
+  vH = hv; vX = x; vDepth = 0.55 + 0.45 * v; vLift = l; vTip = xEnd - x; vSide = aSide;
+  vWall = clamp(abs(la - lb) / (2.0 * dx) / 2.5, 0.0, 1.0);                     // steepness of the line here
+  if (uKind < 0.5) { if (aSide < 0.0) p.y = y0 + 3.0; }                         // fill: from the line down to its base
+  else { float w = uLW * (1.0 + 0.25 * smoothstep(0.03, 0.2, hv) + 0.35 * smoothstep(0.7, 0.95, hv) + 0.3 * vWall) * 0.5 + 0.75; p += nrm * w * aSide; }
+  if (drawn <= 0.0) p = vec2(-10.0);
+  gl_Position = vec4(p.x / uRes.x * 2.0 - 1.0, 1.0 - p.y / uRes.y * 2.0, 0.0, 1.0);
+}`;
+const RELIEF_FS = `precision highp float;
+uniform vec2 uRes; uniform vec3 uBg, uInk, uMuted, uLink; uniform float uKind, uLW, uFace, uAmp;
+varying float vH, vSide, vX, vDepth, vWall, vLift, vTip;
+void main() {
+  // soft edges: left, right and bottom of the field fade out
+  float edge = smoothstep(0.0, min(120.0, uRes.x * 0.08), vX) * smoothstep(0.0, min(120.0, uRes.x * 0.08), uRes.x - vX);
+  if (uKind < 0.5) {   // the page colour under each line, faintly tinted where a letter stands up, so the letters read as solid
+    float face = uFace * smoothstep(3.0, uAmp * 0.6, vLift) * edge;
+    gl_FragColor = vec4(mix(uBg, uInk, face), 1.0); return; }
+  float w = uLW * (1.0 + 0.25 * smoothstep(0.03, 0.2, vH) + 0.35 * smoothstep(0.7, 0.95, vH) + 0.3 * vWall) * 0.5;
+  float px = abs(vSide) * (w + 0.75), a = 1.0 - smoothstep(w - 0.5, w + 0.5, px);   // antialiased edge
+  vec3 c = mix(uMuted, uInk, max(smoothstep(0.03, 0.18, vH), vWall * 0.85));
+  c = mix(c, uLink, smoothstep(0.72, 0.92, vH) * (1.0 - vWall * 0.6));
+  float al = mix(0.5 * vDepth, mix(0.88 * vDepth, 1.0, smoothstep(0.72, 0.92, vH)), max(smoothstep(0.03, 0.18, vH), vWall));
+  c = mix(c, uLink, smoothstep(6.0, 0.0, vTip) * step(0.5, vTip + 1.0));            // the pen tip, while the line draws
+  gl_FragColor = vec4(c, 1.0) * a * al * edge;
+}`;
+function heroReliefGL(h) {
+  const cv = h.querySelector(".rf-cv"), cap = h.querySelector(".rf-cap"), still = STILL();
+  const gl = cv.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true });
+  if (!gl || gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 1) return false;
+  // a software renderer (no graphics card) would be slower than the canvas version: use that instead
+  const dbg = gl.getExtension("WEBGL_debug_renderer_info"), rend = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : "";
+  if (/swiftshader|llvmpipe|software|basic render/i.test(rend) && !/[?&]reliefgl/.test(location.search)) { const ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); return false; }
+  const mk = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  let P; try { P = gl.createProgram(); gl.attachShader(P, mk(gl.VERTEX_SHADER, RELIEF_VS)); gl.attachShader(P, mk(gl.FRAGMENT_SHADER, RELIEF_FS)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); }
+  catch (e) { console.warn(e); return false; }
+  gl.useProgram(P);
+  const U = {}; ["uRes", "uName", "uT", "uTime", "uLS", "uY0", "uRows", "uAmp", "uSp", "uKind", "uLW", "uDpr", "uStill", "uHill", "uRip0", "uRip1", "uRip2", "uBg", "uInk", "uMuted", "uLink", "uFace"].forEach(n => U[n] = gl.getUniformLocation(P, n));
+  const vbo = gl.createBuffer(), tex = gl.createTexture();
+  let W = 0, H = 0, rows = 0, M = 0, LS = 7, Y0 = 10, raf = 0, alive = true, vis = true, t0 = performance.now(), sp = 0, spS = 0, cur = null, hx = -999, hy = -999, bump = 0, dpr = 1;
+  let QS = 1.5, QD = 2, slow = 0, lastF = 0, frames = 0; // sample spacing and pixel ratio; both step down if frames run long
+  const rings = [];
+  const col = s => { const m = (s.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); return m.map(v => v / 255); };
+  const hexOrRgb = s => { s = s.trim(); if (s[0] === "#") { const n = parseInt(s.length === 4 ? s.slice(1).split("").map(c => c + c).join("") : s.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; } return col(s); };
+  let C = {};
+  const build = () => {
+    const r = cv.getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); if (!W || !H) return;
+    dpr = Math.min(QD, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    // the name, as a height map at page resolution: barely blurred, so the edges stay crisp
+    const m = document.createElement("canvas"); m.width = W; m.height = H; const mg = m.getContext("2d");
+    const fam = getComputedStyle(document.body).fontFamily, lines = W < 700 ? ["Jack", "Walker"] : ["Jack Walker"];
+    let fs = H * (lines.length > 1 ? .3 : .5); mg.font = `800 ${fs}px ${fam}`; mg.letterSpacing = "-0.02em";
+    const tw = Math.max(...lines.map(l => mg.measureText(l).width)); fs = Math.min(fs, fs * W * (lines.length > 1 ? .8 : .86) / tw); mg.font = `800 ${fs}px ${fam}`;
+    mg.fillStyle = "#000"; mg.fillRect(0, 0, W, H); mg.filter = `blur(${Math.max(1.2, fs * .022)}px)`; mg.fillStyle = "#fff"; mg.textBaseline = "alphabetic";
+    const lh = fs * 1.28, ty = H * .56 - (lines.length - 1) * lh / 2 + fs * .34;
+    lines.forEach((l, i) => mg.fillText(l, (W - mg.measureText(l).width) / 2, ty + i * lh));
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, m);
+    [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    // the lines: one strip per line, a vertex pair every 1.5px
+    LS = W < 700 ? 4 : 7; Y0 = LS * 1.5; rows = Math.ceil((H + LS * 4 - Y0) / LS); M = Math.ceil(W / QS) + 1;
+    const d = new Float32Array(rows * M * 2 * 3); let o = 0;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < M; i++) { const x = i / (M - 1); d[o++] = x; d[o++] = -1; d[o++] = j; d[o++] = x; d[o++] = 1; d[o++] = j; }
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+    const ax = gl.getAttribLocation(P, "aX"), as = gl.getAttribLocation(P, "aSide"), ar = gl.getAttribLocation(P, "aRow");
+    gl.enableVertexAttribArray(ax); gl.vertexAttribPointer(ax, 1, gl.FLOAT, false, 12, 0);
+    gl.enableVertexAttribArray(as); gl.vertexAttribPointer(as, 1, gl.FLOAT, false, 12, 4);
+    gl.enableVertexAttribArray(ar); gl.vertexAttribPointer(ar, 1, gl.FLOAT, false, 12, 8);
+    const root = getComputedStyle(document.documentElement);
+    C = { bg: col(getComputedStyle(document.body).backgroundColor), ink: col(getComputedStyle(h).color), muted: hexOrRgb(root.getPropertyValue("--muted")), link: hexOrRgb(root.getPropertyValue("--link")) };
+    C.dark = C.bg.reduce((a, b) => a + b, 0) < 1.2;
+    kick();
   };
-  const render = () => {
-    if (!R3) return;
-    if (ascii) { const cols = Math.round(cv.clientWidth / 4.5), rows = Math.round(cv.clientHeight / 7.5); if (glc.width !== cols * 2) { glc.width = cols * 2; glc.height = rows * 2; } }
-    R3.draw({ yaw, pitch, halfH: 2.3, viewY: -.05 });
-    if (ascii) asciiDraw();
+  const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3);
+  const frame = now => {
+    const T = still ? 99 : (now - t0) / 1000; spS += (sp - spS) * .12;
+    if (cur) { if (hx < -900) { hx = cur.x; hy = cur.y; } hx += (cur.x - hx) * .12; hy += (cur.y - hy) * .12; bump += (1 - bump) * .07; } else bump *= .93;
+    for (let i = rings.length - 1; i >= 0; i--) { rings[i].r += 5; if (rings[i].r > Math.max(W, H)) rings.splice(i, 1); }
+    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform2f(U.uRes, W, H); gl.uniform1i(U.uName, 0); gl.uniform1f(U.uT, T); gl.uniform1f(U.uTime, now / 1000);
+    gl.uniform1f(U.uLS, LS); gl.uniform1f(U.uY0, Y0); gl.uniform1f(U.uRows, rows); gl.uniform1f(U.uAmp, H * (W < 700 ? .042 : .066) * (1 + spS * .25));
+    gl.uniform1f(U.uSp, spS); gl.uniform1f(U.uLW, W < 700 ? .8 : 1.05); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uStill, still ? 1 : 0);
+    gl.uniform3f(U.uHill, hx, hy, bump);
+    [U.uRip0, U.uRip1, U.uRip2].forEach((u, i) => { const r = rings[rings.length - 1 - i]; gl.uniform4f(u, r ? r.x : 0, r ? r.y : 0, r ? r.r : 0, r ? 6 * (1 - r.r / Math.max(W, H)) : 0); });
+    gl.uniform3fv(U.uBg, C.bg); gl.uniform3fv(U.uInk, C.ink); gl.uniform3fv(U.uMuted, C.muted); gl.uniform3fv(U.uLink, C.link); gl.uniform1f(U.uFace, C.dark ? .06 : .035);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+    for (let j = 0; j < rows; j++) { const first = j * M * 2;
+      gl.uniform1f(U.uKind, 0); gl.drawArrays(gl.TRIANGLE_STRIP, first, M * 2);
+      gl.uniform1f(U.uKind, 1); gl.drawArrays(gl.TRIANGLE_STRIP, first, M * 2); }
+    cv.style.transform = spS > .001 ? `translateY(${(spS * H * .12).toFixed(1)}px)` : "";
+    if (cap) { cap.classList.toggle("on", T > 2.4); cap.style.opacity = T > 2.4 ? String(Math.max(0, 1 - spS * 3)) : ""; }
+    return T < 4.5 || rings.length || Math.abs(sp - spS) > .002 || !!cur || bump > .003;
   };
-  const step = now => {
-    raf = 0; if (!alive || !R3) return;
-    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-    if (drag) {} else if (look) { let d = look.yaw - yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); yaw += d * Math.min(1, dt * 4); yawV = 0; pitch += (look.pitch - pitch) * Math.min(1, dt * 4); }
-    else if (FIX != null) { yaw = +FIX; } else { if (!still) { yawV += (SPIN - yawV) * Math.min(1, dt * 1.5); yaw += yawV * dt; } pitch += (0 - pitch) * Math.min(1, dt * 2); }
-    render();
-    if (vis && (!still || drag || look)) raf = requestAnimationFrame(step);
-  };
-  const kick = () => { if (!raf && alive && R3) raf = requestAnimationFrame(step); };
-  const onLook = e => { if (drag || e.pointerType !== "mouse") return; const r = stage.getBoundingClientRect(), M = 90;
-    if (e.clientX < r.left - M || e.clientX > r.right + M || e.clientY < r.top - M || e.clientY > r.bottom + M) { if (look) { look = null; yawV = 0; } return; }
-    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .42; look = { yaw: Math.max(-1, Math.min(1, x * 2)), pitch: Math.max(-.25, Math.min(.25, y * .7)) }; kick(); };
-  addEventListener("pointermove", onLook, { passive: true });
-  glc.addEventListener("pointerdown", e => { drag = { x: e.clientX, yaw, t: performance.now(), v: 0 }; glc.setPointerCapture(e.pointerId); glc.classList.add("held"); used(); kick(); });
-  glc.addEventListener("pointermove", e => { if (!drag) return; const now = performance.now(), ny = drag.yaw + (e.clientX - drag.x) * .011; drag.v = (ny - yaw) / Math.max(.008, (now - drag.t) / 1000); drag.t = now; yaw = ny; kick(); });
-  const up = () => { if (!drag) return; yawV = Math.max(-8, Math.min(8, drag.v)); drag = null; look = null; glc.classList.remove("held"); };
-  glc.addEventListener("pointerup", up); glc.addEventListener("pointercancel", up);
-  glc.tabIndex = 0; glc.addEventListener("keydown", e => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); yaw += e.key === "ArrowLeft" ? -.3 : .3; used(); kick(); } });
-  btn.addEventListener("click", () => { ascii = !ascii; btn.setAttribute("aria-pressed", String(ascii)); stage.classList.toggle("ascii", ascii); if (R3) { if (!ascii) R3.resize(); render(); } kick(); });
-  const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) { last = 0; kick(); } }); io.observe(stage);
-  const ro = new ResizeObserver(() => { if (R3 && !ascii) R3.resize(); if (R3) render(); }); ro.observe(stage);
-  head3dLoad().then(D => { if (!alive) return; try { R3 = head3d(glc, D, { readback: true }); } catch (e) { console.warn(e); } if (!R3) { stage.classList.add("nogl"); return; } stage.classList.add("ready"); t0 = performance.now(); render(); kick(); }).catch(() => stage.classList.add("nogl"));
-  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); removeEventListener("pointermove", onLook); if (R3) R3.destroy(); });
-}
-
-/* Portrait: the headshot, as it is, until it isn't. The head is the 3D model lined up exactly with the photo, sitting on a
-   copy of the photo with the head taken out. Hover and the head turns to look at you while the photo stays put; every so
-   often (or when you drag it) the whole picture turns, and the photo shows itself to be a flat print: it swings round
-   with the head and dissolves, leaving the head turning on its own, then settles back into a photo. */
-function heroPortraitHTML() {
-  return `<section class="intro jh hero-portrait has-portrait" data-hero="portrait">
-      <div class="intro-text">${heroIntro()}</div>
-      <figure class="pt-wrap"><div class="pt-frame">${media("jack-walker-headshot", "Portrait of Jack Walker", true)}<canvas class="pt-cv" aria-hidden="true"></canvas></div>
-        <figcaption class="mono pt-hint">Drag to turn</figcaption></figure>
-    </section>`;
-}
-function heroLivePhoto(h) {
-  const frame = h.querySelector(".pt-frame"), cv = h.querySelector(".pt-cv"), still = STILL();
-  let R3 = null, raf = 0, alive = true, vis = true, last = 0, t0 = 0;
-  let yaw = 0, card = 0, fade = 1, look = null, lookYaw = 0, drag = null, spinV = 0, mode = "rest";
-  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-  const render = () => { if (R3) R3.draw({ yaw, yawBase: card, cardYaw: card, cardFade: fade, pitch: 0 }); };
-  const CYCLE = 13;
-  const step = now => {
-    raf = 0; if (!alive || !R3) return;
-    const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
-    if (drag) { card = yaw; }
-    else if (look) { yaw += (look - yaw) * Math.min(1, dt * 5); card += (0 - wrap(card)) * Math.min(1, dt * 4); card = wrap(card); }
-    else if (Math.abs(spinV) > .05) { yaw += spinV * dt; card = yaw; spinV *= Math.pow(.25, dt); }
-    else if (!still) {
-      // the loop: a photo (2s) · it looks around (4s) · the picture turns all the way round (5.5s) · a photo again
-      const t = ((now - t0) / 1000) % CYCLE;
-      let ty = 0, tc = 0;
-      if (t > 2 && t < 6) { const k = (t - 2) / 4; ty = Math.sin(k * Math.PI * 2) * .5 * Math.sin(k * Math.PI); }
-      else if (t >= 6.2 && t < 11.7) { const k = (t - 6.2) / 5.5, e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; ty = tc = e * Math.PI * 2; }
-      // ease toward the target, taking the short way round
-      const goY = yaw + wrap(ty - yaw), goC = card + wrap(tc - card);
-      yaw += (goY - yaw) * Math.min(1, dt * 6); card += (goC - card) * Math.min(1, dt * 6);
-    } else { yaw += (0 - yaw) * Math.min(1, dt * 4); card = yaw; }
-    if (!drag && Math.abs(yaw) > Math.PI && Math.abs(wrap(yaw - card)) < .01) { const k = Math.round(yaw / (2 * Math.PI)) * 2 * Math.PI; yaw -= k; card -= k; }
-    // the print is solid near the front and dissolves as it turns away
-    const ca = Math.abs(wrap(card)); fade = Math.max(0, Math.min(1, (1.05 - ca) / .5));
-    render();
-    if (vis) raf = requestAnimationFrame(step);
-  };
-  const kick = () => { if (!raf && alive && R3) raf = requestAnimationFrame(step); };
-  frame.addEventListener("pointermove", e => { if (drag || e.pointerType !== "mouse") return; const r = frame.getBoundingClientRect(); look = Math.max(-.7, Math.min(.7, ((e.clientX - r.left) / r.width - .5) * 1.8)); kick(); });
-  frame.addEventListener("pointerleave", () => { look = null; t0 = performance.now() - 1500; kick(); });
-  cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, yaw, t: performance.now(), v: 0 }; look = null; cv.setPointerCapture(e.pointerId); frame.classList.add("held"); kick(); });
-  cv.addEventListener("pointermove", e => { if (!drag) return; const now = performance.now(), ny = drag.yaw + (e.clientX - drag.x) * .012; drag.v = (ny - yaw) / Math.max(.008, (now - drag.t) / 1000); drag.t = now; yaw = ny; card = yaw; kick(); });
-  const up = () => { if (!drag) return; spinV = Math.max(-9, Math.min(9, drag.v)); drag = null; frame.classList.remove("held"); t0 = performance.now() - 11.8 * 1000; };
-  cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
-  const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) { last = 0; kick(); } }); io.observe(frame);
-  const ro = new ResizeObserver(() => { if (R3) { R3.resize(); render(); } }); ro.observe(frame);
-  head3dLoad().then(D => { if (!alive) return; try { R3 = head3d(cv, D, { card: true, radius: 10 }); } catch (e) { console.warn(e); } if (!R3) return; t0 = performance.now(); render(); frame.classList.add("ready"); kick(); }).catch(() => {});
-  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); if (R3) R3.destroy(); });
+  const loop = now => { raf = 0; if (!alive) return;
+    if (lastF && now - lastF < 1000) { frames++; if (now - lastF > 30) slow++; if (frames > 20 && slow > frames * .5 && (QS < 3 || QD > 1)) { if (QS < 3) QS += .75; else QD = 1; slow = frames = 0; build(); } }
+    lastF = now; const more = frame(now); if (vis && more) raf = requestAnimationFrame(loop); else lastF = 0; };
+  const kick = () => { if (!alive || !W) return; if (!raf) raf = requestAnimationFrame(loop); };
+  cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); cur = { x: e.clientX - r.left, y: e.clientY - r.top }; kick(); });
+  cv.addEventListener("pointerleave", () => { cur = null; kick(); });
+  cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); rings.push({ x: e.clientX - r.left, y: e.clientY - r.top, r: 0 }); if (rings.length > 3) rings.shift(); kick(); });
+  const onScroll = () => { sp = Math.max(0, Math.min(1, -h.getBoundingClientRect().top / Math.max(1, h.offsetHeight * .8))); kick(); };
+  addEventListener("scroll", onScroll, { passive: true });
+  const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }); io.observe(cv);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (!alive) return; build(); const ro = new ResizeObserver(() => build()); ro.observe(cv); heroStops.push(() => ro.disconnect()); });
+  const mo = new MutationObserver(() => W && build()); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); removeEventListener("scroll", onScroll); const ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); });
+  return true;
 }
 
 function heroPicker(kind) {
@@ -3805,10 +3612,9 @@ function initHero() {
   if (k === "trail") heroTrail(h);
   if (k === "cover") heroCover(h);
   if (k === "pass") heroPass(h);
-  if (k === "head") heroHead(h);
-  if (k === "portrait") heroLivePhoto(h);
   if (k === "summit") heroSummit(h);
-  if (k === "relief") heroRelief(h);
+  if (k === "relief") { // the GPU version where there's a graphics card; otherwise a fresh canvas for the 2D version
+    if (/[?&]relief2d/.test(location.search) || !heroReliefGL(h)) { const c = h.querySelector(".rf-cv"); c.replaceWith(c.cloneNode()); heroRelief(h); } }
   if (k === "blueprint") heroBlueprint(h);
   if (k === "terminal") heroTerminal(h);
   if (k === "marquee") heroMarquee(h);
