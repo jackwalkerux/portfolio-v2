@@ -1139,7 +1139,7 @@ body.hero-home { overflow-x: clip; }
 /* the picker for comparing ideas */
 .hero-pick { position: fixed; left: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 8px 30px rgba(0, 0, 0, .12); font-size: 13px; }
 .hero-pick span { padding: 0 8px 0 6px; color: var(--muted); font-weight: 600; }
-.hero-pick button { border: 0; background: none; padding: 6px 11px; border-radius: 8px; color: var(--muted); font: 600 13px var(--font); }
+.hero-pick button { white-space: nowrap; border: 0; background: none; padding: 6px 11px; border-radius: 8px; color: var(--muted); font: 600 13px var(--font); }
 .hero-pick button:hover { color: var(--ink); }
 .hero-pick button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
@@ -1446,6 +1446,26 @@ a.dk-obj:hover span { color: var(--link); }
   .dk-desk { height: 760px; }
   .dk-note { width: 240px; } .dk-card { width: 220px; } .dk-polaroid { width: 160px; } .dk-shot { width: 170px; } .dk-mag { width: 120px; }
 }
+/* Relief: three ways to meet the page */
+.v-seam .rf-cv { height: calc(clamp(320px, 34vw, 500px) + 120px); }
+.v-seam .rf-row { border-top: 0; padding-top: 14px; }
+.hero-relief.v-merge { position: relative; padding-top: 4px; }
+.v-merge > .rf-cv { position: absolute; z-index: -1; top: -48px; left: calc(50% - 50vw); width: 100vw; height: calc(100% + 230px); cursor: crosshair; }
+.intro.v-merge h1.rf-name { height: clamp(300px, 32vw, 470px); margin: 0; }
+.v-merge .rf-row { border-top: 0; padding-top: 0; }
+.v-merge .hero-status, .v-merge .rf-row { position: relative; }
+.hero-relief.v-split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 44px; align-items: center; min-height: min(calc(100svh - 116px), 700px); padding-bottom: 40px; }
+.intro.v-split h1.rf-name { position: relative; margin: 0; align-self: stretch; min-height: 540px; }
+.v-split .rf-cv { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+.rf-side { display: grid; gap: 16px; align-content: center; justify-items: start; position: relative; z-index: 1; }
+.rf-side > :not(.portrait-wrap) { animation: heroUp .8s 1.5s both; } .rf-side .portrait-wrap { animation: heroUp .8s 1.7s both; justify-items: start; }
+.rf-side .intro-sub { font-size: clamp(22px, 2.3vw, 30px); }
+.rf-side .ascii-reveal { max-width: 210px; }
+@media (max-width: 860px) {
+  .hero-relief.v-split { grid-template-columns: 1fr; min-height: 0; row-gap: 8px; }
+  .intro.v-split h1.rf-name { min-height: 360px; }
+}
+@media (max-width: 700px) { .v-seam .rf-cv { height: 500px; } .intro.v-merge h1.rf-name { height: 360px; } }
 @media (prefers-reduced-motion: reduce) {
   .jh *, .jh { animation: none !important; }
   .und::after { width: 100%; }
@@ -2738,13 +2758,13 @@ function viewHome(three = false) {
 /* ---------- Header ideas (v2) ----------
    Seven takes on the home page header, switchable from the picker at the bottom left (or ?hero=trail|cover|motion|pass|glyph|reel|dither).
    Every word is from the existing header; the images and links are the site's own. */
-const HERO_KINDS = [["relief", "Relief"], ["summit", "Summit"], ["blueprint", "Blueprint"], ["terminal", "Terminal"], ["marquee", "Marquee"], ["desk", "Desk"]];
+const HERO_KINDS = [["relief", "Relief"], ["relief-merge", "Relief · Merge"], ["relief-split", "Relief · Split"], ["relief-seam", "Relief · Seam"], ["summit", "Summit"], ["blueprint", "Blueprint"], ["terminal", "Terminal"], ["marquee", "Marquee"], ["desk", "Desk"]];
 const HERO_ALL = [...HERO_KINDS.map(k => k[0]), "trail", "cover", "motion", "pass", "glyph", "reel", "dither"];
 const HERO_STATUS = "Open to UX design roles · Winter 2026–27";
 const HERO_SUB = "Designing new experiences in understandable ways.";
 const HERO_BIO = "I'm a UX designer finishing my BFA in UX Design at SCAD in May 2027. Most recently I redesigned title production software as a UX/UI design intern at Stewart Title.";
 function heroKind() {
-  const q = (location.search.match(/[?&]hero=(\w+)/) || [])[1];
+  const q = (location.search.match(/[?&]hero=([\w-]+)/) || [])[1];
   let k = q; if (!k) try { k = localStorage.getItem("hero-kind"); } catch (e) {}
   return HERO_ALL.includes(k) ? k : "relief";
 }
@@ -2762,7 +2782,7 @@ const heroCue = t => `<a class="hero-cue" href="#projects"><span>${t}</span><i a
 const heroWords = t => t.split(" ").map((w, i) => w === "understandable" ? `<span class="w und" style="--i:${i}">${w}</span>` : `<span class="w" style="--i:${i}">${w}</span>`).join(" ");
 
 function heroHTML(kind) {
-  if (["summit", "relief", "blueprint", "terminal", "marquee", "desk"].includes(kind)) return heroR6(kind);
+  if (kind.startsWith("relief") || ["summit", "blueprint", "terminal", "marquee", "desk"].includes(kind)) return heroR6(kind);
   if (["pass", "glyph", "reel", "dither"].includes(kind)) return heroExtra(kind);
   if (kind === "trail") return `<section class="intro jh hero-trail" data-hero="trail">
       <canvas class="trail-cv" aria-hidden="true"></canvas>
@@ -3097,11 +3117,21 @@ function heroR6(kind) {
       <nav class="sm-wps" aria-label="The trail so far: projects in order">${wp}<span class="sm-wp sm-top" tabindex="0"><i aria-hidden="true"></i><span><b>Capstone</b>2027</span></span></nav>
     </section>`;
   }
-  if (kind === "relief") return `<section class="intro jh hero-relief" data-hero="relief">
-      ${heroStatus()}
+  if (kind.startsWith("relief")) {
+    const v = kind.slice(7), row = `<div class="rf-row has-portrait"><div class="intro-text"><p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}</div>${heroPortrait()}</div>`;
+    if (v === "split") return `<section class="intro jh hero-relief v-split" data-hero="relief" data-v="split">
       <h1 class="rf-name" aria-label="Jack Walker"><canvas class="rf-cv" aria-hidden="true"></canvas></h1>
-      <div class="rf-row has-portrait"><div class="intro-text"><p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}</div>${heroPortrait()}</div>
+      <div class="rf-side">${heroStatus()}<p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}${heroPortrait()}</div>
     </section>`;
+    if (v === "merge") return `<section class="intro jh hero-relief v-merge" data-hero="relief" data-v="merge">
+      <canvas class="rf-cv" aria-hidden="true"></canvas>${heroStatus()}
+      <h1 class="rf-name" aria-label="Jack Walker"></h1>${row}
+    </section>`;
+    return `<section class="intro jh hero-relief${v ? " v-" + v : ""}" data-hero="relief" data-v="${v}">
+      ${heroStatus()}
+      <h1 class="rf-name" aria-label="Jack Walker"><canvas class="rf-cv" aria-hidden="true"></canvas></h1>${row}
+    </section>`;
+  }
   if (kind === "blueprint") return `<section class="intro jh hero-blue has-portrait" data-hero="blueprint">
       <div class="intro-text">${heroIntro()}</div>${heroPortrait()}
       <div class="bp-wire" aria-hidden="true"></div>
@@ -3232,13 +3262,13 @@ function heroSummit(h) {
    ripple, and scrolling tilts the field back so the letters stand taller as the page moves on. */
 /* Relief's motion, shared by both renderers. The hill rides on springs: its position chases the pointer and its height
    swells in, so it overshoots a little and settles, and dips slightly below the ground when the pointer leaves. A click
-   sends out a ripple. */
-function reliefMotion(cv, kick) {
+   sends out a ripple. Events come from the canvas, or from the whole header when the canvas sits behind the text. */
+function reliefMotion(cv, kick, target = cv) {
   const m = { cur: null, hx: -999, hy: -999, vx: 0, vy: 0, bump: 0, bv: 0, rings: [], last: 0 };
   const ring = (x, y, s) => { m.rings.push({ x, y, r: 0, s }); if (m.rings.length > 3) m.rings.shift(); };
-  cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); m.cur = { x: e.clientX - r.left, y: e.clientY - r.top }; kick(); });
-  cv.addEventListener("pointerleave", () => { m.cur = null; kick(); });
-  cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); ring(e.clientX - r.left, e.clientY - r.top, 10); kick(); });
+  target.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); m.cur = { x: e.clientX - r.left, y: e.clientY - r.top }; kick(); });
+  target.addEventListener("pointerleave", () => { m.cur = null; kick(); });
+  target.addEventListener("click", e => { if (e.target.closest("a, button, input, .ascii-reveal")) return; const r = cv.getBoundingClientRect(); ring(e.clientX - r.left, e.clientY - r.top, 10); kick(); });
   m.step = (now, W, H) => {
     const dt = Math.min(.05, m.last ? (now - m.last) / 1000 : .016); m.last = now;
     if (m.cur) {
@@ -3258,8 +3288,7 @@ function reliefMotion(cv, kick) {
 
 /* Relief on scroll. As the header scrolls away the name sinks back into the field and on through it, until it's cut in
    (engraved) rather than raised; scroll back up and it rises again. Scrolling also sends a swell through the lines:
-   its position is tied to how far you've scrolled, its size to how fast, so a flick sends a big wave and a slow scroll
-   barely stirs it. */
+   its position is tied to how far you've scrolled, its size to how fast. */
 function reliefScroll(h, kick) {
   const s = { sp: 0, spS: 0, swell: 0, phase: scrollY * .018, y: scrollY, t: performance.now() };
   const on = () => {
@@ -3276,28 +3305,66 @@ function reliefScroll(h, kick) {
   return s;
 }
 
+/* How the field meets the page, per version of the header (data-v):
+   ""      the field sits between the status and the intro, fading at its foot
+   "merge" the field runs behind the whole header and on under the "UX Projects" heading; the lines go quiet behind the
+           text (clearings), and the whole thing dissolves into the page below
+   "split" the name stacks on two lines in a field of its own beside the text, soft on every side, so it has no hard edge
+   "seam"  the lowest lines flatten and draw together, and narrow from the full width of the page to the content column,
+           until they meet as a single rule that the intro sits under
+   Positions are in the canvas's own pixels. */
+const RELIEF_SEAM = 120;
+function reliefLayout(h, cv) {
+  const v = h.dataset.v || "";
+  if (v === "split") { // the field spans from the page's left edge to the end of the name column
+    const n = h.querySelector(".rf-name").getBoundingClientRect(), vw = document.documentElement.clientWidth, mob = innerWidth < 860;
+    cv.style.left = -n.left + "px"; cv.style.width = (mob ? vw : n.left + n.width) + "px";
+  }
+  const cr = cv.getBoundingClientRect(), W = Math.round(cr.width), H = Math.round(cr.height), small = W < 700 || innerWidth < 700;
+  const rel = r => [r.left - cr.left, r.top - cr.top, r.right - cr.left, r.bottom - cr.top];
+  const side = Math.min(120, W * .08);
+  const L = { v, W, H, small, lines: v === "split" || small ? ["Jack", "Walker"] : ["Jack Walker"], name: [0, 0, W, H], fade: [side, side, 0, H * .14], seam: null, clears: [], drift: true, tilt: true };
+  if (v === "merge") {
+    const n = rel(h.querySelector(".rf-name").getBoundingClientRect()); L.name = [0, n[1], W, n[3] - n[1]];
+    L.fade = [side, side, 50, Math.min(260, H * .34)]; L.drift = false; L.tilt = false;
+    const pad = 20; [".hero-status", ".intro-text", ".portrait-wrap"].forEach(s => { const el = h.querySelector(s); if (el) { const r = rel(el.getBoundingClientRect()); L.clears.push([r[0] - pad, r[1] - pad, r[2] + pad, r[3] + pad]); } });
+    const ph = document.querySelector("#projects > h2"); if (ph) { const r = rel(ph.getBoundingClientRect()); L.clears.push([r[0] - 50, r[1] - pad, r[2] + 50, r[3] + pad]); }
+  }
+  if (v === "split" && !small) { const n = rel(h.querySelector(".rf-name").getBoundingClientRect()); L.name = [n[0], 0, n[2] - n[0], H]; L.fade = [70, 120, 60, 90]; }
+  if (v === "seam") { const b = H - RELIEF_SEAM, sec = h.getBoundingClientRect(); L.name = [0, 0, W, b]; L.seam = [b - 26, H - 8, Math.max(0, sec.left - cr.left)]; L.fade[3] = 0; L.drift = false; L.tilt = false; }
+  L.amp = L.name[3] * (small ? .042 : .066);
+  return L;
+}
+// the name, drawn into a height map: k = map pixels per page pixel
+function reliefName(ctx, L, k, blurK) {
+  const fam = getComputedStyle(document.body).fontFamily, lines = L.lines, [nx, ny, nw, nh] = L.name.map(v => v * k), two = lines.length > 1;
+  let fs = nh * (two ? (L.v === "split" ? .34 : .3) : .5); ctx.font = `800 ${fs}px ${fam}`; ctx.letterSpacing = "-0.02em";
+  const tw = Math.max(...lines.map(l => ctx.measureText(l).width)); fs = Math.min(fs, fs * nw * (two ? .8 : .86) / tw); ctx.font = `800 ${fs}px ${fam}`;
+  ctx.filter = `blur(${Math.max(1.2 * k, fs * blurK)}px)`; ctx.textBaseline = "alphabetic";
+  const lh = fs * (L.v === "split" ? 1.18 : 1.28), ty = ny + nh * .56 - (lines.length - 1) * lh / 2 + fs * .34;
+  lines.forEach((l, i) => ctx.fillText(l, nx + (nw - ctx.measureText(l).width) / 2, ty + i * lh));
+  ctx.filter = "none";
+}
+const reliefClear = (cl, x, y) => { let c = 0; for (const r of cl) { const o = Math.max(r[0] - x, x - r[2], r[1] - y, y - r[3]); if (o < 46) c = Math.max(c, 1 - Math.max(0, Math.min(1, (o + 12) / 58))); } return c; };
+
 function heroRelief(h) {
   const cv = h.querySelector(".rf-cv"), g = cv.getContext("2d"), still = STILL();
-  let W, H, HF, fw, fh, S = 2, raf = 0, alive = true, t0 = performance.now(), vis = true, last = 0;
+  let W, H, HF, fw, fh, S = 2, raf = 0, alive = true, t0 = performance.now(), vis = true, last = 0, L = null;
   let ink = "#161917", link = "#007F3F", muted = "#5C655F", bg = "#fff", dark = false, rows = [], LS = 7, busyRow = [];
   let RM = null;
   const build = () => {
-    W = cv.clientWidth; H = cv.clientHeight; const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    L = reliefLayout(h, cv); W = L.W; H = L.H; if (!W || !H) return;
+    const dpr = Math.min(2, devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
     fw = Math.ceil(W / S); fh = Math.ceil(H / S);
-    // the name as a mask, then a bevel: a small blur and a smoothstep give flat letter tops and short, even slopes
+    // the name as a mask, then a bevel: a small blur and a smoothstep give flat letter tops and steep walls
     const m = document.createElement("canvas"); m.width = fw; m.height = fh; const mg = m.getContext("2d", { willReadFrequently: true });
-    const fam = getComputedStyle(document.body).fontFamily, lines = W < 700 ? ["Jack", "Walker"] : ["Jack Walker"];
-    let fs = fh * (lines.length > 1 ? .3 : .5); mg.font = `800 ${fs}px ${fam}`; mg.letterSpacing = "-0.02em";
-    const tw = Math.max(...lines.map(l => mg.measureText(l).width)); fs = Math.min(fs, fs * fw * (lines.length > 1 ? .8 : .86) / tw); mg.font = `800 ${fs}px ${fam}`;
-    mg.filter = `blur(${Math.max(1.2, fs * .025)}px)`; mg.fillStyle = "#000"; mg.textBaseline = "alphabetic";
-    const lh = fs * 1.28, y0 = fh * .56 - (lines.length - 1) * lh / 2 + fs * .34; // on two lines, room for the lower line to rise without covering the upper
-    lines.forEach((l, i) => mg.fillText(l, (fw - mg.measureText(l).width) / 2, y0 + i * lh));
+    mg.fillStyle = "#000"; reliefName(mg, L, 1 / S, .025);
     const d = mg.getImageData(0, 0, fw, fh).data; HF = new Float32Array(fw * fh);
-    for (let i = 0; i < fw * fh; i++) { const a = d[i * 4 + 3] / 255, t = Math.max(0, Math.min(1, (a - .16) / .68)); HF[i] = t * t * (3 - 2 * t); } // steep walls, slightly rounded shoulders
-    LS = W < 700 ? 4 : 7; rows = []; for (let y = LS * 1.5; y < H + LS * 4; y += LS) rows.push(y);
+    for (let i = 0; i < fw * fh; i++) { const a = d[i * 4 + 3] / 255, t = Math.max(0, Math.min(1, (a - .16) / .68)); HF[i] = t * t * (3 - 2 * t); }
+    LS = L.small ? 4 : 7; rows = []; for (let y = LS * 1.5; y < H + LS * 4; y += LS) rows.push(y);
     // which 24px stretches of each line cross a letter: only those are sampled finely
     busyRow = rows.map(y => { const a = new Uint8Array(Math.ceil(W / 24) + 2); for (let x = 0; x < W; x += S) if (hAt(x, y) > .002) a[x / 24 | 0] = 1;
-      const b = a.slice(); for (let i = 0; i < a.length; i++) if (a[i]) { if (i) b[i - 1] = 1; b[i + 1] = 1; } return b; }); // plus a stretch either side
+      const b = a.slice(); for (let i = 0; i < a.length; i++) if (a[i]) { if (i) b[i - 1] = 1; b[i + 1] = 1; } return b; });
     const cs = getComputedStyle(h), root = getComputedStyle(document.documentElement); ink = cs.color; link = root.getPropertyValue("--link").trim(); muted = root.getPropertyValue("--muted").trim(); bg = getComputedStyle(document.body).backgroundColor;
     dark = (bg.match(/\d+/g) || [255, 255, 255]).slice(0, 3).reduce((a, b) => a + +b, 0) < 300;
     kick();
@@ -3306,74 +3373,74 @@ function heroRelief(h) {
   const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3);
   const draw = now => {
     const T = still ? 99 : (now - t0) / 1000, t = now / 1000, scrolling = RS.step(), spS = RS.spS, SINK = RS.sink(), SW = RS.swell, PH = RS.phase;
-    const AMP = H * (W < 700 ? .04 : .062), STEP = W < 700 ? 2.5 : 3, HILL = W < 700 ? 20 : 32;
-    // the pointer raises one soft hill that eases after it, and settles when it leaves
+    const AMP = L.amp, STEP = L.small ? 2.5 : 3, HILL = L.small ? 20 : 32, CL = L.clears;
     const moving = RM.step(now, W, H), { hx, hy, bump, rings } = RM;
     g.clearRect(0, 0, W, H); g.lineJoin = "round"; g.lineCap = "round";
-    const n = rows.length, vanish = H * (.08 + spS * .15); // the field tilts back a little as you scroll
-    cv.style.transform = spS > .001 ? `translateY(${(spS * H * .12).toFixed(1)}px)` : "";
+    const n = rows.length, vanish = H * (.08 + spS * .15), yMax = rows[n - 1];
+    cv.style.transform = L.drift && spS > .001 ? `translateY(${(spS * H * .12).toFixed(1)}px)` : "";
     const pens = [];
     let busy = T < 4.5 || moving || scrolling;
     for (let j = 0; j < n; j++) {
-      const v = j / (n - 1), base = rows[j], y0 = vanish + (base - vanish) * (1 - spS * .3 * (1 - v));
+      const v = j / (n - 1); let base = rows[j], tS = 0, mL = 0;
+      if (L.seam && base > L.seam[0]) { tS = Math.min(1, (base - L.seam[0]) / Math.max(1, yMax - L.seam[0])); const k = 1 - Math.pow(1 - tS, 2.4); base = L.seam[0] + (L.seam[1] - L.seam[0]) * k; mL = L.seam[2] * k; }
+      const y0 = vanish + (base - vanish) * (1 - (L.tilt ? spS * .3 * (1 - v) : 0)), span = W - 2 * mL, seamAtt = Math.pow(1 - tS, 1.5);
       const draw0 = still ? 1 : ease((T - j * .012) / .9);                        // each line draws in from the left
       if (draw0 <= 0) continue;
-      const depth = .55 + .45 * v;                                                  // nearer (lower) lines are stronger
+      const depth = (.55 + .45 * v) * (1 - .45 * tS);                                // nearer (lower) lines are stronger
       const pts = [], hs = []; const xEnd = W * draw0, busy = busyRow[j];
-      const hillRow = Math.abs(bump) > .003 && Math.abs(base - hy) < 170, swellRow = SW > .05;
+      const hillRow = Math.abs(bump) > .003 && Math.abs(base - hy) < 170, swellRow = SW > .05, clearRow = CL.length > 0;
       const rg = rings.filter(r => Math.abs(Math.abs(base - r.y) * 1.6 - r.r) < 70 || Math.abs(base - r.y) * 1.6 < r.r);
       const near = x => { if (hillRow && Math.abs(x - hx) < 260) return true; for (const r of rg) { const d = Math.hypot(x - r.x, (base - r.y) * 1.6) - r.r; if (Math.abs(d) < 70) return true; } return false; };
       for (let x = 0; x <= xEnd + STEP;) {
-        const xc = Math.min(x, xEnd), hv = hAt(xc, base);
+        const xu = Math.min(x, xEnd), xc = mL + xu * span / W, hv = hAt(xc, base);
         const rise = still ? 1 : ease((T - 1 - xc / W * .9 - (1 - v) * .25) / 1.1); // the name rises in a wave, left to right
         let lift = hv * AMP * rise * (.8 + .25 * v) * SINK;
         if (swellRow) lift += SW * Math.sin(xc * .008 + base * .045 - PH) * (.65 + .35 * Math.sin(xc * .003 + PH * .3));
-        lift += (Math.sin(xc * .011 + t * .7 + base * .05) * .55 + Math.sin(xc * .027 - t * .45 + base * .13) * .3 + Math.sin(xc * .004 + base * .02 + t * .2) * .6) * 2.4 * (1 - hv * .8); // the ground breathes a little
+        lift += (Math.sin(xc * .011 + t * .7 + base * .05) * .55 + Math.sin(xc * .027 - t * .45 + base * .13) * .3 + Math.sin(xc * .004 + base * .02 + t * .2) * .6) * 2.4 * (1 - hv * .8);
         if (hillRow) { const d2 = ((xc - hx) ** 2) / 9000 + ((base - hy) ** 2) / 4200; if (d2 < 7) lift += HILL * bump * Math.exp(-d2); }
         for (const r of rg) { const d = Math.hypot(xc - r.x, (base - r.y) * 1.6) - r.r; if (Math.abs(d) < 60) lift += RM.amp(r, W, H) * (1 + Math.cos(d / 60 * Math.PI)) * Math.cos(d / 30 * Math.PI) * .5; }
+        lift *= seamAtt * (clearRow ? 1 - .85 * reliefClear(CL, xc, base) : 1);
         pts.push(xc, y0 - lift); hs.push(hv * rise);
         if (x >= xEnd) break;
-        x += busy[x / 24 | 0] || near(x) || swellRow ? STEP : 12; // flat ground is sampled coarsely
+        x += busy[x / 24 | 0] || near(xc) || swellRow || clearRow ? STEP : 12; // flat ground is sampled coarsely
       }
       if (pts.length < 4) continue;
-      if (draw0 < 1) pens.push(pts[pts.length - 2], pts[pts.length - 1]); // the pen, while the line is still being drawn
-      // hide what's behind: fill below the line with the page colour
-      // everything farther back sits above this line's base, so filling down to the base (not the bottom) is enough
+      if (draw0 < 1) pens.push(pts[pts.length - 2], pts[pts.length - 1]);
       let hasLift = false; for (let i = 1; i < pts.length; i += 2) if (pts[i] < y0 - 4) { hasLift = true; break; }
-      // smooth curves through the samples (each sample is a control point, the curve passes through the midpoints)
       const curve = (i0, i1, first) => { if (first) g.moveTo(pts[i0 * 2], pts[i0 * 2 + 1]);
         for (let i = i0 + 1; i < i1; i++) g.quadraticCurveTo(pts[i * 2], pts[i * 2 + 1], (pts[i * 2] + pts[i * 2 + 2]) / 2, (pts[i * 2 + 1] + pts[i * 2 + 3]) / 2);
         g.lineTo(pts[i1 * 2], pts[i1 * 2 + 1]); };
       const N = hs.length - 1;
       if (hasLift) { g.beginPath(); curve(0, N, true); g.lineTo(pts[N * 2], y0 + 5); g.lineTo(pts[0], y0 + 5); g.closePath(); g.fillStyle = bg; g.fill(); }
-      // the line, in three tones by height: ground, slope, letter top
       const tones = [[muted, .5 * depth, 1], [ink, .9 * depth, 1.45], [link, 1, 1.6]];
       const tk = i => hs[i] > .78 ? 2 : hs[i] > .05 ? 1 : 0;
       for (let k = 0; k < 3; k++) {
         g.beginPath(); let i = 0;
         while (i <= N) { if (tk(i) !== k) { i++; continue; } let e = i; while (e < N && tk(e + 1) === k) e++; curve(Math.max(0, i - 1), Math.min(N, e + 1), true); i = e + 1; }
-        g.strokeStyle = tones[k][0]; g.globalAlpha = tones[k][1]; g.lineWidth = tones[k][2] * (W < 700 ? .75 : 1); g.stroke();
+        g.strokeStyle = tones[k][0]; g.globalAlpha = tones[k][1]; g.lineWidth = tones[k][2] * (L.small ? .75 : 1); g.stroke();
       }
       g.globalAlpha = 1;
     }
     g.fillStyle = link; for (let i = 0; i < pens.length; i += 2) { g.beginPath(); g.arc(pens[i], pens[i + 1], 1.8, 0, 6.283); g.fill(); }
-    // soft edges left and right
-    const fade = Math.min(120, W * .08), gl = g.createLinearGradient(0, 0, fade, 0), gr = g.createLinearGradient(W - fade, 0, W, 0);
+    // clearings and soft edges are cut out of the drawing
     g.globalCompositeOperation = "destination-out";
-    gl.addColorStop(0, "rgba(0,0,0,1)"); gl.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gl; g.fillRect(0, 0, fade, H);
-    gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,1)"); g.fillStyle = gr; g.fillRect(W - fade, 0, fade, H);
-    const gb = g.createLinearGradient(0, H * .82, 0, H); gb.addColorStop(0, "rgba(0,0,0,0)"); gb.addColorStop(1, "rgba(0,0,0,1)"); g.fillStyle = gb; g.fillRect(0, H * .82, W, H * .18);
+    for (const r of CL) { const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2, rx = (r[2] - r[0]) / 2 * 1.3 + 30, ry = (r[3] - r[1]) / 2 * 1.3 + 30;
+      g.save(); g.translate(cx, cy); g.scale(rx, ry); const rgr = g.createRadialGradient(0, 0, 0, 0, 0, 1); rgr.addColorStop(0, "rgba(0,0,0,.84)"); rgr.addColorStop(.72, "rgba(0,0,0,.84)"); rgr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = rgr; g.beginPath(); g.arc(0, 0, 1, 0, 6.283); g.fill(); g.restore(); }
+    const [fl, fr, ft, fb] = L.fade, lin = (x0, y0, x1, y1, rx, ry, rw, rh) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(rx, ry, rw, rh); };
+    if (fl) lin(0, 0, fl, 0, 0, 0, fl, H); if (fr) lin(W, 0, W - fr, 0, W - fr, 0, fr, H); if (ft) lin(0, 0, 0, ft, 0, 0, W, ft); if (fb) lin(0, H, 0, H - fb, 0, H - fb, W, fb);
     g.globalCompositeOperation = "source-over";
     return busy;
   };
   const loop = now => { raf = 0; if (!alive) return; if (now - last > 15) { last = now; if (!draw(now)) return; } if (vis) raf = requestAnimationFrame(loop); };
   const kick = () => { if (!alive || !W) return; if (still) { draw(performance.now()); return; } if (!raf) raf = requestAnimationFrame(loop); };
-  RM = reliefMotion(cv, () => kick());
+  RM = reliefMotion(cv, () => kick(), h.dataset.v === "merge" ? h : cv);
   const RS = reliefScroll(h, () => kick());
   const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }); io.observe(cv);
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (!alive) return; build(); const ro = new ResizeObserver(() => build()); ro.observe(cv); heroStops.push(() => ro.disconnect()); });
+  let rr = 0; const onResize = () => { cancelAnimationFrame(rr); rr = requestAnimationFrame(() => alive && build()); }; addEventListener("resize", onResize);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (!alive) return; build(); const ro = new ResizeObserver(onResize); ro.observe(cv); ro.observe(h); heroStops.push(() => ro.disconnect()); });
   const mo = new MutationObserver(() => W && build()); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); RS.stop(); });
+  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); RS.stop(); removeEventListener("resize", onResize); });
 }
 
 /* Blueprint: the finished header with its wireframe underneath. On load the wireframe prints first and the real page
@@ -3500,16 +3567,18 @@ function heroDesk(h) {
 
 /* Relief, drawn on the GPU. Every line is a strip of triangles whose height is worked out in the vertex shader: the
    name (a texture with crisp, slightly bevelled edges, so the letters stand up as mesas with steep walls), a little
-   breathing in the ground, the pointer's hill and any ripples. Each line keeps the same thickness however steep it
-   gets, so the walls read as strong strokes. Lines are painted back to front, each with a strip of page colour under
-   it that hides the lines behind, like a plotter drawing. Falls back to the canvas version without WebGL. */
+   breathing in the ground, the pointer's hill and any ripples, plus each version's seam: clearings behind text, the
+   lines drawing together into a rule, soft edges. Each line keeps the same thickness however steep it gets, so the
+   walls read as strong strokes. Lines are painted back to front, each with a strip of page colour under it that hides
+   the lines behind, like a plotter drawing. Falls back to the canvas version without WebGL. */
 const RELIEF_VS = `precision highp float;
 attribute float aX, aSide, aRow;
-uniform vec2 uRes; uniform sampler2D uName; uniform float uT, uTime, uLS, uY0, uRows, uAmp, uSp, uKind, uLW, uDpr, uStill, uSink, uSwell, uPhase;
-uniform vec3 uHill; uniform vec4 uRip0, uRip1, uRip2;
-varying float vH, vSide, vX, vDepth, vWall, vLift, vTip;
+uniform vec2 uRes; uniform sampler2D uName; uniform float uT, uTime, uLS, uY0, uRows, uAmp, uSp, uKind, uLW, uDpr, uStill, uSink, uSwell, uPhase, uYmax, uTilt;
+uniform vec3 uHill; uniform vec4 uRip0, uRip1, uRip2, uSeam, uClr0, uClr1, uClr2, uClr3;
+varying float vH, vSide, vX, vY, vDepth, vWall, vLift, vTip, vClear, vSeam;
 float ease(float k) { k = clamp(k, 0.0, 1.0); return 1.0 - pow(1.0 - k, 3.0); }
 float ripple(vec4 r, vec2 p) { if (r.w <= 0.0) return 0.0; float d = length((p - r.xy) * vec2(1.0, 1.6)) - r.z; return abs(d) < 60.0 ? r.w * (1.0 + cos(d / 60.0 * 3.14159)) * cos(d / 30.0 * 3.14159) * 0.5 : 0.0; }
+float clr(vec4 r, vec2 p) { if (r.z <= r.x) return 0.0; vec2 d = max(r.xy - p, p - r.zw); return 1.0 - smoothstep(-12.0, 46.0, max(d.x, d.y)); }
 float nameAt(float x, float y) { float t = texture2D(uName, vec2(x / uRes.x, y / uRes.y)).r; return smoothstep(0.18, 0.82, t); }
 float lift(float x, float base, float v, out float hv) {
   float rise = uStill > 0.5 ? 1.0 : ease((uT - 1.0 - x / uRes.x * 0.9 - (1.0 - v) * 0.25) / 1.1);   // the name rises left to right
@@ -3522,13 +3591,18 @@ float lift(float x, float base, float v, out float hv) {
   return l;
 }
 void main() {
-  float v = aRow / max(1.0, uRows - 1.0), base = uY0 + aRow * uLS;
-  float vanish = uRes.y * (0.08 + uSp * 0.15), y0 = vanish + (base - vanish) * (1.0 - uSp * 0.3 * (1.0 - v));
+  float v = aRow / max(1.0, uRows - 1.0), base = uY0 + aRow * uLS, t = 0.0, mL = 0.0;
+  if (uSeam.w > 0.5 && base > uSeam.x) {                                             // the lines draw together into a rule
+    t = clamp((base - uSeam.x) / max(1.0, uYmax - uSeam.x), 0.0, 1.0);
+    float k = 1.0 - pow(1.0 - t, 2.4); base = uSeam.x + (uSeam.y - uSeam.x) * k; mL = uSeam.z * k; }   // straight, converging edges
+  float vanish = uRes.y * (0.08 + uSp * 0.15), y0 = vanish + (base - vanish) * (1.0 - uSp * 0.3 * (1.0 - v) * uTilt);
   float drawn = uStill > 0.5 ? 1.0 : ease((uT - aRow * 0.012) / 0.9);         // each line draws in from the left
-  float xEnd = uRes.x * drawn, x = min(aX * uRes.x, xEnd), dx = 1.5;
-  float hv, h1, h2, l = lift(x, base, v, hv), la = lift(x - dx, base, v, h1), lb = lift(x + dx, base, v, h2);
+  float span = uRes.x - 2.0 * mL, xEnd = mL + span * drawn, x = min(mL + aX * span, xEnd), dx = 1.5;
+  vec2 q = vec2(x, base); float c = max(max(clr(uClr0, q), clr(uClr1, q)), max(clr(uClr2, q), clr(uClr3, q)));
+  float att = pow(1.0 - t, 1.5) * (1.0 - 0.85 * c);
+  float hv, h1, h2, l = lift(x, base, v, hv) * att, la = lift(x - dx, base, v, h1) * att, lb = lift(x + dx, base, v, h2) * att;
   vec2 p = vec2(x, y0 - l), tng = normalize(vec2(2.0 * dx, la - lb)), nrm = vec2(-tng.y, tng.x);
-  vH = hv; vX = x; vDepth = 0.55 + 0.45 * v; vLift = l; vTip = xEnd - x; vSide = aSide;
+  vH = hv; vX = x; vY = y0; vDepth = 0.55 + 0.45 * v; vLift = l; vTip = xEnd - x; vSide = aSide; vClear = c; vSeam = t;
   vWall = clamp(abs(la - lb) / (2.0 * dx) / 2.5, 0.0, 1.0);                     // steepness of the line here
   if (uKind < 0.5) { if (aSide < 0.0) p.y = y0 + 3.0; }                         // fill: from the line down to its base
   else { float w = uLW * (1.0 + 0.25 * smoothstep(0.03, 0.2, hv) + 0.35 * smoothstep(0.7, 0.95, hv) + 0.3 * vWall) * 0.5 + 0.75; p += nrm * w * aSide; }
@@ -3536,19 +3610,20 @@ void main() {
   gl_Position = vec4(p.x / uRes.x * 2.0 - 1.0, 1.0 - p.y / uRes.y * 2.0, 0.0, 1.0);
 }`;
 const RELIEF_FS = `precision highp float;
-uniform vec2 uRes; uniform vec3 uBg, uInk, uMuted, uLink; uniform float uKind, uLW, uFace, uAmp;
-varying float vH, vSide, vX, vDepth, vWall, vLift, vTip;
+uniform vec2 uRes; uniform vec3 uBg, uInk, uMuted, uLink; uniform float uKind, uLW, uFace, uAmp; uniform vec4 uFade;
+varying float vH, vSide, vX, vY, vDepth, vWall, vLift, vTip, vClear, vSeam;
+float fe(float d, float w) { return w < 0.5 ? 1.0 : smoothstep(0.0, w, d); }
 void main() {
-  // soft edges: left, right and bottom of the field fade out
-  float edge = smoothstep(0.0, min(120.0, uRes.x * 0.08), vX) * smoothstep(0.0, min(120.0, uRes.x * 0.08), uRes.x - vX);
+  float edge = fe(vX, uFade.x) * fe(uRes.x - vX, uFade.y) * fe(vY, uFade.z) * fe(uRes.y - vY, uFade.w);   // soft edges
   if (uKind < 0.5) {   // the page colour under each line, faintly tinted where a letter stands up, so the letters read as solid
-    float face = uFace * smoothstep(3.0, uAmp * 0.6, abs(vLift)) * step(0.2, vH) * edge;
+    float face = uFace * smoothstep(3.0, uAmp * 0.6, abs(vLift)) * step(0.2, vH) * edge * (1.0 - vClear);
     gl_FragColor = vec4(mix(uBg, uInk, face), 1.0); return; }
   float w = uLW * (1.0 + 0.25 * smoothstep(0.03, 0.2, vH) + 0.35 * smoothstep(0.7, 0.95, vH) + 0.3 * vWall) * 0.5;
   float px = abs(vSide) * (w + 0.75), a = 1.0 - smoothstep(w - 0.5, w + 0.5, px);   // antialiased edge
   vec3 c = mix(uMuted, uInk, max(smoothstep(0.03, 0.18, vH), vWall * 0.85));
   c = mix(c, uLink, smoothstep(0.72, 0.92, vH) * (1.0 - vWall * 0.6));
   float al = mix(0.5 * vDepth, mix(0.88 * vDepth, 1.0, smoothstep(0.72, 0.92, vH)), max(smoothstep(0.03, 0.18, vH), vWall));
+  al *= (1.0 - 0.84 * vClear) * (1.0 - 0.45 * vSeam);
   c = mix(c, uLink, smoothstep(6.0, 0.0, vTip) * step(0.5, vTip + 1.0));            // the pen tip, while the line draws
   gl_FragColor = vec4(c, 1.0) * a * al * edge;
 }`;
@@ -3563,30 +3638,26 @@ function heroReliefGL(h) {
   let P; try { P = gl.createProgram(); gl.attachShader(P, mk(gl.VERTEX_SHADER, RELIEF_VS)); gl.attachShader(P, mk(gl.FRAGMENT_SHADER, RELIEF_FS)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); }
   catch (e) { console.warn(e); return false; }
   gl.useProgram(P);
-  const U = {}; ["uRes", "uName", "uT", "uTime", "uSink", "uSwell", "uPhase", "uLS", "uY0", "uRows", "uAmp", "uSp", "uKind", "uLW", "uDpr", "uStill", "uHill", "uRip0", "uRip1", "uRip2", "uBg", "uInk", "uMuted", "uLink", "uFace"].forEach(n => U[n] = gl.getUniformLocation(P, n));
+  const U = {}; ["uRes", "uName", "uT", "uTime", "uSink", "uSwell", "uPhase", "uLS", "uY0", "uRows", "uAmp", "uSp", "uKind", "uLW", "uDpr", "uStill", "uHill", "uRip0", "uRip1", "uRip2", "uBg", "uInk", "uMuted", "uLink", "uFace",
+    "uYmax", "uTilt", "uSeam", "uClr0", "uClr1", "uClr2", "uClr3", "uFade"].forEach(n => U[n] = gl.getUniformLocation(P, n));
   const vbo = gl.createBuffer(), tex = gl.createTexture();
-  let W = 0, H = 0, rows = 0, M = 0, LS = 7, Y0 = 10, raf = 0, alive = true, vis = true, t0 = performance.now(), dpr = 1;
+  let W = 0, H = 0, rows = 0, M = 0, LS = 7, Y0 = 10, raf = 0, alive = true, vis = true, t0 = performance.now(), dpr = 1, L = null;
   let QS = 1.5, QD = 2, slow = 0, lastF = 0, frames = 0; // sample spacing and pixel ratio; both step down if frames run long
   const col = s => { const m = (s.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); return m.map(v => v / 255); };
   const hexOrRgb = s => { s = s.trim(); if (s[0] === "#") { const n = parseInt(s.length === 4 ? s.slice(1).split("").map(c => c + c).join("") : s.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; } return col(s); };
   let C = {};
   const build = () => {
-    const r = cv.getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); if (!W || !H) return;
+    L = reliefLayout(h, cv); W = L.W; H = L.H; if (!W || !H) return;
     dpr = Math.min(QD, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     // the name, as a height map at page resolution: barely blurred, so the edges stay crisp
     const m = document.createElement("canvas"); m.width = W; m.height = H; const mg = m.getContext("2d");
-    const fam = getComputedStyle(document.body).fontFamily, lines = W < 700 ? ["Jack", "Walker"] : ["Jack Walker"];
-    let fs = H * (lines.length > 1 ? .3 : .5); mg.font = `800 ${fs}px ${fam}`; mg.letterSpacing = "-0.02em";
-    const tw = Math.max(...lines.map(l => mg.measureText(l).width)); fs = Math.min(fs, fs * W * (lines.length > 1 ? .8 : .86) / tw); mg.font = `800 ${fs}px ${fam}`;
-    mg.fillStyle = "#000"; mg.fillRect(0, 0, W, H); mg.filter = `blur(${Math.max(1.2, fs * .022)}px)`; mg.fillStyle = "#fff"; mg.textBaseline = "alphabetic";
-    const lh = fs * 1.28, ty = H * .56 - (lines.length - 1) * lh / 2 + fs * .34;
-    lines.forEach((l, i) => mg.fillText(l, (W - mg.measureText(l).width) / 2, ty + i * lh));
+    mg.fillStyle = "#000"; mg.fillRect(0, 0, W, H); mg.fillStyle = "#fff"; reliefName(mg, L, 1, .022);
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, m);
     [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     // the lines: one strip per line, a vertex pair every 1.5px
-    LS = W < 700 ? 4 : 7; Y0 = LS * 1.5; rows = Math.ceil((H + LS * 4 - Y0) / LS); M = Math.ceil(W / QS) + 1;
+    LS = L.small ? 4 : 7; Y0 = LS * 1.5; rows = Math.ceil((H + LS * 4 - Y0) / LS); M = Math.ceil(W / QS) + 1;
     const d = new Float32Array(rows * M * 2 * 3); let o = 0;
     for (let j = 0; j < rows; j++) for (let i = 0; i < M; i++) { const x = i / (M - 1); d[o++] = x; d[o++] = -1; d[o++] = j; d[o++] = x; d[o++] = 1; d[o++] = j; }
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
@@ -3599,15 +3670,18 @@ function heroReliefGL(h) {
     C.dark = C.bg.reduce((a, b) => a + b, 0) < 1.2;
     kick();
   };
-  const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3);
   const frame = now => {
     const T = still ? 99 : (now - t0) / 1000, scrolling = RS.step(), spS = RS.spS;
     const moving = RM.step(now, W, H), rings = RM.rings;
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform2f(U.uRes, W, H); gl.uniform1i(U.uName, 0); gl.uniform1f(U.uT, T); gl.uniform1f(U.uTime, now / 1000);
-    gl.uniform1f(U.uLS, LS); gl.uniform1f(U.uY0, Y0); gl.uniform1f(U.uRows, rows); gl.uniform1f(U.uAmp, H * (W < 700 ? .042 : .066)); gl.uniform1f(U.uSink, RS.sink()); gl.uniform1f(U.uSwell, RS.swell); gl.uniform1f(U.uPhase, RS.phase);
-    gl.uniform1f(U.uSp, spS); gl.uniform1f(U.uLW, W < 700 ? .8 : 1.05); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uStill, still ? 1 : 0);
+    gl.uniform1f(U.uLS, LS); gl.uniform1f(U.uY0, Y0); gl.uniform1f(U.uRows, rows); gl.uniform1f(U.uAmp, L.amp); gl.uniform1f(U.uSink, RS.sink()); gl.uniform1f(U.uSwell, RS.swell); gl.uniform1f(U.uPhase, RS.phase);
+    gl.uniform1f(U.uSp, spS); gl.uniform1f(U.uLW, L.small ? .8 : 1.05); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uStill, still ? 1 : 0);
+    gl.uniform1f(U.uYmax, Y0 + (rows - 1) * LS); gl.uniform1f(U.uTilt, L.tilt ? 1 : 0);
+    gl.uniform4f(U.uSeam, ...(L.seam ? [L.seam[0], L.seam[1], L.seam[2], 1] : [0, 0, 0, 0]));
+    [U.uClr0, U.uClr1, U.uClr2, U.uClr3].forEach((u, i) => gl.uniform4f(u, ...(L.clears[i] || [0, 0, 0, 0])));
+    gl.uniform4f(U.uFade, ...L.fade);
     gl.uniform3f(U.uHill, RM.hx, RM.hy, RM.bump);
     [U.uRip0, U.uRip1, U.uRip2].forEach((u, i) => { const r = rings[rings.length - 1 - i]; gl.uniform4f(u, r ? r.x : 0, r ? r.y : 0, r ? r.r : 0, r ? RM.amp(r, W, H) : 0); });
     gl.uniform3fv(U.uBg, C.bg); gl.uniform3fv(U.uInk, C.ink); gl.uniform3fv(U.uMuted, C.muted); gl.uniform3fv(U.uLink, C.link); gl.uniform1f(U.uFace, C.dark ? .06 : .035);
@@ -3615,19 +3689,20 @@ function heroReliefGL(h) {
     for (let j = 0; j < rows; j++) { const first = j * M * 2;
       gl.uniform1f(U.uKind, 0); gl.drawArrays(gl.TRIANGLE_STRIP, first, M * 2);
       gl.uniform1f(U.uKind, 1); gl.drawArrays(gl.TRIANGLE_STRIP, first, M * 2); }
-    cv.style.transform = spS > .001 ? `translateY(${(spS * H * .12).toFixed(1)}px)` : "";
+    cv.style.transform = L.drift && spS > .001 ? `translateY(${(spS * H * .12).toFixed(1)}px)` : "";
     return T < 4.5 || moving || scrolling;
   };
   const loop = now => { raf = 0; if (!alive) return;
     if (lastF && now - lastF < 1000) { frames++; if (now - lastF > 30) slow++; if (frames > 20 && slow > frames * .5 && (QS < 3 || QD > 1)) { if (QS < 3) QS += .75; else QD = 1; slow = frames = 0; build(); } }
     lastF = now; const more = frame(now); if (vis && more) raf = requestAnimationFrame(loop); else lastF = 0; };
   const kick = () => { if (!alive || !W) return; if (!raf) raf = requestAnimationFrame(loop); };
-  const RM = reliefMotion(cv, () => kick());
+  const RM = reliefMotion(cv, () => kick(), h.dataset.v === "merge" ? h : cv);
   const RS = reliefScroll(h, () => kick());
   const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }); io.observe(cv);
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (!alive) return; build(); const ro = new ResizeObserver(() => build()); ro.observe(cv); heroStops.push(() => ro.disconnect()); });
+  let rr = 0; const onResize = () => { cancelAnimationFrame(rr); rr = requestAnimationFrame(() => alive && build()); }; addEventListener("resize", onResize);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (!alive) return; build(); const ro = new ResizeObserver(onResize); ro.observe(cv); ro.observe(h); heroStops.push(() => ro.disconnect()); });
   const mo = new MutationObserver(() => W && build()); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); RS.stop(); const ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); });
+  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); RS.stop(); removeEventListener("resize", onResize); const ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); });
   return true;
 }
 
@@ -3664,7 +3739,7 @@ function initHero() {
 document.addEventListener("click", e => {
   const b = e.target.closest(".hero-pick button"); if (!b) return;
   try { localStorage.setItem("hero-kind", b.dataset.hero); } catch (err) {}
-  if (/[?&]hero=/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/([?&])hero=\w+&?/, "$1").replace(/[?&]$/, "") + location.hash);
+  if (/[?&]hero=/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/([?&])hero=[\w-]+&?/, "$1").replace(/[?&]$/, "") + location.hash);
   render(); scrollTo(0, 0);
 });
 
