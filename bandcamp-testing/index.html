@@ -3231,19 +3231,13 @@ function heroSummit(h) {
    then the name rises in a wave from left to right. The pointer lifts the ground and leaves a wake, a click drops a
    ripple, and scrolling tilts the field back so the letters stand taller as the page moves on. */
 /* Relief's motion, shared by both renderers. The hill rides on springs: its position chases the pointer and its height
-   swells in, so it overshoots a little and settles, and dips slightly below the ground when the pointer leaves. Fast
-   pointer movement throws ripples whose strength follows the speed; a click throws a strong one. */
+   swells in, so it overshoots a little and settles, and dips slightly below the ground when the pointer leaves. A click
+   sends out a ripple. */
 function reliefMotion(cv, kick) {
-  const m = { cur: null, hx: -999, hy: -999, vx: 0, vy: 0, bump: 0, bv: 0, rings: [], last: 0, lastRing: 0, spd: 0, px: 0, py: 0, pt: 0 };
+  const m = { cur: null, hx: -999, hy: -999, vx: 0, vy: 0, bump: 0, bv: 0, rings: [], last: 0 };
   const ring = (x, y, s) => { m.rings.push({ x, y, r: 0, s }); if (m.rings.length > 3) m.rings.shift(); };
-  cv.addEventListener("pointermove", e => {
-    const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, now = performance.now();
-    if (m.pt) { const dt = Math.max(8, now - m.pt), v = Math.hypot(x - m.px, y - m.py) / dt; m.spd += (v - m.spd) * .35; } // px per ms, smoothed
-    m.px = x; m.py = y; m.pt = now; m.cur = { x, y };
-    if (m.spd > 1.1 && now - m.lastRing > 140) { m.lastRing = now; ring(x, y, Math.min(11, 2.5 + m.spd * 2.6)); }
-    kick();
-  });
-  cv.addEventListener("pointerleave", () => { m.cur = null; m.pt = 0; m.spd = 0; kick(); });
+  cv.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); m.cur = { x: e.clientX - r.left, y: e.clientY - r.top }; kick(); });
+  cv.addEventListener("pointerleave", () => { m.cur = null; kick(); });
   cv.addEventListener("click", e => { const r = cv.getBoundingClientRect(); ring(e.clientX - r.left, e.clientY - r.top, 10); kick(); });
   m.step = (now, W, H) => {
     const dt = Math.min(.05, m.last ? (now - m.last) / 1000 : .016); m.last = now;
