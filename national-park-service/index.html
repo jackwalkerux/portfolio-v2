@@ -3333,6 +3333,7 @@ function reliefLayout(h, cv) {
   if (v === "split" && !small) { const n = rel(h.querySelector(".rf-name").getBoundingClientRect()); L.name = [n[0], 0, n[2] - n[0], H]; L.fade = [70, 120, 60, 90]; }
   if (v === "seam") { const b = H - RELIEF_SEAM, sec = h.getBoundingClientRect(); L.name = [0, 0, W, b]; L.seam = [b - 26, H - 8, Math.max(0, sec.left - cr.left)]; L.fade[3] = 0; L.drift = false; L.tilt = false; }
   L.amp = L.name[3] * (small ? .042 : .066);
+  L.ls = small ? 4 : 6; // line spacing
   return L;
 }
 // the name, drawn into a height map: k = map pixels per page pixel
@@ -3340,7 +3341,8 @@ function reliefName(ctx, L, k, blurK) {
   const fam = getComputedStyle(document.body).fontFamily, lines = L.lines, [nx, ny, nw, nh] = L.name.map(v => v * k), two = lines.length > 1;
   let fs = nh * (two ? (L.v === "split" ? .34 : .3) : .5); ctx.font = `800 ${fs}px ${fam}`; ctx.letterSpacing = "-0.02em";
   const tw = Math.max(...lines.map(l => ctx.measureText(l).width)); fs = Math.min(fs, fs * nw * (two ? .8 : .86) / tw); ctx.font = `800 ${fs}px ${fam}`;
-  ctx.filter = `blur(${Math.max(1.2 * k, fs * blurK)}px)`; ctx.textBaseline = "alphabetic";
+  // the wall's width is tied to the line spacing, so every edge of every letter has at least one line partway up it
+  ctx.filter = `blur(${Math.max(1.2 * k, fs * blurK, L.ls * .9 * k)}px)`; ctx.textBaseline = "alphabetic";
   const lh = fs * (L.v === "split" ? 1.18 : 1.28), ty = ny + nh * .56 - (lines.length - 1) * lh / 2 + fs * .34;
   lines.forEach((l, i) => ctx.fillText(l, nx + (nw - ctx.measureText(l).width) / 2, ty + i * lh));
   ctx.filter = "none";
@@ -3360,8 +3362,8 @@ function heroRelief(h) {
     const m = document.createElement("canvas"); m.width = fw; m.height = fh; const mg = m.getContext("2d", { willReadFrequently: true });
     mg.fillStyle = "#000"; reliefName(mg, L, 1 / S, .025);
     const d = mg.getImageData(0, 0, fw, fh).data; HF = new Float32Array(fw * fh);
-    for (let i = 0; i < fw * fh; i++) { const a = d[i * 4 + 3] / 255, t = Math.max(0, Math.min(1, (a - .16) / .68)); HF[i] = t * t * (3 - 2 * t); }
-    LS = L.small ? 4 : 7; rows = []; for (let y = LS * 1.5; y < H + LS * 4; y += LS) rows.push(y);
+    for (let i = 0; i < fw * fh; i++) { const a = d[i * 4 + 3] / 255, t = Math.max(0, Math.min(1, (a - .04) / .92)); HF[i] = t * t * (3 - 2 * t); }
+    LS = L.ls; rows = []; for (let y = LS * 1.5; y < H + LS * 4; y += LS) rows.push(y);
     // which 24px stretches of each line cross a letter: only those are sampled finely
     busyRow = rows.map(y => { const a = new Uint8Array(Math.ceil(W / 24) + 2); for (let x = 0; x < W; x += S) if (hAt(x, y) > .002) a[x / 24 | 0] = 1;
       const b = a.slice(); for (let i = 0; i < a.length; i++) if (a[i]) { if (i) b[i - 1] = 1; b[i + 1] = 1; } return b; });
@@ -3579,7 +3581,7 @@ varying float vH, vSide, vX, vY, vDepth, vWall, vLift, vTip, vClear, vSeam;
 float ease(float k) { k = clamp(k, 0.0, 1.0); return 1.0 - pow(1.0 - k, 3.0); }
 float ripple(vec4 r, vec2 p) { if (r.w <= 0.0) return 0.0; float d = length((p - r.xy) * vec2(1.0, 1.6)) - r.z; return abs(d) < 60.0 ? r.w * (1.0 + cos(d / 60.0 * 3.14159)) * cos(d / 30.0 * 3.14159) * 0.5 : 0.0; }
 float clr(vec4 r, vec2 p) { if (r.z <= r.x) return 0.0; vec2 d = max(r.xy - p, p - r.zw); return 1.0 - smoothstep(-12.0, 46.0, max(d.x, d.y)); }
-float nameAt(float x, float y) { float t = texture2D(uName, vec2(x / uRes.x, y / uRes.y)).r; return smoothstep(0.18, 0.82, t); }
+float nameAt(float x, float y) { float t = texture2D(uName, vec2(x / uRes.x, y / uRes.y)).r; return smoothstep(0.04, 0.96, t); }
 float lift(float x, float base, float v, out float hv) {
   float rise = uStill > 0.5 ? 1.0 : ease((uT - 1.0 - x / uRes.x * 0.9 - (1.0 - v) * 0.25) / 1.1);   // the name rises left to right
   hv = nameAt(x, base) * rise;
@@ -3657,7 +3659,7 @@ function heroReliefGL(h) {
     [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR));
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     // the lines: one strip per line, a vertex pair every 1.5px
-    LS = L.small ? 4 : 7; Y0 = LS * 1.5; rows = Math.ceil((H + LS * 4 - Y0) / LS); M = Math.ceil(W / QS) + 1;
+    LS = L.ls; Y0 = LS * 1.5; rows = Math.ceil((H + LS * 4 - Y0) / LS); M = Math.ceil(W / QS) + 1;
     const d = new Float32Array(rows * M * 2 * 3); let o = 0;
     for (let j = 0; j < rows; j++) for (let i = 0; i < M; i++) { const x = i / (M - 1); d[o++] = x; d[o++] = -1; d[o++] = j; d[o++] = x; d[o++] = 1; d[o++] = j; }
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
