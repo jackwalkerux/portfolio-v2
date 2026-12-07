@@ -1318,9 +1318,6 @@ a.sm-wp:hover b { color: var(--link); }
 .hero-relief > .hero-status { position: relative; z-index: 1; }
 .intro h1.rf-name { position: relative; margin: 6px calc(50% - 50vw) 0; max-width: none; font-size: 0; line-height: 0; }
 .rf-cv { display: block; width: 100%; height: clamp(320px, 34vw, 500px); cursor: crosshair; touch-action: pan-y; }
-.rf-cap { position: absolute; right: max(16px, calc(50vw - 560px)); bottom: 14%; margin: 0; display: flex; gap: 14px; font: 600 11.5px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--muted); opacity: 0; transform: translateY(6px); transition: opacity .8s, transform .8s; pointer-events: none; }
-.rf-cap.on { opacity: 1; transform: none; }
-.rf-cap b { color: var(--link); font-weight: 700; }
 .rf-row { display: grid; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 64px; align-items: start; padding-top: 22px; border-top: 1px solid var(--line); }
 .rf-row .intro-text { animation: heroUp .8s 1.7s both; } .rf-row .portrait-wrap { animation: heroUp .8s 1.85s both; }
 .rf-row .intro-sub { font-size: clamp(22px, 2.4vw, 30px); }
@@ -1425,7 +1422,7 @@ a.sm-wp:hover b { color: var(--link); }
 .dk-shot { width: 230px; display: grid; gap: 6px; padding: 8px 8px 10px; background: #FDFFF8; border-radius: 3px; } .dk-shot img { width: 100%; height: auto; border-radius: 2px; } .dk-shot span { color: #5C655F; }
 a.dk-obj:hover span { color: var(--link); }
 
-@media (max-width: 700px) { .rf-cv { height: 380px; } .rf-cap { left: 16px; right: auto; bottom: 4%; flex-wrap: wrap; gap: 4px 10px; } }
+@media (max-width: 700px) { .rf-cv { height: 380px; } }
 @media (max-width: 860px) {
   .hero-summit .hero-in, .rf-row, .tm-final { grid-template-columns: 1fr; row-gap: 24px; }
   .hero-summit { padding-bottom: 330px; } .hero-summit .portrait-wrap { display: none; }
@@ -3090,7 +3087,7 @@ function heroR6(kind) {
   }
   if (kind === "relief") return `<section class="intro jh hero-relief" data-hero="relief">
       ${heroStatus()}
-      <h1 class="rf-name" aria-label="Jack Walker"><canvas class="rf-cv" aria-hidden="true"></canvas><span class="rf-cap" aria-hidden="true"><b>Fig. 01</b><span>Jack Walker, in relief</span><span>Move to shape · click to ripple</span></span></h1>
+      <h1 class="rf-name" aria-label="Jack Walker"><canvas class="rf-cv" aria-hidden="true"></canvas></h1>
       <div class="rf-row has-portrait"><div class="intro-text"><p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}</div>${heroPortrait()}</div>
     </section>`;
   if (kind === "blueprint") return `<section class="intro jh hero-blue has-portrait" data-hero="blueprint">
@@ -3253,9 +3250,29 @@ function reliefMotion(cv, kick) {
   return m;
 }
 
+/* Relief on scroll. As the header scrolls away the name sinks back into the field and on through it, until it's cut in
+   (engraved) rather than raised; scroll back up and it rises again. Scrolling also sends a swell through the lines:
+   its position is tied to how far you've scrolled, its size to how fast, so a flick sends a big wave and a slow scroll
+   barely stirs it. */
+function reliefScroll(h, kick) {
+  const s = { sp: 0, spS: 0, swell: 0, phase: scrollY * .018, y: scrollY, t: performance.now() };
+  const on = () => {
+    const now = performance.now(), dy = scrollY - s.y, dt = Math.max(8, now - s.t);
+    s.y = scrollY; s.t = now; s.phase = scrollY * .018;
+    s.swell = Math.min(16, Math.max(s.swell, Math.abs(dy) / dt * 11));
+    s.sp = Math.max(0, Math.min(1, -h.getBoundingClientRect().top / Math.max(1, h.offsetHeight * .75)));
+    kick();
+  };
+  addEventListener("scroll", on, { passive: true });
+  s.step = () => { s.spS += (s.sp - s.spS) * .12; s.swell *= .95; if (s.swell < .05) s.swell = 0; return Math.abs(s.sp - s.spS) > .002 || s.swell > 0; };
+  s.sink = () => { const k = Math.max(0, Math.min(1, (s.spS - .04) / .8)); return 1 - 2 * k * k * (3 - 2 * k); }; // 1 raised … -1 engraved
+  s.stop = () => removeEventListener("scroll", on);
+  return s;
+}
+
 function heroRelief(h) {
-  const cv = h.querySelector(".rf-cv"), g = cv.getContext("2d"), still = STILL(), cap = h.querySelector(".rf-cap");
-  let W, H, HF, fw, fh, S = 2, raf = 0, alive = true, t0 = performance.now(), vis = true, sp = 0, spS = 0, last = 0;
+  const cv = h.querySelector(".rf-cv"), g = cv.getContext("2d"), still = STILL();
+  let W, H, HF, fw, fh, S = 2, raf = 0, alive = true, t0 = performance.now(), vis = true, last = 0;
   let ink = "#161917", link = "#007F3F", muted = "#5C655F", bg = "#fff", dark = false, rows = [], LS = 7, busyRow = [];
   let RM = null;
   const build = () => {
@@ -3282,34 +3299,35 @@ function heroRelief(h) {
   const hAt = (x, y) => { const xi = x / S | 0, yi = y / S | 0; return xi < 0 || yi < 0 || xi >= fw || yi >= fh ? 0 : HF[yi * fw + xi]; };
   const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3);
   const draw = now => {
-    const T = still ? 99 : (now - t0) / 1000, t = now / 1000; spS += (sp - spS) * .12;
-    const AMP = H * (W < 700 ? .04 : .062) * (1 + spS * .25), STEP = W < 700 ? 2.5 : 3, HILL = W < 700 ? 20 : 32;
+    const T = still ? 99 : (now - t0) / 1000, t = now / 1000, scrolling = RS.step(), spS = RS.spS, SINK = RS.sink(), SW = RS.swell, PH = RS.phase;
+    const AMP = H * (W < 700 ? .04 : .062), STEP = W < 700 ? 2.5 : 3, HILL = W < 700 ? 20 : 32;
     // the pointer raises one soft hill that eases after it, and settles when it leaves
     const moving = RM.step(now, W, H), { hx, hy, bump, rings } = RM;
     g.clearRect(0, 0, W, H); g.lineJoin = "round"; g.lineCap = "round";
     const n = rows.length, vanish = H * (.08 + spS * .15); // the field tilts back a little as you scroll
     cv.style.transform = spS > .001 ? `translateY(${(spS * H * .12).toFixed(1)}px)` : "";
     const pens = [];
-    let busy = T < 4.5 || moving || Math.abs(sp - spS) > .002;
+    let busy = T < 4.5 || moving || scrolling;
     for (let j = 0; j < n; j++) {
       const v = j / (n - 1), base = rows[j], y0 = vanish + (base - vanish) * (1 - spS * .3 * (1 - v));
       const draw0 = still ? 1 : ease((T - j * .012) / .9);                        // each line draws in from the left
       if (draw0 <= 0) continue;
       const depth = .55 + .45 * v;                                                  // nearer (lower) lines are stronger
       const pts = [], hs = []; const xEnd = W * draw0, busy = busyRow[j];
-      const hillRow = Math.abs(bump) > .003 && Math.abs(base - hy) < 170;
+      const hillRow = Math.abs(bump) > .003 && Math.abs(base - hy) < 170, swellRow = SW > .05;
       const rg = rings.filter(r => Math.abs(Math.abs(base - r.y) * 1.6 - r.r) < 70 || Math.abs(base - r.y) * 1.6 < r.r);
       const near = x => { if (hillRow && Math.abs(x - hx) < 260) return true; for (const r of rg) { const d = Math.hypot(x - r.x, (base - r.y) * 1.6) - r.r; if (Math.abs(d) < 70) return true; } return false; };
       for (let x = 0; x <= xEnd + STEP;) {
         const xc = Math.min(x, xEnd), hv = hAt(xc, base);
         const rise = still ? 1 : ease((T - 1 - xc / W * .9 - (1 - v) * .25) / 1.1); // the name rises in a wave, left to right
-        let lift = hv * AMP * rise * (.8 + .25 * v);
+        let lift = hv * AMP * rise * (.8 + .25 * v) * SINK;
+        if (swellRow) lift += SW * Math.sin(xc * .008 + base * .045 - PH) * (.65 + .35 * Math.sin(xc * .003 + PH * .3));
         lift += (Math.sin(xc * .011 + t * .7 + base * .05) * .55 + Math.sin(xc * .027 - t * .45 + base * .13) * .3 + Math.sin(xc * .004 + base * .02 + t * .2) * .6) * 2.4 * (1 - hv * .8); // the ground breathes a little
         if (hillRow) { const d2 = ((xc - hx) ** 2) / 9000 + ((base - hy) ** 2) / 4200; if (d2 < 7) lift += HILL * bump * Math.exp(-d2); }
         for (const r of rg) { const d = Math.hypot(xc - r.x, (base - r.y) * 1.6) - r.r; if (Math.abs(d) < 60) lift += RM.amp(r, W, H) * (1 + Math.cos(d / 60 * Math.PI)) * Math.cos(d / 30 * Math.PI) * .5; }
         pts.push(xc, y0 - lift); hs.push(hv * rise);
         if (x >= xEnd) break;
-        x += busy[x / 24 | 0] || near(x) ? STEP : 12; // flat ground is sampled coarsely
+        x += busy[x / 24 | 0] || near(x) || swellRow ? STEP : 12; // flat ground is sampled coarsely
       }
       if (pts.length < 4) continue;
       if (draw0 < 1) pens.push(pts[pts.length - 2], pts[pts.length - 1]); // the pen, while the line is still being drawn
@@ -3340,18 +3358,16 @@ function heroRelief(h) {
     gr.addColorStop(0, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,1)"); g.fillStyle = gr; g.fillRect(W - fade, 0, fade, H);
     const gb = g.createLinearGradient(0, H * .82, 0, H); gb.addColorStop(0, "rgba(0,0,0,0)"); gb.addColorStop(1, "rgba(0,0,0,1)"); g.fillStyle = gb; g.fillRect(0, H * .82, W, H * .18);
     g.globalCompositeOperation = "source-over";
-    if (cap) { cap.classList.toggle("on", T > 2.4); cap.style.opacity = T > 2.4 ? String(Math.max(0, 1 - spS * 3)) : ""; }
     return busy;
   };
   const loop = now => { raf = 0; if (!alive) return; if (now - last > 15) { last = now; if (!draw(now)) return; } if (vis) raf = requestAnimationFrame(loop); };
   const kick = () => { if (!alive || !W) return; if (still) { draw(performance.now()); return; } if (!raf) raf = requestAnimationFrame(loop); };
   RM = reliefMotion(cv, () => kick());
-  const onScroll = () => { sp = Math.max(0, Math.min(1, -h.getBoundingClientRect().top / Math.max(1, h.offsetHeight * .8))); kick(); };
-  addEventListener("scroll", onScroll, { passive: true });
+  const RS = reliefScroll(h, () => kick());
   const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }); io.observe(cv);
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (!alive) return; build(); const ro = new ResizeObserver(() => build()); ro.observe(cv); heroStops.push(() => ro.disconnect()); });
   const mo = new MutationObserver(() => W && build()); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); removeEventListener("scroll", onScroll); });
+  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); RS.stop(); });
 }
 
 /* Blueprint: the finished header with its wireframe underneath. On load the wireframe prints first and the real page
@@ -3483,7 +3499,7 @@ function heroDesk(h) {
    it that hides the lines behind, like a plotter drawing. Falls back to the canvas version without WebGL. */
 const RELIEF_VS = `precision highp float;
 attribute float aX, aSide, aRow;
-uniform vec2 uRes; uniform sampler2D uName; uniform float uT, uTime, uLS, uY0, uRows, uAmp, uSp, uKind, uLW, uDpr, uStill;
+uniform vec2 uRes; uniform sampler2D uName; uniform float uT, uTime, uLS, uY0, uRows, uAmp, uSp, uKind, uLW, uDpr, uStill, uSink, uSwell, uPhase;
 uniform vec3 uHill; uniform vec4 uRip0, uRip1, uRip2;
 varying float vH, vSide, vX, vDepth, vWall, vLift, vTip;
 float ease(float k) { k = clamp(k, 0.0, 1.0); return 1.0 - pow(1.0 - k, 3.0); }
@@ -3492,7 +3508,8 @@ float nameAt(float x, float y) { float t = texture2D(uName, vec2(x / uRes.x, y /
 float lift(float x, float base, float v, out float hv) {
   float rise = uStill > 0.5 ? 1.0 : ease((uT - 1.0 - x / uRes.x * 0.9 - (1.0 - v) * 0.25) / 1.1);   // the name rises left to right
   hv = nameAt(x, base) * rise;
-  float l = hv * uAmp * (0.82 + 0.22 * v);
+  float l = hv * uAmp * (0.82 + 0.22 * v) * uSink;                                  // raised, then sinking, then engraved
+  if (uSwell > 0.05) l += uSwell * sin(x * 0.008 + base * 0.045 - uPhase) * (0.65 + 0.35 * sin(x * 0.003 + uPhase * 0.3));
   l += (sin(x * 0.011 + uTime * 0.7 + base * 0.05) * 0.55 + sin(x * 0.027 - uTime * 0.45 + base * 0.13) * 0.3 + sin(x * 0.004 + base * 0.02 + uTime * 0.2) * 0.6) * 2.2 * (1.0 - hv * 0.85);
   if (abs(uHill.z) > 0.002) { float d2 = (x - uHill.x) * (x - uHill.x) / 9000.0 + (base - uHill.y) * (base - uHill.y) / 4200.0; l += (uRes.x < 700.0 ? 20.0 : 32.0) * uHill.z * exp(-d2); }
   vec2 p = vec2(x, base); l += ripple(uRip0, p) + ripple(uRip1, p) + ripple(uRip2, p);
@@ -3519,7 +3536,7 @@ void main() {
   // soft edges: left, right and bottom of the field fade out
   float edge = smoothstep(0.0, min(120.0, uRes.x * 0.08), vX) * smoothstep(0.0, min(120.0, uRes.x * 0.08), uRes.x - vX);
   if (uKind < 0.5) {   // the page colour under each line, faintly tinted where a letter stands up, so the letters read as solid
-    float face = uFace * smoothstep(3.0, uAmp * 0.6, vLift) * edge;
+    float face = uFace * smoothstep(3.0, uAmp * 0.6, abs(vLift)) * step(0.2, vH) * edge;
     gl_FragColor = vec4(mix(uBg, uInk, face), 1.0); return; }
   float w = uLW * (1.0 + 0.25 * smoothstep(0.03, 0.2, vH) + 0.35 * smoothstep(0.7, 0.95, vH) + 0.3 * vWall) * 0.5;
   float px = abs(vSide) * (w + 0.75), a = 1.0 - smoothstep(w - 0.5, w + 0.5, px);   // antialiased edge
@@ -3530,7 +3547,7 @@ void main() {
   gl_FragColor = vec4(c, 1.0) * a * al * edge;
 }`;
 function heroReliefGL(h) {
-  const cv = h.querySelector(".rf-cv"), cap = h.querySelector(".rf-cap"), still = STILL();
+  const cv = h.querySelector(".rf-cv"), still = STILL();
   const gl = cv.getContext("webgl", { antialias: false, alpha: true, premultipliedAlpha: true });
   if (!gl || gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 1) return false;
   // a software renderer (no graphics card) would be slower than the canvas version: use that instead
@@ -3540,9 +3557,9 @@ function heroReliefGL(h) {
   let P; try { P = gl.createProgram(); gl.attachShader(P, mk(gl.VERTEX_SHADER, RELIEF_VS)); gl.attachShader(P, mk(gl.FRAGMENT_SHADER, RELIEF_FS)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); }
   catch (e) { console.warn(e); return false; }
   gl.useProgram(P);
-  const U = {}; ["uRes", "uName", "uT", "uTime", "uLS", "uY0", "uRows", "uAmp", "uSp", "uKind", "uLW", "uDpr", "uStill", "uHill", "uRip0", "uRip1", "uRip2", "uBg", "uInk", "uMuted", "uLink", "uFace"].forEach(n => U[n] = gl.getUniformLocation(P, n));
+  const U = {}; ["uRes", "uName", "uT", "uTime", "uSink", "uSwell", "uPhase", "uLS", "uY0", "uRows", "uAmp", "uSp", "uKind", "uLW", "uDpr", "uStill", "uHill", "uRip0", "uRip1", "uRip2", "uBg", "uInk", "uMuted", "uLink", "uFace"].forEach(n => U[n] = gl.getUniformLocation(P, n));
   const vbo = gl.createBuffer(), tex = gl.createTexture();
-  let W = 0, H = 0, rows = 0, M = 0, LS = 7, Y0 = 10, raf = 0, alive = true, vis = true, t0 = performance.now(), sp = 0, spS = 0, dpr = 1;
+  let W = 0, H = 0, rows = 0, M = 0, LS = 7, Y0 = 10, raf = 0, alive = true, vis = true, t0 = performance.now(), dpr = 1;
   let QS = 1.5, QD = 2, slow = 0, lastF = 0, frames = 0; // sample spacing and pixel ratio; both step down if frames run long
   const col = s => { const m = (s.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).map(Number); return m.map(v => v / 255); };
   const hexOrRgb = s => { s = s.trim(); if (s[0] === "#") { const n = parseInt(s.length === 4 ? s.slice(1).split("").map(c => c + c).join("") : s.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; } return col(s); };
@@ -3578,12 +3595,12 @@ function heroReliefGL(h) {
   };
   const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.pow(1 - k, 3);
   const frame = now => {
-    const T = still ? 99 : (now - t0) / 1000; spS += (sp - spS) * .12;
+    const T = still ? 99 : (now - t0) / 1000, scrolling = RS.step(), spS = RS.spS;
     const moving = RM.step(now, W, H), rings = RM.rings;
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform2f(U.uRes, W, H); gl.uniform1i(U.uName, 0); gl.uniform1f(U.uT, T); gl.uniform1f(U.uTime, now / 1000);
-    gl.uniform1f(U.uLS, LS); gl.uniform1f(U.uY0, Y0); gl.uniform1f(U.uRows, rows); gl.uniform1f(U.uAmp, H * (W < 700 ? .042 : .066) * (1 + spS * .25));
+    gl.uniform1f(U.uLS, LS); gl.uniform1f(U.uY0, Y0); gl.uniform1f(U.uRows, rows); gl.uniform1f(U.uAmp, H * (W < 700 ? .042 : .066)); gl.uniform1f(U.uSink, RS.sink()); gl.uniform1f(U.uSwell, RS.swell); gl.uniform1f(U.uPhase, RS.phase);
     gl.uniform1f(U.uSp, spS); gl.uniform1f(U.uLW, W < 700 ? .8 : 1.05); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uStill, still ? 1 : 0);
     gl.uniform3f(U.uHill, RM.hx, RM.hy, RM.bump);
     [U.uRip0, U.uRip1, U.uRip2].forEach((u, i) => { const r = rings[rings.length - 1 - i]; gl.uniform4f(u, r ? r.x : 0, r ? r.y : 0, r ? r.r : 0, r ? RM.amp(r, W, H) : 0); });
@@ -3593,20 +3610,18 @@ function heroReliefGL(h) {
       gl.uniform1f(U.uKind, 0); gl.drawArrays(gl.TRIANGLE_STRIP, first, M * 2);
       gl.uniform1f(U.uKind, 1); gl.drawArrays(gl.TRIANGLE_STRIP, first, M * 2); }
     cv.style.transform = spS > .001 ? `translateY(${(spS * H * .12).toFixed(1)}px)` : "";
-    if (cap) { cap.classList.toggle("on", T > 2.4); cap.style.opacity = T > 2.4 ? String(Math.max(0, 1 - spS * 3)) : ""; }
-    return T < 4.5 || moving || Math.abs(sp - spS) > .002;
+    return T < 4.5 || moving || scrolling;
   };
   const loop = now => { raf = 0; if (!alive) return;
     if (lastF && now - lastF < 1000) { frames++; if (now - lastF > 30) slow++; if (frames > 20 && slow > frames * .5 && (QS < 3 || QD > 1)) { if (QS < 3) QS += .75; else QD = 1; slow = frames = 0; build(); } }
     lastF = now; const more = frame(now); if (vis && more) raf = requestAnimationFrame(loop); else lastF = 0; };
   const kick = () => { if (!alive || !W) return; if (!raf) raf = requestAnimationFrame(loop); };
   const RM = reliefMotion(cv, () => kick());
-  const onScroll = () => { sp = Math.max(0, Math.min(1, -h.getBoundingClientRect().top / Math.max(1, h.offsetHeight * .8))); kick(); };
-  addEventListener("scroll", onScroll, { passive: true });
+  const RS = reliefScroll(h, () => kick());
   const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) kick(); }); io.observe(cv);
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (!alive) return; build(); const ro = new ResizeObserver(() => build()); ro.observe(cv); heroStops.push(() => ro.disconnect()); });
   const mo = new MutationObserver(() => W && build()); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); removeEventListener("scroll", onScroll); const ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); });
+  heroStops.push(() => { alive = false; cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); RS.stop(); const ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); });
   return true;
 }
 
