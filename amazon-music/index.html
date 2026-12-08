@@ -984,6 +984,9 @@ figure .img.fit img { cursor: zoom-in; }
 .about .photo.tiltcard { position: relative; }
 .tiltcard .media-inner, .tiltcard img { transform-origin: 50% 50%; }
 .cs-body figure .img.tiltcard, .hero.tiltcard { position: relative; will-change: transform; }
+.img.fit.tiltcard { position: relative; }
+.card .shot.tiltcard:hover, .img.fit.tiltcard:hover { z-index: 2; }
+.card .shot.tiltcard img { transition: scale 1.8s var(--st-e, ease) calc(var(--d, 0ms) + 120ms); } /* the tilt moves the image every frame: no lag */
 .about h1 { font-size: var(--t6); font-weight: 800; letter-spacing: -0.02em; }
 .about .lead { font-size: var(--t4); line-height: 1.55; max-width: 46ch; margin-top: 18px; }
 .cv { display: grid; gap: 72px; margin-top: 80px; }
@@ -1160,6 +1163,7 @@ body.stage-home main { padding-bottom: 160px; }
 .st-in.on { opacity: 1; translate: 0 0; }
 .st-in .shot { clip-path: inset(100% 0 0 0 round 8px); transition: clip-path 1.4s var(--st-e) calc(var(--d, 0ms) + 120ms); }
 .st-in.on .shot { clip-path: inset(0 0 0 0 round 8px); }
+.st-in.done .shot { clip-path: none; }
 .st-in .shot img { scale: 1.14; transition: transform .5s ease, scale 1.8s var(--st-e) calc(var(--d, 0ms) + 120ms); }
 .st-in.on .shot img { scale: 1; }
 .st-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .16em; margin-bottom: -.16em; }
@@ -1984,6 +1988,7 @@ let portraitWidget = null, aboutTilt = null, pageTilts = [];
 class TiltCard {
   constructor(el, opts = {}) {
     this.flat = !!opts.flat; // flat: sit straight until hovered (no lean toward a far-off cursor)
+    this.grow = opts.grow == null ? .075 : opts.grow; // how much bigger it gets while hovered
     this.el = el; this.img = el.querySelector("img"); this.pin = el.querySelector(".me-pin"); this.raf = 0; this.dead = false;
     this.P = { nx: 0, ny: 0, tx: 0, ty: 0, h: 0 }; this.hov = false; this.lx = 0; this.ly = 0;
     if (STILL()) return;
@@ -2005,7 +2010,7 @@ class TiltCard {
     P.nx += dx * k; P.ny += dy * k; P.h += dh * (hov ? .1 : .04);
     const nx = P.nx, ny = P.ny, lift = P.h, tilt = ASCII_CFG.parallaxTilt + (ASCII_CFG.hoverTilt - ASCII_CFG.parallaxTilt) * lift, Z = ASCII_CFG.parallaxZoom;
     const el = this.el, sx = (el.clientWidth / 2) * (Z - 1), sy = (el.clientHeight / 2) * (Z - 1);
-    el.style.transform = `perspective(800px) rotateX(${(-ny * tilt).toFixed(2)}deg) rotateY(${(nx * tilt).toFixed(2)}deg) scale(${(1 + .075 * lift).toFixed(3)})`;
+    el.style.transform = `perspective(800px) rotateX(${(-ny * tilt).toFixed(2)}deg) rotateY(${(nx * tilt).toFixed(2)}deg) scale(${(1 + this.grow * lift).toFixed(3)})`;
     const rX = -ny * tilt, rY = nx * tilt, H = ASCII_CFG.hoverTilt, ang = Math.min(1, Math.hypot(rX, rY) / H);
     el.style.setProperty("--gx", (50 - rY / H * 85).toFixed(1) + "%");
     el.style.setProperty("--gy", (50 + rX / H * 85).toFixed(1) + "%");
@@ -2042,12 +2047,24 @@ function meCallout(me) {
   const art = `.${bar}.\n| ${t} |\n'${bar}'\n`;
   return `<div class="me-pin" aria-hidden="true"><pre class="me-tag" style="--x:${me.x}%;--y:${me.y}%">${esc(art)}<span class="me-arrow">   |\n   V</span></pre></div>`;
 }
+/* Tilt and glare (as on Amazon Music) for things you'd pick up: the home page's project covers, and in Beyond UX the
+   posters, covers, apparel, stickers and coasters. Not the wide layout boards, research boards or process photos. */
+const TILT_KEYS = new Set(["gd-mntpr", "gd-focus", "gd-nina1", "gd-nina2", "gd-chloris", "gd-chloris2", "gd-chloris3", "gd-bigbend1", "gd-bigbend2",
+  "gd-hwy-poster", "gd-farm1", "gd-farm2", "gd-farm3", "gd-farm4", "arc-dev-cover", "arc-dev-infinity", "fr-front", "fr-back",
+  "pw-front", "pw-back", "pw-bmw-ai", "pw-sticker", "pw-sticker-ai", "pw-coaster", "pw-coaster-ai"]);
+function initTilts() {
+  pageTilts = pageTilts.filter(t => { if (t.el.isConnected) return true; t.destroy(); return false; });
+  document.querySelectorAll("#app .card .shot:not(.ph), #app .img.fit.tilt").forEach(el => {
+    if (el.classList.contains("tiltcard")) return;
+    el.classList.add("tiltcard"); pageTilts.push(new TiltCard(el, { flat: true, grow: el.classList.contains("shot") ? .03 : .075 }));
+  });
+}
 function figs(list, n, kind) {
   const cols = n || (list.length === 4 ? 2 : Math.min(3, list.length));
   const cls = "figs" + (kind ? " " + kind : "") + (!kind && cols === 1 ? " one" : "");
   const style = kind ? "" : ' style="--n:' + cols + '"';
   return `<div class="${cls}"${style}>${list.map(([k, c, me]) =>
-    `<figure><div class="img fit${me ? " has-me" : ""}">${media(k, me ? c + ". " + me.alt : c)}${me ? meCallout(me) : ""}</div>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`).join("")}</div>`;
+    `<figure><div class="img fit${me ? " has-me" : ""}${TILT_KEYS.has(k) ? " tilt" : ""}">${media(k, me ? c + ". " + me.alt : c)}${me ? meCallout(me) : ""}</div>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`).join("")}</div>`;
 }
 const todo = t => `<p class="todo"><b>To add:</b> ${esc(t)}</p>`;
 function block(b) {
@@ -2477,7 +2494,7 @@ function stageFx(h) {
     came.filter(el => groups.has(el)).forEach(el => { groups.get(el).forEach(p => p.classList.add("on")); io.unobserve(el); });
     // the rest of this batch, top to bottom and left to right, a beat apart
     came.filter(el => !groups.has(el)).map(el => [el, ...pos(el)]).sort((a, b) => Math.abs(a[1] - b[1]) > 30 ? a[1] - b[1] : a[2] - b[2])
-      .forEach(([el], k) => { el.style.setProperty("--d", Math.min(k, 5) * 110 + "ms"); el.classList.add("on"); io.unobserve(el); });
+      .forEach(([el], k) => { el.style.setProperty("--d", Math.min(k, 5) * 110 + "ms"); el.classList.add("on"); io.unobserve(el); setTimeout(() => el.classList.add("done"), 2200 + Math.min(k, 5) * 110); });
   }, { rootMargin: "0px 0px -12% 0px" });
   groups.forEach((_, el) => el && io.observe(el)); solo.forEach(el => io.observe(el));
 }
@@ -3023,6 +3040,7 @@ function selectBux(id, focusTab) {
   const o = OTHER.find(x => x.id === id), panel = document.getElementById("bux-panel");
   if (!o || !panel) return;
   panel.innerHTML = buxPanel(o);
+  initTilts();
   panel.setAttribute("aria-labelledby", "tab-" + id);
   document.querySelectorAll("[data-sec]").forEach(b => {
     const on = b.dataset.sec === id;
@@ -4342,6 +4360,7 @@ function render() {
   if (apel) aboutTilt = new TiltCard(apel);
   // pages marked tilt: every photo gets the About headshot's hover (tilt toward the pointer, lift, glare)
   if (p && p.tilt) document.querySelectorAll("#app .cs-body figure .img").forEach(el => { el.classList.add("tiltcard"); pageTilts.push(new TiltCard(el, { flat: true })); });
+  initTilts();
   initNameFx();
   if (p && p.proto) mountProto(p.proto);
   initBux();
