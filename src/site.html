@@ -10,11 +10,11 @@
 :root {
   /* type scale: the only seven sizes on the site (the two largest shrink on small screens) */
   --t1: 13px; --t2: 15px; --t3: 18px; --t4: 22px; --t5: clamp(24px, 2.6vw, 28px); --t6: clamp(32px, 4.4vw, 44px); --t7: clamp(46px, 7.2vw, 88px);
-  --bg: #FFFFFF;
+  --bg: #FDFFF8; /* the brand's Offwhite (paper white) */
   --ink: #161917;
   --muted: #5C655F;
-  --line: #E2E7E3;
-  --wash: #F3F6F4;
+  --line: #E1E5D9;
+  --wash: #F2F5EC;
   --link: #007F3F;
   --todo-bg: #FFF7E0;
   --todo-ink: #6B4E00;
@@ -2485,9 +2485,10 @@ function stageFx(h) {
 /* Relief's motion, shared by both renderers. The hill rides on springs: its position chases the pointer and its height
    swells in, so it overshoots a little and settles, and dips slightly below the ground when the pointer leaves. A click
    sends out a ripple. Events come from the canvas, or from the whole header when the canvas sits behind the text. */
+const RELIEF_RIPS = 10; // ripples travelling at once (each lasts about 4 seconds)
 function reliefMotion(cv, kick, target = cv) {
   const m = { cur: null, hx: -999, hy: -999, vx: 0, vy: 0, bump: 0, bv: 0, rings: [], last: 0 };
-  const ring = (x, y, s) => { m.rings.push({ x, y, r: 0, s }); if (m.rings.length > 3) m.rings.shift(); };
+  const ring = (x, y, s) => { m.rings.push({ x, y, r: 0, s }); if (m.rings.length > RELIEF_RIPS) m.rings.shift(); };
   target.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); m.cur = { x: e.clientX - r.left, y: e.clientY - r.top }; kick(); });
   target.addEventListener("pointerleave", () => { m.cur = null; kick(); });
   target.addEventListener("click", e => { if (e.target.closest("a, button, input, .ascii-reveal")) return; const r = cv.getBoundingClientRect(); ring(e.clientX - r.left, e.clientY - r.top, 10); kick(); });
@@ -2681,7 +2682,7 @@ function heroRelief(h) {
 const RELIEF_VS = `precision highp float;
 attribute float aX, aSide, aRow;
 uniform vec2 uRes; uniform sampler2D uName; uniform float uT, uTime, uLS, uY0, uRows, uAmp, uSp, uKind, uLW, uDpr, uStill, uSink, uSwell, uPhase, uYmax, uTilt;
-uniform vec3 uHill; uniform vec4 uRip0, uRip1, uRip2, uSeam, uClr0, uClr1, uClr2, uClr3;
+uniform vec3 uHill; uniform vec4 uRip[10], uSeam, uClr0, uClr1, uClr2, uClr3;
 varying float vH, vSide, vX, vY, vDepth, vWall, vLift, vTip, vClear, vSeam;
 float ease(float k) { k = clamp(k, 0.0, 1.0); return 1.0 - pow(1.0 - k, 3.0); }
 float ripple(vec4 r, vec2 p) { if (r.w <= 0.0) return 0.0; float d = length((p - r.xy) * vec2(1.0, 1.6)) - r.z; return abs(d) < 60.0 ? r.w * (1.0 + cos(d / 60.0 * 3.14159)) * cos(d / 30.0 * 3.14159) * 0.5 : 0.0; }
@@ -2694,7 +2695,7 @@ float lift(float x, float base, float v, out float hv) {
   if (uSwell > 0.05) l += uSwell * sin(x * 0.008 + base * 0.045 - uPhase) * (0.65 + 0.35 * sin(x * 0.003 + uPhase * 0.3));
   l += (sin(x * 0.011 + uTime * 0.7 + base * 0.05) * 0.55 + sin(x * 0.027 - uTime * 0.45 + base * 0.13) * 0.3 + sin(x * 0.004 + base * 0.02 + uTime * 0.2) * 0.6) * 2.2 * (1.0 - hv * 0.85);
   if (abs(uHill.z) > 0.002) { float d2 = (x - uHill.x) * (x - uHill.x) / 9000.0 + (base - uHill.y) * (base - uHill.y) / 4200.0; l += (uRes.x < 700.0 ? 20.0 : 32.0) * uHill.z * exp(-d2); }
-  vec2 p = vec2(x, base); l += ripple(uRip0, p) + ripple(uRip1, p) + ripple(uRip2, p);
+  vec2 p = vec2(x, base); for (int i = 0; i < 10; i++) l += ripple(uRip[i], p);
   return l;
 }
 void main() {
@@ -2745,7 +2746,7 @@ function heroReliefGL(h) {
   let P; try { P = gl.createProgram(); gl.attachShader(P, mk(gl.VERTEX_SHADER, RELIEF_VS)); gl.attachShader(P, mk(gl.FRAGMENT_SHADER, RELIEF_FS)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); }
   catch (e) { console.warn(e); return false; }
   gl.useProgram(P);
-  const U = {}; ["uRes", "uName", "uT", "uTime", "uSink", "uSwell", "uPhase", "uLS", "uY0", "uRows", "uAmp", "uSp", "uKind", "uLW", "uDpr", "uStill", "uHill", "uRip0", "uRip1", "uRip2", "uBg", "uInk", "uMuted", "uLink", "uFace",
+  const U = {}; ["uRes", "uName", "uT", "uTime", "uSink", "uSwell", "uPhase", "uLS", "uY0", "uRows", "uAmp", "uSp", "uKind", "uLW", "uDpr", "uStill", "uHill", "uRip[0]", "uBg", "uInk", "uMuted", "uLink", "uFace",
     "uYmax", "uTilt", "uSeam", "uClr0", "uClr1", "uClr2", "uClr3", "uFade"].forEach(n => U[n] = gl.getUniformLocation(P, n));
   const vbo = gl.createBuffer(), tex = gl.createTexture();
   let W = 0, H = 0, rows = 0, M = 0, LS = 7, Y0 = 10, raf = 0, alive = true, vis = true, t0 = performance.now(), dpr = 1, L = null;
@@ -2790,7 +2791,7 @@ function heroReliefGL(h) {
     [U.uClr0, U.uClr1, U.uClr2, U.uClr3].forEach((u, i) => gl.uniform4f(u, ...(L.clears[i] || [0, 0, 0, 0])));
     gl.uniform4f(U.uFade, ...L.fade);
     gl.uniform3f(U.uHill, RM.hx, RM.hy, RM.bump);
-    [U.uRip0, U.uRip1, U.uRip2].forEach((u, i) => { const r = rings[rings.length - 1 - i]; gl.uniform4f(u, r ? r.x : 0, r ? r.y : 0, r ? r.r : 0, r ? RM.amp(r, W, H) : 0); });
+    const rip = new Float32Array(RELIEF_RIPS * 4); rings.forEach((r, i) => rip.set([r.x, r.y, r.r, RM.amp(r, W, H)], i * 4)); gl.uniform4fv(U["uRip[0]"], rip);
     gl.uniform3fv(U.uBg, C.bg); gl.uniform3fv(U.uInk, C.ink); gl.uniform3fv(U.uMuted, C.muted); gl.uniform3fv(U.uLink, C.link); gl.uniform1f(U.uFace, C.dark ? .06 : .035);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
     for (let j = 0; j < rows; j++) { const first = j * M * 2;
