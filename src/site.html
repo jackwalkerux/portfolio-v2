@@ -2086,6 +2086,8 @@ const PHOTO_KEYS = new Set(["am-workshop", "am-board", "am-badge", "am-shoot", "
   "arc-hikers", "arc-climber", "arc-skier", "arc-ridge", "arc-cliff", "arc-img-green", "arc-img-purple", "arc-ins-drops", "arc-ins-jacket",
   "arc-fab-zip", "arc-fab-green", "arc-fab-tag", "arc-fab-ladybug", "arc-fab-dark", "arc-fab-orange", "arc-fab-teal", "arc-fab-yellow", "arc-fab-purple", "arc-fab-blue",
   "arc-ph-peak", "arc-ph-land", "arc-ph-knit", "arc-ph-orange", "arc-ph-green", "arc-ph-purple", "arc-ph-tag", "arc-ph-strip"]);
+// every image in the Arc'teryx process book tilts too (the flipbook keeps its own page turns)
+const tiltable = k => PHOTO_KEYS.has(k) || k.startsWith("arc-");
 // artwork on a transparent background: shown on the page itself, and tilted as a cut-out (shadow follows its shape)
 const CUTOUT_KEYS = new Set(["pw-sticker-ai", "pw-bmw-ai"]);
 function initTilts() {
@@ -2100,7 +2102,7 @@ function figs(list, n, kind) {
   const cls = "figs" + (kind ? " " + kind : "") + (!kind && cols === 1 ? " one" : "");
   const style = kind ? "" : ' style="--n:' + cols + '"';
   return `<div class="${cls}"${style}>${list.map(([k, c, me]) =>
-    `<figure><div class="img fit${me ? " has-me" : ""}${PHOTO_KEYS.has(k) ? " tilt" : ""}${CUTOUT_KEYS.has(k) ? " art" : ""}">${media(k, me ? c + ". " + me.alt : c)}${me ? meCallout(me) : ""}</div>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`).join("")}</div>`;
+    `<figure><div class="img fit${me ? " has-me" : ""}${tiltable(k) ? " tilt" : ""}${CUTOUT_KEYS.has(k) ? " art" : ""}">${media(k, me ? c + ". " + me.alt : c)}${me ? meCallout(me) : ""}</div>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`).join("")}</div>`;
 }
 const todo = t => `<p class="todo"><b>To add:</b> ${esc(t)}</p>`;
 /* Magazine: the printed book as a flipbook. Page 0 is the front cover, the last is the back cover; each leaf
@@ -2192,7 +2194,7 @@ function block(b) {
   if (b.parts) return `<dl class="parts${b.cls ? " " + b.cls : ""}">${b.parts.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>`;
   if (b.mag) return magazine(b.mag);
   if (b.rows) return `<figure class="jrows">${b.rows.map(r => `<div class="jrow">${r.map(k => { const d = ASSET_DIMS[k] || [4, 3];
-    return `<div class="img fit${PHOTO_KEYS.has(k) ? " tilt" : ""}" style="--ar:${(d[0] / d[1]).toFixed(4)}">${media(k, b.alt || b.cap || "")}</div>`; }).join("")}</div>`).join("")}${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ""}</figure>`;
+    return `<div class="img fit${tiltable(k) ? " tilt" : ""}" style="--ar:${(d[0] / d[1]).toFixed(4)}">${media(k, b.alt || b.cap || "")}</div>`; }).join("")}</div>`).join("")}${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ""}</figure>`;
   if (b.ba) { const x = b.ba, ph = (k, l) => `<figure class="ph${l === "After" ? " after" : ""}"><div class="img fit">${media(k, x.h + ", " + l.toLowerCase())}</div><figcaption>${l}</figcaption></figure>`;
     return `<div class="ba"><h3>${esc(x.h)}</h3><div class="ba-row"><div class="ba-phones">${ph(x.before, "Before")}<span class="ba-arr" aria-hidden="true">→</span>${ph(x.after, "After")}</div><ul class="ba-notes">${x.notes.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ul></div></div>`; }
   if (b.quote) return `<blockquote class="col pull"><p>${esc(b.quote)}</p>${b.by ? `<cite>${esc(b.by)}</cite>` : ""}</blockquote>`;
