@@ -1179,8 +1179,6 @@ body:not(.at-top) .rf-cue { opacity: 0; translate: -50% 12px; pointer-events: no
 .rf-body .qlink { gap: 12px; min-width: 0; padding: 18px 20px; border-radius: 10px; background: var(--bg); font-size: var(--t3); font-weight: 700; transition: border-color .2s, color .15s, background-color .2s; }
 .rf-body .qlink:hover { border-color: var(--link); color: var(--link); }
 .rf-body .qlink svg { width: 20px; height: 20px; }
-.rf-body .qsplit:hover { border-color: var(--line); color: var(--ink); } .rf-body .qsplit:has(a:hover) { border-color: var(--link); }
-.rf-body .qsplit a:hover { color: var(--link); }
 /* a little more room around each section below */
 body.stage-home .more, body.stage-home .peaks { margin-top: 136px; padding-top: 52px; gap: 36px; }
 body.stage-home main { padding-bottom: 160px; }
@@ -1466,9 +1464,6 @@ const OTHER = [
       { rows: [["arc-ph-peak", "arc-ph-land"], ["arc-ph-knit", "arc-ph-orange", "arc-cliff"], ["arc-ph-green", "arc-ph-purple", "arc-ph-tag"], ["arc-ph-strip"]], alt: "Arc’teryx photography" },
       { t: "Reflection" },
       { quote: "This project required me to think about sustainability in physical design, which I haven't done before. If I could do it again, I would allocate my time differently. I would give myself more time for actually preparing for print, and less towards the assembly of the piece. Overall, I am happy with my final product and how it all ended up coming together." },
-      { h: "Student Film Poster Collection", p: "A collection of movie posters made for fellow SCAD student films." },
-      { figs: [["gd-mntpr", "‘Max Needs to Pay Rent’, 2025, Digital Illustration"], ["gd-focus", "‘Focus Goggles’, 2025, Digital Illustration"]], kind: "posters2" },
-      { figs: [["gd-nina2", "‘NINA’ 02, 2024, Digital Illustration"], ["gd-nina1", "‘NINA’ 01, 2024, Digital Illustration"]], kind: "posters2" },
       { h: "Personal Design Collection", p: "A collection of graphic design work personal to me." },
       { t: "“Chloris’ Madonna” 2025, Digital Illustration" },
       { figs: [["gd-chloris", ""], ["gd-chloris2", ""], ["gd-chloris3", ""]], n: 3 },
@@ -1478,6 +1473,9 @@ const OTHER = [
       { figs: [["gd-brand", ""]], n: 1 },
       { t: "Big Bend National Park" },
       { figs: [["gd-bigbend2", "‘Big Bend National Park 02’, 2025, Digital Illustration"], ["gd-bigbend1", "‘Big Bend National Park 01’, 2024, Digital Illustration"]], kind: "posters2" },
+      { h: "Student Film Poster Collection", p: "A collection of movie posters made for fellow SCAD student films." },
+      { figs: [["gd-mntpr", "‘Max Needs to Pay Rent’, 2025, Digital Illustration"], ["gd-focus", "‘Focus Goggles’, 2025, Digital Illustration"]], kind: "posters2" },
+      { figs: [["gd-nina2", "‘NINA’ 02, 2024, Digital Illustration"], ["gd-nina1", "‘NINA’ 01, 2024, Digital Illustration"]], kind: "posters2" },
       { h: "Typography Studies", p: "A collection of graphic design work focused on typography and typographic elements." },
       { t: "Highway Gothic Study", p: "Both of these works are a part of a larger collection." },
       { figs: [["gd-hwy-poster", "Highway Gothic Poster"], ["gd-type", "Highway Gothic Editorial"]] },
@@ -2070,16 +2068,19 @@ function meCallout(me) {
   const art = `.${bar}.\n| ${t} |\n'${bar}'\n`;
   return `<div class="me-pin" aria-hidden="true"><pre class="me-tag" style="--x:${me.x}%;--y:${me.y}%">${esc(art)}<span class="me-arrow">   |\n   V</span></pre></div>`;
 }
-/* Tilt and glare (as on Amazon Music) for things you'd pick up: the home page's project covers, and in Beyond UX the
-   posters, covers, apparel, stickers and coasters. Not the wide layout boards, research boards or process photos. */
-const TILT_KEYS = new Set(["gd-mntpr", "gd-focus", "gd-nina1", "gd-nina2", "gd-chloris", "gd-chloris2", "gd-chloris3", "gd-bigbend1", "gd-bigbend2",
-  "gd-hwy-poster", "gd-farm1", "gd-farm2", "gd-farm3", "gd-farm4", "arc-cover-concept", "arc-dev-infinity", "fr-front", "fr-back",
-  "pw-front", "pw-back", "pw-bmw-ai", "pw-sticker", "pw-sticker-ai", "pw-coaster", "pw-coaster-ai"]);
+/* Tilt and glare (as on Amazon Music) only on photographs: never on screens, posters, diagrams, boards or anything
+   with text to read, and not on the home page's project cards. Photos in the Where I'm Headed stack keep their own flip. */
+const PHOTO_KEYS = new Set(["am-workshop", "am-board", "am-badge", "am-shoot", "am-team", "am-demo", "am-portrait", "am-uxteam",
+  "fr-hero", "fr-aff2", "fr-mock", "pw-front", "pw-back", "pw-sticker", "pw-coaster",
+  "lamp-01", "lamp-02", "lamp-03", "lamp-04", "lamp-05", "lamp-06", "lamp-07", "lamp-08", "lamp-09", "lamp-10", "lamp-11", "lamp-12", "lamp-13a", "lamp-13b",
+  "arc-hikers", "arc-climber", "arc-skier", "arc-ridge", "arc-cliff", "arc-img-green", "arc-img-purple", "arc-ins-drops", "arc-ins-jacket",
+  "arc-fab-zip", "arc-fab-green", "arc-fab-tag", "arc-fab-ladybug", "arc-fab-dark", "arc-fab-orange", "arc-fab-teal", "arc-fab-yellow", "arc-fab-purple", "arc-fab-blue",
+  "arc-ph-peak", "arc-ph-land", "arc-ph-knit", "arc-ph-orange", "arc-ph-green", "arc-ph-purple", "arc-ph-tag", "arc-ph-strip"]);
 function initTilts() {
   pageTilts = pageTilts.filter(t => { if (t.el.isConnected) return true; t.destroy(); return false; });
-  document.querySelectorAll("#app .card .shot:not(.ph), #app .img.fit.tilt").forEach(el => {
+  document.querySelectorAll("#app .img.fit.tilt").forEach(el => {
     if (el.classList.contains("tiltcard")) return;
-    el.classList.add("tiltcard"); pageTilts.push(new TiltCard(el, { flat: true, grow: el.classList.contains("shot") ? .03 : .075 }));
+    el.classList.add("tiltcard"); pageTilts.push(new TiltCard(el, { flat: true }));
   });
 }
 function figs(list, n, kind) {
@@ -2087,7 +2088,7 @@ function figs(list, n, kind) {
   const cls = "figs" + (kind ? " " + kind : "") + (!kind && cols === 1 ? " one" : "");
   const style = kind ? "" : ' style="--n:' + cols + '"';
   return `<div class="${cls}"${style}>${list.map(([k, c, me]) =>
-    `<figure><div class="img fit${me ? " has-me" : ""}${TILT_KEYS.has(k) ? " tilt" : ""}">${media(k, me ? c + ". " + me.alt : c)}${me ? meCallout(me) : ""}</div>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`).join("")}</div>`;
+    `<figure><div class="img fit${me ? " has-me" : ""}${PHOTO_KEYS.has(k) ? " tilt" : ""}">${media(k, me ? c + ". " + me.alt : c)}${me ? meCallout(me) : ""}</div>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`).join("")}</div>`;
 }
 const todo = t => `<p class="todo"><b>To add:</b> ${esc(t)}</p>`;
 /* Magazine: the printed book as a flipbook. Page 0 is the front cover, the last is the back cover; each leaf
@@ -2179,7 +2180,7 @@ function block(b) {
   if (b.parts) return `<dl class="parts${b.cls ? " " + b.cls : ""}">${b.parts.map(([t, d]) => `<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("")}</dl>`;
   if (b.mag) return magazine(b.mag);
   if (b.rows) return `<figure class="jrows">${b.rows.map(r => `<div class="jrow">${r.map(k => { const d = ASSET_DIMS[k] || [4, 3];
-    return `<div class="img fit" style="--ar:${(d[0] / d[1]).toFixed(4)}">${media(k, b.alt || b.cap || "")}</div>`; }).join("")}</div>`).join("")}${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ""}</figure>`;
+    return `<div class="img fit${PHOTO_KEYS.has(k) ? " tilt" : ""}" style="--ar:${(d[0] / d[1]).toFixed(4)}">${media(k, b.alt || b.cap || "")}</div>`; }).join("")}</div>`).join("")}${b.cap ? `<figcaption>${esc(b.cap)}</figcaption>` : ""}</figure>`;
   if (b.ba) { const x = b.ba, ph = (k, l) => `<figure class="ph${l === "After" ? " after" : ""}"><div class="img fit">${media(k, x.h + ", " + l.toLowerCase())}</div><figcaption>${l}</figcaption></figure>`;
     return `<div class="ba"><h3>${esc(x.h)}</h3><div class="ba-row"><div class="ba-phones">${ph(x.before, "Before")}<span class="ba-arr" aria-hidden="true">→</span>${ph(x.after, "After")}</div><ul class="ba-notes">${x.notes.map(([t, d]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("")}</ul></div></div>`; }
   if (b.quote) return `<blockquote class="col pull"><p>${esc(b.quote)}</p>${b.by ? `<cite>${esc(b.by)}</cite>` : ""}</blockquote>`;
@@ -2498,7 +2499,7 @@ function heroLinks() {
           <a class="qlink" href="mailto:${EMAIL}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</a>
           <a class="qlink" href="${LINKEDIN}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-2 2"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-4 4a3.5 3.5 0 0 0 5 5l2-2"/></svg>LinkedIn</a>
           <a class="qlink" href="${INSTAGRAM}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a>
-          <span class="qlink qsplit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg><a href="${RESUME_VIEW}" target="_blank" rel="noopener">Résumé</a><i>·</i><a href="${RESUME_PDF}" target="_blank" rel="noopener">PDF</a></span>
+          <a class="qlink" href="${RESUME_VIEW}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>Résumé</a>
         </div>`;
 }
 const heroPortrait = () => `<div class="portrait-wrap"><figure class="ascii-reveal" id="portrait" aria-label="Portrait of Jack Walker, revealed as you move across it"></figure></div>`;
@@ -2953,7 +2954,7 @@ function viewHome(three = false) {
           <a class="qlink" href="mailto:${EMAIL}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</a>
           <a class="qlink" href="${LINKEDIN}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-2 2"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-4 4a3.5 3.5 0 0 0 5 5l2-2"/></svg>LinkedIn</a>
           <a class="qlink" href="${INSTAGRAM}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a>
-          <span class="qlink qsplit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg><a href="${RESUME_VIEW}" target="_blank" rel="noopener">Résumé</a><i>·</i><a href="${RESUME_PDF}" target="_blank" rel="noopener">PDF</a></span>
+          <a class="qlink" href="${RESUME_VIEW}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>Résumé</a>
         </div>
       </div>
       <div class="portrait-wrap">
@@ -4461,7 +4462,6 @@ function render() {
   const apel = document.getElementById("about-photo");
   if (apel) aboutTilt = new TiltCard(apel);
   // pages marked tilt: every photo gets the About headshot's hover (tilt toward the pointer, lift, glare)
-  if (p && p.tilt) document.querySelectorAll("#app .cs-body figure .img").forEach(el => { el.classList.add("tiltcard"); pageTilts.push(new TiltCard(el, { flat: true })); });
   initTilts();
   initNameFx();
   if (p && p.proto) mountProto(p.proto);
