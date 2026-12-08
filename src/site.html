@@ -1044,6 +1044,7 @@ footer > .wrap { position: relative; z-index: 1; }
 .f-col h3 { font-size: var(--t2); font-weight: 700; color: var(--muted); }
 .f-col a { color: var(--ink); text-decoration: none; font-size: var(--t2); }
 .f-col a:hover { color: var(--link); }
+.f-col a.f-dl { display: inline-flex; align-items: center; gap: 6px; } .f-dl svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .f-base { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; border-top: 1px solid color-mix(in srgb, var(--ink) 32%, var(--bg)); /* stands out from the topo lines behind */ padding-block: 20px calc(20px + env(safe-area-inset-bottom, 0px)); font-size: var(--t2); color: var(--muted); }
 
 @media (max-width: 860px) {
@@ -1231,7 +1232,7 @@ body.stage-home main { padding-bottom: 160px; }
     <a href="#beyond-ux">Beyond UX</a>
     <a href="#brand">My Brand</a>
     <a href="#about">About</a>
-    <a href="https://docs.google.com/document/d/1mGROeCkXO7EfalpkPrIcKyBy4O6SBVWwhnJC-PkvSiQ/export?format=pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
+    <a href="https://docs.google.com/document/d/1mGROeCkXO7EfalpkPrIcKyBy4O6SBVWwhnJC-PkvSiQ/export?format=pdf" download aria-label="Download résumé (PDF)" class="f-dl">Résumé<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg></a>
   </div>
 </div>
 <div class="wrap f-base"><span>© 2026 Jack Walker</span><span>Savannah, GA · Dallas, TX</span></div>
