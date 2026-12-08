@@ -998,7 +998,8 @@ figure .jrow .img.fit img { width: 100%; height: 100%; object-fit: cover; }
 .proj .sub-p { margin-top: 10px; }
 .proj-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .45s ease; }
 .proj.closed .proj-body { grid-template-rows: 0fr; }
-.proj-clip { min-height: 0; overflow: hidden; }
+.proj-clip { min-height: 0; overflow-x: visible; overflow-y: clip; } /* clipped top and bottom only (for opening and closing), so a tilted image is never cut off at the sides */
+body:has(.bux-panel) { overflow-x: clip; } /* and a tilted image at the page edge never adds a sideways scroll */
 .proj.closed .proj-clip { visibility: hidden; transition: visibility 0s .45s; }
 .proj-inner { display: grid; gap: 20px; padding: 36px 0 32px; }
 .sec-graphic-design .proj-inner { gap: 28px; }
@@ -2084,10 +2085,11 @@ function meCallout(me) {
   const art = `.${bar}.\n| ${t} |\n'${bar}'\n`;
   return `<div class="me-pin" aria-hidden="true"><pre class="me-tag" style="--x:${me.x}%;--y:${me.y}%">${esc(art)}<span class="me-arrow">   |\n   V</span></pre></div>`;
 }
-/* Tilt and glare (as on Amazon Music) only on photographs: never on screens, posters, diagrams, boards or anything
-   with text to read, and not on the home page's project cards. Photos in the Where I'm Headed stack keep their own flip. */
+/* Tilt and glare (as on Amazon Music) on photographs, and on every print-work and industrial-design image: never on
+   screens, posters, diagrams, boards or anything with text to read, and not on the home page's project cards. Photos in the Where I'm Headed stack keep their own flip. */
 const PHOTO_KEYS = new Set(["am-workshop", "am-board", "am-badge", "am-shoot", "am-team", "am-demo", "am-portrait", "am-uxteam",
   "fr-hero", "fr-aff2", "fr-mock", "pw-front", "pw-back", "pw-sticker", "pw-coaster",
+  "pw-bmw-ai", "pw-sticker-ai", "pw-coaster-ai", "id-gpu1", "id-gpu2", "id-gpu3", "id-gpu4", "id-gpu5", "id-gpu6", // every print-work and industrial-design image
   "lamp-01", "lamp-02", "lamp-03", "lamp-04", "lamp-05", "lamp-06", "lamp-07", "lamp-08", "lamp-09", "lamp-10", "lamp-11", "lamp-12", "lamp-13a", "lamp-13b",
   "arc-hikers", "arc-climber", "arc-skier", "arc-ridge", "arc-cliff", "arc-img-green", "arc-img-purple", "arc-ins-drops", "arc-ins-jacket",
   "arc-fab-zip", "arc-fab-green", "arc-fab-tag", "arc-fab-ladybug", "arc-fab-dark", "arc-fab-orange", "arc-fab-teal", "arc-fab-yellow", "arc-fab-purple", "arc-fab-blue",
