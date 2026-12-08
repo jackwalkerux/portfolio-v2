@@ -2588,12 +2588,12 @@ function heroRelief(h) {
     const n = rows.length, vanish = H * (.08 + spS * .15), yMax = rows[n - 1];
     cv.style.transform = L.drift && spS > .001 ? `translateY(${(spS * H * .12).toFixed(1)}px)` : "";
     const pens = [];
-    let busy = T < 4.5 || moving || scrolling;
+    let busy = T < 3.5 || moving || scrolling;
     for (let j = 0; j < n; j++) {
       const v = j / (n - 1); let base = rows[j], tS = 0, mL = 0;
       if (L.seam && base > L.seam[0]) { tS = Math.min(1, (base - L.seam[0]) / Math.max(1, yMax - L.seam[0])); const k = 1 - Math.pow(1 - tS, 2.4); base = L.seam[0] + (L.seam[1] - L.seam[0]) * k; mL = L.seam[2] * k; }
       const y0 = vanish + (base - vanish) * (1 - (L.tilt ? spS * .3 * (1 - v) : 0)), span = W - 2 * mL, seamAtt = Math.pow(1 - tS, 1.5);
-      const draw0 = still ? 1 : ease((T - j * .012) / .9);                        // each line draws in from the left
+      const draw0 = still ? 1 : ease((T - v * 1.1) / .75);                         // each line draws in from the left, top to bottom over 1.1s
       if (draw0 <= 0) continue;
       const depth = (.55 + .45 * v) * (1 - .45 * tS);                                // nearer (lower) lines are stronger
       const pts = [], hs = []; const xEnd = W * draw0, busy = busyRow[j];
@@ -2602,7 +2602,7 @@ function heroRelief(h) {
       const near = x => { if (hillRow && Math.abs(x - hx) < 260) return true; for (const r of rg) { const d = Math.hypot(x - r.x, (base - r.y) * 1.6) - r.r; if (Math.abs(d) < 70) return true; } return false; };
       for (let x = 0; x <= xEnd + STEP;) {
         const xu = Math.min(x, xEnd), xc = mL + xu * span / W, hv = hAt(xc, base);
-        const rise = still ? 1 : ease((T - 1 - xc / W * .9 - (1 - v) * .25) / 1.1); // the name rises in a wave, left to right
+        const rise = still ? 1 : ease((T - .75 - xc / W * .7 - (1 - v) * .2) / .9); // the name rises in a wave, left to right
         let lift = hv * AMP * rise * (.8 + .25 * v) * SINK;
         if (swellRow) lift += SW * Math.sin(xc * .008 + base * .045 - PH) * (.65 + .35 * Math.sin(xc * .003 + PH * .3));
         lift += (Math.sin(xc * .011 + t * .7 + base * .05) * .55 + Math.sin(xc * .027 - t * .45 + base * .13) * .3 + Math.sin(xc * .004 + base * .02 + t * .2) * .6) * 2.4 * (1 - hv * .8);
@@ -2669,7 +2669,7 @@ float ripple(vec4 r, vec2 p) { if (r.w <= 0.0) return 0.0; float d = length((p -
 float clr(vec4 r, vec2 p) { if (r.z <= r.x) return 0.0; vec2 d = max(r.xy - p, p - r.zw); return 1.0 - smoothstep(-12.0, 46.0, max(d.x, d.y)); }
 float nameAt(float x, float y) { float t = texture2D(uName, vec2(x / uRes.x, y / uRes.y)).r; return smoothstep(0.04, 0.96, t); }
 float lift(float x, float base, float v, out float hv) {
-  float rise = uStill > 0.5 ? 1.0 : ease((uT - 1.0 - x / uRes.x * 0.9 - (1.0 - v) * 0.25) / 1.1);   // the name rises left to right
+  float rise = uStill > 0.5 ? 1.0 : ease((uT - 0.75 - x / uRes.x * 0.7 - (1.0 - v) * 0.2) / 0.9);   // the name rises left to right
   hv = nameAt(x, base) * rise;
   float l = hv * uAmp * (0.82 + 0.22 * v) * uSink;                                  // raised, then sinking, then engraved
   if (uSwell > 0.05) l += uSwell * sin(x * 0.008 + base * 0.045 - uPhase) * (0.65 + 0.35 * sin(x * 0.003 + uPhase * 0.3));
@@ -2684,7 +2684,7 @@ void main() {
     t = clamp((base - uSeam.x) / max(1.0, uYmax - uSeam.x), 0.0, 1.0);
     float k = 1.0 - pow(1.0 - t, 2.4); base = uSeam.x + (uSeam.y - uSeam.x) * k; mL = uSeam.z * k; }   // straight, converging edges
   float vanish = uRes.y * (0.08 + uSp * 0.15), y0 = vanish + (base - vanish) * (1.0 - uSp * 0.3 * (1.0 - v) * uTilt);
-  float drawn = uStill > 0.5 ? 1.0 : ease((uT - aRow * 0.012) / 0.9);         // each line draws in from the left
+  float drawn = uStill > 0.5 ? 1.0 : ease((uT - v * 1.1) / 0.75);             // each line draws in from the left, top to bottom over 1.1s
   float span = uRes.x - 2.0 * mL, xEnd = mL + span * drawn, x = min(mL + aX * span, xEnd), dx = 1.5;
   vec2 q = vec2(x, base); float c = max(max(clr(uClr0, q), clr(uClr1, q)), max(clr(uClr2, q), clr(uClr3, q)));
   float att = pow(1.0 - t, 1.5) * (1.0 - 0.85 * c);
@@ -2782,7 +2782,7 @@ function heroReliefGL(h) {
       gl.uniform1f(U.uKind, 0); gl.drawArrays(gl.TRIANGLE_STRIP, first, M * 2);
       gl.uniform1f(U.uKind, 1); gl.drawArrays(gl.TRIANGLE_STRIP, first, M * 2); }
     cv.style.transform = L.drift && spS > .001 ? `translateY(${(spS * H * .12).toFixed(1)}px)` : "";
-    return T < 4.5 || moving || scrolling;
+    return T < 3.5 || moving || scrolling;
   };
   const loop = now => { raf = 0; if (!alive) return;
     if (lastF && now - lastF < 1000) { frames++; if (now - lastF > 30) slow++; if (frames > 20 && slow > frames * .5 && (QS < 3 || QD > 1)) { if (QS < 3) QS += .75; else QD = 1; slow = frames = 0; build(); } }
