@@ -118,9 +118,6 @@ main { padding-block: 56px 96px; }
 .qlink { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--wash); color: var(--ink); text-decoration: none; font-size: var(--t2); font-weight: 600; transition: border-color .2s; }
 .qlink:hover { border-color: var(--link); }
 .qlink svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.qsplit a { color: inherit; text-decoration: none; }
-.qsplit a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.qsplit i { font-style: normal; color: var(--muted); margin-inline: 2px; }
 .featured { display: grid; gap: 44px; margin-top: 32px; scroll-margin-top: 72px; }
 .featured > h2 { font-size: var(--t5); font-weight: 800; letter-spacing: -0.015em; text-align: center; }
 .portrait-wrap { display: grid; gap: 10px; justify-items: center; }
@@ -1032,6 +1029,7 @@ figure .jrow .img.fit img { width: 100%; height: 100%; object-fit: cover; }
 .card .shot.tiltcard img { transition: scale 1.8s var(--st-e, ease) calc(var(--d, 0ms) + 120ms); } /* the tilt moves the image every frame: no lag */
 .about h1 { font-size: var(--t6); font-weight: 800; letter-spacing: -0.02em; }
 .about .lead { font-size: var(--t4); line-height: 1.55; max-width: 46ch; margin-top: 18px; }
+.about .about-dl { margin-top: 24px; }
 .cv { display: grid; gap: 72px; margin-top: 80px; }
 .cv h2 { font-size: var(--t5); font-weight: 800; letter-spacing: -0.01em; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 4px 32px; padding-block: 20px; border-bottom: 1px solid var(--line); }
@@ -4175,6 +4173,7 @@ function viewAbout() {
       <div>
         <h1>About</h1>
         <p class="lead">I'm Jack, a UX designer from Dallas, Texas, finishing my BFA in UX Design at Savannah College of Art &amp; Design. I design mobile and web products and take them from first sketches to developer-ready files.</p>
+        <a class="qlink about-dl" href="${RESUME_PDF}" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg>Download résumé</a>
         ${DRAFT ? `<div class="col" style="margin-top:16px">${todo("A line or two in your own voice: what kind of product work you want to do next, and where.")}</div>` : ""}
       </div>
       <div class="photo tiltcard" id="about-photo">${media("jack-walker-headshot", "Jack Walker")}</div>
@@ -4192,7 +4191,7 @@ function viewAbout() {
             <button class="qlink copy" type="button" id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copy email</span></button>
           <a class="qlink" href="${LINKEDIN}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-2 2"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-4 4a3.5 3.5 0 0 0 5 5l2-2"/></svg>LinkedIn</a>
           <a class="qlink" href="${INSTAGRAM}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a>
-          <span class="qlink qsplit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg><a href="${RESUME_VIEW}" target="_blank" rel="noopener">Résumé</a><i>·</i><a href="${RESUME_PDF}" target="_blank" rel="noopener">PDF</a></span>
+          <a class="qlink" href="${RESUME_VIEW}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>Résumé</a>
           </div>
         </div>
       </section>
