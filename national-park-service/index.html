@@ -127,7 +127,8 @@ main { padding-block: 56px 96px; }
 .ascii-reveal, .tiltcard { box-shadow: var(--sx, 0) calc(var(--sy, 12px) * var(--lift, 0)) calc(48px * var(--lift, 0)) rgba(0, 0, 0, calc(.28 * var(--lift, 0))); }
 .ascii-reveal .glare, .tiltcard .glare { position: absolute; inset: 0; pointer-events: none; opacity: var(--shine, 0); mix-blend-mode: overlay;
   background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .6), rgba(255, 255, 255, .16) 30%, transparent 60%),
-    linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .14) calc(var(--gx, 50%) - 5%), transparent calc(var(--gx, 50%) + 22%)); }
+    /* the sheen: every stop moves with the light, so they never cross and leave a hard edge; eased at both sides */
+    linear-gradient(115deg, transparent calc(var(--gx, 50%) - 40%), rgba(255, 255, 255, .04) calc(var(--gx, 50%) - 26%), rgba(255, 255, 255, .12) calc(var(--gx, 50%) - 5%), rgba(255, 255, 255, .04) calc(var(--gx, 50%) + 12%), transparent calc(var(--gx, 50%) + 26%)); }
 
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 32px; }
 .card { display: grid; gap: 14px; align-content: start; color: inherit; text-decoration: none; }
