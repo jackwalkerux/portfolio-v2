@@ -1136,8 +1136,10 @@ body.hero-home { overflow-x: clip; }
 }
 @media (max-width: 700px) { .v-seam .rf-cv { height: 500px; } .intro.v-merge h1.rf-name { height: 360px; } }
 /* Stage (Relief): the home page opens on the name alone, centred in a field of lines that fills the screen. Scrolling
-   sinks the name into the field while the field drifts up behind the page; the intro assembles as it reaches the middle
-   of the screen, with room above and below; then the projects. The nav and the header switch wait until you scroll. */
+   sinks the name into the field while the field drifts up behind the page and fades; then the intro, with room above
+   and below, then the projects. Every part appears with a reveal the first time it comes into view. The nav and the
+   header switch wait until you scroll. */
+body.stage-home { --st-e: cubic-bezier(.16, 1, .3, 1); }
 body.stage-home main { padding-top: 0; }
 body.stage-home .top { position: fixed; left: 0; right: 0; transition: translate .5s cubic-bezier(.2, .8, .2, 1), opacity .35s; }
 body.stage-home.at-top .top:not(:has(:focus-visible)) { translate: 0 -100%; opacity: 0; pointer-events: none; }
@@ -1146,7 +1148,8 @@ body.stage-home.at-top .hero-pick:not(:has(:focus-visible)) { translate: 0 24px;
 body.stage-home #app > section:not(.hero-relief) { position: relative; z-index: 1; }
 .hero-relief.v-stage { display: block; padding: 0; }
 .rf-stage { position: relative; height: 100vh; height: 100svh; margin-inline: calc(50% - 50vw); }
-.rf-layer { position: absolute; inset: 0; will-change: transform, opacity; }
+.rf-layer { position: absolute; inset: 0; }
+.rf-layer.fixed { position: fixed; inset: 0 0 auto; height: 100vh; height: 100svh; z-index: 0; will-change: transform, opacity; }
 .v-stage .rf-cv { width: 100%; height: 100%; }
 .intro h1.rf-name.vh, .vh { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .rf-body { position: relative; z-index: 1; padding: 34vh 0 30vh; }
@@ -1154,11 +1157,22 @@ body.stage-home #app > section:not(.hero-relief) { position: relative; z-index: 
 .rf-body .intro-text { gap: 22px; animation: none; } .rf-body .portrait-wrap { animation: none; }
 .rf-body .intro-text .intro-sub { font-size: var(--t6); line-height: 1.08; letter-spacing: -0.025em; max-width: none; text-wrap: balance; }
 .rf-body .ascii-reveal { max-width: 300px; }
-.st-px { translate: 0 var(--py, 0px); opacity: var(--po, 1); }
-.st-clip { clip-path: inset(var(--pc, 0%) 0 0 0 round 10px); }
+/* reveals: each plays once, on its own clock, so scrolling fast never makes anything jump */
+.st-in { opacity: 0; translate: 0 44px; transition: opacity 1s var(--st-e) var(--d, 0ms), translate 1.3s var(--st-e) var(--d, 0ms); }
+.st-in.on { opacity: 1; translate: 0 0; }
+.st-in .shot { clip-path: inset(100% 0 0 0 round 8px); transition: clip-path 1.4s var(--st-e) calc(var(--d, 0ms) + 120ms); }
+.st-in.on .shot { clip-path: inset(0 0 0 0 round 8px); }
+.st-in .shot img { scale: 1.14; transition: transform .5s ease, scale 1.8s var(--st-e) calc(var(--d, 0ms) + 120ms); }
+.st-in.on .shot img { scale: 1; }
 .st-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .16em; margin-bottom: -.16em; }
-.st-w > span { display: inline-block; translate: 0 var(--wy, 0%); rotate: var(--wr, 0deg); transform-origin: 0 100%; }
-.v-stage.measuring .st-px { translate: none; }
+.st-w > span { display: inline-block; transform-origin: 0 100%; }
+.st-h .st-w > span { translate: 0 112%; rotate: 7deg; transition: translate 1.2s var(--st-e), rotate 1.2s var(--st-e); transition-delay: calc(var(--d, 0ms) + var(--i, 0) * 75ms); }
+.st-h.on .st-w > span { translate: 0 0; rotate: 0deg; }
+.st-clip { clip-path: inset(100% 0 0 0 round 10px); transition: clip-path 1.5s var(--st-e) var(--d, 0ms); }
+.st-clip.on { clip-path: inset(0 0 0 0 round 10px); }
+.st-sec { position: relative; border-top-color: transparent !important; }
+.st-sec::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: var(--line); transform-origin: 0 50%; scale: 0 1; transition: scale 1.6s var(--st-e); }
+.st-sec.on::before { scale: 1 1; }
 @media (max-width: 860px) { .rf-body { padding: 26vh 0 22vh; } .rf-body .rf-row { grid-template-columns: 1fr; row-gap: 44px; } .rf-body .portrait-wrap { justify-items: start; } .rf-body .ascii-reveal { max-width: 260px; } }
 @media (prefers-reduced-motion: reduce) { .jh *, .jh { animation: none !important; } body.stage-home .top, body.stage-home .hero-pick { transition: none; } }
 </style>
@@ -2415,56 +2429,59 @@ document.addEventListener("click", e => {
   render(); scrollTo(0, 0);
 });
 
-/* The stage's scroll sequence. Everything is tied to scroll position, so it plays backwards as you scroll up.
-   - the field drifts up at a little under half the page's speed (parallax) and fades as the intro arrives;
-     the name sinking into it is in reliefScroll
-   - each part of the intro (status, tagline, bio, each link, portrait) trails further behind the further down it sits,
-     so the parts spread apart below the middle of the screen and fall into place as they reach it
-   - the tagline's words rise out of their own baselines one after another; the portrait opens from the bottom up
-   - the "UX Projects" heading rises in the same way as the tagline */
+/* The stage's scroll sequence.
+   - the field sits fixed behind the page and drifts up at under half the page's speed. It follows a smoothed copy of
+     the scroll position, so a fast flick eases it along instead of snapping it, and it fades out as the intro arrives.
+     The name sinking into the field is in reliefScroll, eased the same way.
+   - everything below appears the first time it comes into view, on its own clock: the intro in sequence (status,
+     tagline word by word, portrait opening from the bottom up, bio, links), then each section's rule drawing across,
+     its heading rising word by word, and its cards rising one after another with their covers opening from the
+     bottom up. Each plays once. */
 function stageFx(h) {
-  const body = document.body, still = STILL();
-  const layer = h.querySelector(".rf-layer"), sub = h.querySelector(".rf-body .intro-sub"), ph = document.querySelector("#projects > h2"), fig = h.querySelector(".rf-body .ascii-reveal");
-  const split = el => { if (!el) return []; el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="st-w"><span>${esc(w)}</span></span>`).join(" "); return [...el.querySelectorAll(".st-w > span")]; };
-  const words = split(sub), hwords = split(ph);
-  const parts = [[h.querySelector(".rf-body .hero-status"), 0], [sub, .05], [h.querySelector(".rf-bio"), .13],
-    ...[...h.querySelectorAll(".rf-body .qlink")].map((el, i) => [el, .2, i * .05]), [h.querySelector(".rf-body .portrait-wrap"), .32]].filter(p => p[0]); // [element, trail, fade-in delay]
-  if (fig) fig.classList.add("st-clip");
-  parts.forEach(([el]) => el.classList.add("st-px"));
-  const cl = k => Math.max(0, Math.min(1, k)), ease = k => 1 - Math.pow(1 - cl(k), 3), sm = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-  let nat = [], subTop = 0, phTop = 0, figMid = 0, raf = 0;
-  const rise = (ws, top, s, vh) => { // words rise out of their baselines, one after another
-    const p = cl((vh * .96 - (top - s)) / (vh * .36)), n = ws.length;
-    ws.forEach((w, i) => { const k = ease(p * 1.5 - i * (.5 / Math.max(1, n - 1))); w.style.setProperty("--wy", ((1 - k) * 112).toFixed(1) + "%"); w.style.setProperty("--wr", ((1 - k) * 7).toFixed(2) + "deg"); });
-  };
-  const update = () => {
-    raf = 0; const s = scrollY, vh = innerHeight, p = s / vh;
-    body.classList.toggle("at-top", s < 12);
-    if (still) return;
-    layer.style.transform = `translate3d(0, ${(s * .55).toFixed(1)}px, 0)`;
-    const op = 1 - sm(.22, .95, p);
-    layer.style.opacity = op.toFixed(3);
+  const body = document.body, still = STILL(), layer = h.querySelector(".rf-layer");
+  let raf = 0, sm = scrollY, last = 0;
+  const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const paint = () => {
+    const op = 1 - ss(.22, .95, sm / innerHeight);
+    layer.style.transform = `translate3d(0, ${(-sm * .45).toFixed(1)}px, 0)`; layer.style.opacity = op.toFixed(3); layer.style.visibility = op < .01 ? "hidden" : "";
     if (op < .02) h.dataset.far = "1"; else delete h.dataset.far;
-    parts.forEach(([el, f, d = 0], i) => {
-      const y = nat[i] - s; // where its middle would be on screen
-      el.style.setProperty("--py", (Math.max(0, Math.min(vh, y - vh / 2)) * f).toFixed(1) + "px");
-      el.style.setProperty("--po", ease((vh * (1.02 - d) - y) / (vh * .42)).toFixed(3));
-    });
-    if (fig) fig.style.setProperty("--pc", ((1 - ease((vh * 1.05 - (figMid - s)) / (vh * .5))) * 100).toFixed(1) + "%");
-    rise(words, subTop, s, vh); rise(hwords, phTop, s, vh);
   };
-  const measure = () => { // where everything sits with no offsets applied
-    h.classList.add("measuring"); const y = scrollY;
-    nat = parts.map(([el]) => { const r = el.getBoundingClientRect(); return r.top + y + r.height / 2; });
-    subTop = sub.getBoundingClientRect().top + y; phTop = ph ? ph.getBoundingClientRect().top + y : 0;
-    if (fig) { const r = fig.getBoundingClientRect(); figMid = r.top + y + r.height / 2; }
-    h.classList.remove("measuring"); update();
+  const tick = now => {
+    raf = 0; const dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now;
+    sm += (scrollY - sm) * (1 - Math.exp(-dt * 6)); if (Math.abs(scrollY - sm) < .3) sm = scrollY;
+    paint(); if (sm !== scrollY) raf = requestAnimationFrame(tick); else last = 0;
   };
-  const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-  const ro = new ResizeObserver(() => measure()); ro.observe(h);
-  addEventListener("scroll", onScroll, { passive: true });
-  measure(); if (document.fonts) document.fonts.ready.then(() => h.isConnected && measure());
-  heroStops.push(() => { removeEventListener("scroll", onScroll); ro.disconnect(); cancelAnimationFrame(raf); body.classList.remove("at-top"); });
+  const onScroll = () => { body.classList.toggle("at-top", scrollY < 12); if (!still && !raf) raf = requestAnimationFrame(tick); };
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  if (!still) { layer.classList.add("fixed"); paint(); }
+  let io = null;
+  heroStops.push(() => { removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); if (io) io.disconnect(); body.classList.remove("at-top"); });
+  if (still || !("IntersectionObserver" in window)) return;
+
+  const split = el => { el.innerHTML = el.textContent.trim().split(/\s+/).map((w, i) => `<span class="st-w"><span style="--i:${i}">${esc(w)}</span></span>`).join(" "); };
+  const mark = (el, cls, d) => { if (!el) return null; el.classList.add(cls); if (d != null) el.style.setProperty("--d", d + "ms"); return el; };
+  // the intro plays as one sequence once it comes into view
+  const sub = h.querySelector(".rf-body .intro-sub"); split(sub);
+  const intro = [mark(h.querySelector(".rf-body .hero-status"), "st-in", 0), mark(sub, "st-h", 140), mark(h.querySelector(".rf-body .ascii-reveal"), "st-clip", 320),
+    mark(h.querySelector(".rf-bio"), "st-in", 560), ...[...h.querySelectorAll(".rf-body .qlink")].map((el, i) => mark(el, "st-in", 700 + i * 80))].filter(Boolean);
+  const groups = new Map([[h.querySelector(".rf-row"), intro]]);
+  // every section after it: its rule, its heading, its cards, one after another as they arrive
+  const secs = [...document.querySelectorAll("#app > section:not(.hero-relief)")];
+  const solo = [];
+  secs.forEach(sec => {
+    if (getComputedStyle(sec).borderTopStyle !== "none") solo.push(mark(sec, "st-sec"));
+    const hd = sec.querySelector(":scope > h2"); if (hd) { split(hd); solo.push(mark(hd, "st-h")); }
+    sec.querySelectorAll(".cards > .card, .peak-list > *").forEach(c => solo.push(mark(c, "st-in")));
+  });
+  const pos = el => { const r = el.getBoundingClientRect(); return [r.top, r.left]; };
+  io = new IntersectionObserver(es => {
+    const came = es.filter(e => e.isIntersecting).map(e => e.target);
+    came.filter(el => groups.has(el)).forEach(el => { groups.get(el).forEach(p => p.classList.add("on")); io.unobserve(el); });
+    // the rest of this batch, top to bottom and left to right, a beat apart
+    came.filter(el => !groups.has(el)).map(el => [el, ...pos(el)]).sort((a, b) => Math.abs(a[1] - b[1]) > 30 ? a[1] - b[1] : a[2] - b[2])
+      .forEach(([el], k) => { el.style.setProperty("--d", Math.min(k, 5) * 110 + "ms"); el.classList.add("on"); io.unobserve(el); });
+  }, { rootMargin: "0px 0px -12% 0px" });
+  groups.forEach((_, el) => el && io.observe(el)); solo.forEach(el => io.observe(el));
 }
 
 /* Relief's motion, shared by both renderers. The hill rides on springs: its position chases the pointer and its height
@@ -2497,16 +2514,17 @@ function reliefMotion(cv, kick, target = cv) {
    (engraved) rather than raised; scroll back up and it rises again. Scrolling also sends a swell through the lines:
    its position is tied to how far you've scrolled, its size to how fast. */
 function reliefScroll(h, kick) {
+  const stage = h.dataset.v === "stage"; // the stage eases more and swells less, so fast scrolling stays calm
   const s = { sp: 0, spS: 0, swell: 0, phase: scrollY * .018, y: scrollY, t: performance.now() };
   const on = () => {
     const now = performance.now(), dy = scrollY - s.y, dt = Math.max(8, now - s.t);
     s.y = scrollY; s.t = now; s.phase = scrollY * .018;
-    s.swell = Math.min(16, Math.max(s.swell, Math.abs(dy) / dt * 11));
+    s.swell = Math.min(stage ? 4 : 16, Math.max(s.swell, Math.abs(dy) / dt * (stage ? 3 : 11)));
     s.sp = Math.max(0, Math.min(1, h.dataset.v === "stage" ? scrollY / (innerHeight * .8) : -h.getBoundingClientRect().top / Math.max(1, h.offsetHeight * .75)));
     if (!h.dataset.far) kick(); // no need to redraw once the field has faded out
   };
   addEventListener("scroll", on, { passive: true });
-  s.step = () => { s.spS += (s.sp - s.spS) * .12; s.swell *= .95; if (s.swell < .05) s.swell = 0; return Math.abs(s.sp - s.spS) > .002 || s.swell > 0; };
+  s.step = () => { s.spS += (s.sp - s.spS) * (stage ? .06 : .12); s.swell *= .95; if (s.swell < .05) s.swell = 0; return Math.abs(s.sp - s.spS) > .002 || s.swell > 0; };
   s.sink = () => { const k = Math.max(0, Math.min(1, (s.spS - .04) / .8)); return 1 - 2 * k * k * (3 - 2 * k); }; // 1 raised … -1 engraved
   s.stop = () => removeEventListener("scroll", on);
   return s;
