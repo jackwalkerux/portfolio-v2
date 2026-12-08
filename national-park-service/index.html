@@ -228,7 +228,7 @@ main { padding-block: 56px 96px; }
 .peak-photos { min-width: 0; display: grid; justify-items: center; gap: 12px; }
 .pp-stack { isolation: isolate; /* keep the cards' stacking order inside the stack, under the sticky header */ display: grid; width: 100%; max-width: 320px; padding: 10px 18px 14px 4px; background: none; border: 0; cursor: pointer; font: inherit; color: inherit; }
 .pp-stack:focus-visible { outline: 2px solid var(--link); outline-offset: 4px; border-radius: 6px; }
-.pp-card { grid-area: 1 / 1; display: block; margin: 0; padding: 8px 8px 0; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
+.pp-card { grid-area: 1 / 1; display: block; margin: 0; padding: 8px 8px 46px; /* no caption: the wide bottom border is the polaroid */ background: var(--bg); border: 1px solid var(--line); border-radius: 3px; box-shadow: 0 6px 18px rgba(0, 0, 0, .08);
   transform: translate(calc(var(--pos) * 7px), calc(var(--pos) * 5px)) rotate(var(--rot)) scale(calc(1 - var(--pos) * .035));
   transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s ease; }
 .pp-card.deep { opacity: 0; }
@@ -2330,7 +2330,6 @@ function peakPhotos(pk) {
       <button class="pp-stack" type="button" aria-label="${esc(pk.name)} photos. Show next photo">${ph.map((p, i) => `
         <figure class="pp-card${i >= 3 ? " deep" : ""}" data-i="${i}" style="--pos:${i};--rot:${TILT[i % TILT.length]}deg;z-index:${n - i}"${i ? ' aria-hidden="true"' : ""}>
           ${p && p.note ? `<span class="pp-note">${esc(p.note)}</span>` : ""}<div class="pp-img">${p ? `<img src="${p.src}" alt="${esc(p.alt || pk.name)}" loading="lazy" decoding="async">` : `<div class="pp-ph pp-ph${i % 4}">${MOUNTAIN_ICON}</div>`}</div>
-          <figcaption><span>${esc(p && p.caption ? p.caption : "Photo " + (i + 1))}</span>${ppStat(p) ? `<span class="pp-stat">${esc(ppStat(p))}</span>` : ""}</figcaption>
         </figure>`).join("")}
       </button>
       <p class="pp-count" aria-live="polite"><b>1</b> / ${n}</p>
