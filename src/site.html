@@ -25,19 +25,17 @@
   --wide: 1120px;
   --ascii-rgb: 23, 24, 27;
   --ascii-invert: 1;
-  --cur-fill: #161616;
-  --cur-edge: rgba(255, 255, 255, .9);
   --proto-shadow: rgba(22, 24, 29, .2);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #121212; --ink: #ECECEC; --muted: #A3A3A3; --line: #2B2B2B; --wash: #1B1B1B; --link: #35C280;
-    --todo-bg: #2A2414; --todo-ink: #F0D68A; --todo-line: #6B5A26; --notice: #F2A65A; --ascii-rgb: 236, 237, 239; --ascii-invert: 0; --cur-fill: #FFFFFF; --cur-edge: rgba(10, 11, 12, .7); --proto-shadow: rgba(0, 0, 0, 0); color-scheme: dark;
+    --todo-bg: #2A2414; --todo-ink: #F0D68A; --todo-line: #6B5A26; --notice: #F2A65A; --ascii-rgb: 236, 237, 239; --ascii-invert: 0; --proto-shadow: rgba(0, 0, 0, 0); color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #121212; --ink: #ECECEC; --muted: #A3A3A3; --line: #2B2B2B; --wash: #1B1B1B; --link: #35C280;
-  --todo-bg: #2A2414; --todo-ink: #F0D68A; --todo-line: #6B5A26; --notice: #F2A65A; --ascii-rgb: 236, 237, 239; --ascii-invert: 0; --cur-fill: #FFFFFF; --cur-edge: rgba(10, 11, 12, .7); --proto-shadow: rgba(0, 0, 0, 0); color-scheme: dark;
+  --todo-bg: #2A2414; --todo-ink: #F0D68A; --todo-line: #6B5A26; --notice: #F2A65A; --ascii-rgb: 236, 237, 239; --ascii-invert: 0; --proto-shadow: rgba(0, 0, 0, 0); color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -121,21 +119,6 @@ main { padding-block: 56px 96px; }
 .ascii-reveal .glare, .tiltcard .glare { position: absolute; inset: 0; pointer-events: none; opacity: var(--shine, 0); mix-blend-mode: overlay;
   background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .6), rgba(255, 255, 255, .16) 30%, transparent 60%),
     linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .14) calc(var(--gx, 50%) - 5%), transparent calc(var(--gx, 50%) + 22%)); }
-/* Custom cursor (fine pointers only; enabled by JS) */
-#cur { display: none; }
-.has-cursor #cur { display: block; position: fixed; inset: 0; z-index: 99; pointer-events: none; }
-.has-cursor * { cursor: none !important; }
-/* One circle, pinned to the pointer (no trailing). It stays one size and shows an icon for what a click will do. */
-#cur-dot { display: none; }
-#cur-ring { position: fixed; left: 0; top: 0; translate: -60px -60px; will-change: translate; width: 26px; height: 26px; border-radius: 50%; background: var(--cur-fill); border: 0; box-shadow: 0 0 0 1.25px var(--cur-edge); transform: translate(-50%, -50%) scale(var(--cs, 1)); display: grid; place-items: center; color: var(--cur-edge); transition: background-color .2s ease, transform .15s ease, opacity .2s ease; }
-#cur-glyph { display: grid; place-items: center; opacity: 0; transform: scale(.6); transition: opacity .15s ease, transform .22s cubic-bezier(.2, .8, .2, 1); }
-#cur-glyph svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#cur.off #cur-ring { opacity: 0; }
-#cur.icon #cur-glyph { opacity: 1; transform: none; }
-#cur.brush #cur-ring { background: transparent; box-shadow: 0 0 0 1.5px var(--cur-fill), 0 0 0 2.75px var(--cur-edge); }
-#cur.down #cur-ring { --cs: .86; }
-.lb-open #cur #cur-dot, .lb-open #cur #cur-ring { opacity: 0; }
-.has-cursor.lb-open * { cursor: zoom-out !important; }
 
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 32px; }
 .card { display: grid; gap: 14px; align-content: start; color: inherit; text-decoration: none; }
@@ -1012,8 +995,6 @@ footer > .wrap { position: relative; z-index: 1; }
 .f-main { display: grid; gap: 10px; align-content: start; }
 .f-name { font-size: var(--t4); font-weight: 800; letter-spacing: -0.01em; }
 .f-main p { color: var(--muted); font-size: var(--t2); max-width: 34ch; }
-.f-avail { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-size: var(--t2); font-weight: 600; }
-.f-avail::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--link); flex: none; }
 .f-col { display: grid; gap: 10px; align-content: start; justify-items: start; }
 .f-col h3 { font-size: var(--t2); font-weight: 700; color: var(--muted); }
 .f-col a { color: var(--ink); text-decoration: none; font-size: var(--t2); }
@@ -1079,9 +1060,6 @@ footer > .wrap { position: relative; z-index: 1; }
 /* ---------- Header toggle (v2): the original header, or Relief ---------- */
 body.hero-home { overflow-x: clip; }
 .jh { position: relative; }
-.intro p.hero-status { display: inline-flex; align-items: center; gap: 9px; width: fit-content; margin: 0; padding: 6px 13px 6px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--ink); font-size: var(--t2); font-weight: 600; max-width: none; }
-.hero-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--link); animation: heroPulse 2.4s ease-out infinite; }
-@keyframes heroPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--link) 45%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
 @keyframes heroUp { from { opacity: 0; transform: translateY(18px); } }
 .hero-pick { position: fixed; left: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 8px 30px rgba(0, 0, 0, .12); font-size: var(--t1); }
 .hero-pick span { padding: 0 8px 0 6px; color: var(--muted); font-weight: 600; }
@@ -1093,7 +1071,6 @@ body.hero-home { overflow-x: clip; }
 @media (max-width: 560px) { .hero-pick { left: 8px; bottom: 8px; } .hero-pick span { display: none; } .hero-pick button { padding: 7px 10px; } }
 /* Relief */
 .hero-relief { display: grid; gap: 0; padding-bottom: 72px; }
-.hero-relief > .hero-status { position: relative; z-index: 1; }
 .intro h1.rf-name { position: relative; margin: 6px calc(50% - 50vw) 0; max-width: none; font-size: 0; line-height: 0; }
 .rf-cv { display: block; width: 100%; height: clamp(320px, 34vw, 500px); cursor: crosshair; touch-action: pan-y; }
 .rf-row { display: grid; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 64px; align-items: start; padding-top: 22px; border-top: 1px solid var(--line); }
@@ -1110,7 +1087,7 @@ body.hero-home { overflow-x: clip; }
 .v-merge > .rf-cv { position: absolute; z-index: -1; top: -48px; left: calc(50% - 50vw); width: 100vw; height: calc(100% + 230px); cursor: crosshair; }
 .intro.v-merge h1.rf-name { height: clamp(300px, 32vw, 470px); margin: 0; }
 .v-merge .rf-row { border-top: 0; padding-top: 0; }
-.v-merge .hero-status, .v-merge .rf-row { position: relative; }
+.v-merge .rf-row { position: relative; }
 .hero-relief.v-split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: 44px; align-items: center; min-height: min(calc(100svh - 116px), 700px); padding-bottom: 40px; }
 .intro.v-split h1.rf-name { position: relative; margin: 0; align-self: stretch; min-height: 540px; }
 .v-split .rf-cv { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
@@ -1177,17 +1154,15 @@ body.stage-home main { padding-bottom: 160px; }
 
 <header class="top"><div class="wrap">
   <div class="brand"><a class="name" href="#"><svg class="logo" viewBox="186 98 390 502" aria-hidden="true"><path class="logo-bar" d="M449.77 594.89 314.75 102.24h123.36l131.6 492.65z"/><path fill="#007F3F" d="M191.59 102.24h123.16V225.4H191.59zM191.59 286.98h123.16v123.16H191.59zM191.59 471.73h123.16v123.16H191.59z"/></svg><span>Jack Walker</span></a><nav id="crumb" class="crumb" aria-label="Breadcrumb"></nav></div>
-  <nav aria-label="Main"><span class="hdr-links" id="hdr-links"><a style="--i:0" href="mailto:walkerajack@gmail.com" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</a><a style="--i:1" href="https://www.linkedin.com/in/jack-walker-b20035321/" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-2 2"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-4 4a3.5 3.5 0 0 0 5 5l2-2"/></svg>LinkedIn</a><a style="--i:2" href="https://www.instagram.com/trailwlk.r/" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a><a style="--i:3" href="https://docs.google.com/document/d/1mGROeCkXO7EfalpkPrIcKyBy4O6SBVWwhnJC-PkvSiQ/preview" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>Résumé</a></span><a href="#" data-nav="work">Home</a><a href="#beyond-ux" data-nav="other">Beyond UX</a><a href="#brand" data-nav="brand">My Brand</a><a href="#about" data-nav="about">About</a><span class="nav-tools"><button id="mode" type="button" aria-label="Switch color theme"></button><button id="cur-toggle" type="button" hidden></button></span></nav>
+  <nav aria-label="Main"><span class="hdr-links" id="hdr-links"><a style="--i:0" href="mailto:walkerajack@gmail.com" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</a><a style="--i:1" href="https://www.linkedin.com/in/jack-walker-b20035321/" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-2 2"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-4 4a3.5 3.5 0 0 0 5 5l2-2"/></svg>LinkedIn</a><a style="--i:2" href="https://www.instagram.com/trailwlk.r/" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a><a style="--i:3" href="https://docs.google.com/document/d/1mGROeCkXO7EfalpkPrIcKyBy4O6SBVWwhnJC-PkvSiQ/preview" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>Résumé</a></span><a href="#" data-nav="work">Home</a><a href="#beyond-ux" data-nav="other">Beyond UX</a><a href="#brand" data-nav="brand">My Brand</a><a href="#about" data-nav="about">About</a><span class="nav-tools"><button id="mode" type="button" aria-label="Switch color theme"></button></span></nav>
 </div></header>
 <main id="app" class="wrap"></main>
 <dialog id="lb" aria-label="Image preview"><img alt=""><div class="lb-art"></div><p></p></dialog>
-<div id="cur" aria-hidden="true"><span id="cur-dot"></span><span id="cur-ring"><span id="cur-glyph"></span></span></div>
 <footer>
 <div class="wrap foot">
   <div class="f-main">
     <span class="f-name">Jack Walker</span>
     <p>UX designer finishing a BFA in UX Design at SCAD, May 2027.</p>
-    <span class="f-avail">Open to UX design roles · Winter 2026–27</span>
   </div>
   <div class="f-col">
     <h3>Contact</h3>
@@ -2367,7 +2342,6 @@ function initPeaks() {
    remembered; ?hero=original or ?hero=relief links straight to one (the earlier relief-merge, relief-split and
    relief-seam versions are still reachable that way). */
 const HERO_ALL = ["original", "relief", "relief-merge", "relief-split", "relief-seam"];
-const HERO_STATUS = "Open to UX design roles · Winter 2026–27";
 const HERO_SUB = "Designing new experiences in understandable ways.";
 const HERO_BIO = "I'm a UX designer finishing my BFA in UX Design at SCAD in May 2027. Most recently I redesigned title production software as a UX/UI design intern at Stewart Title.";
 function heroKind() {
@@ -2383,25 +2357,23 @@ function heroLinks() {
           <span class="qlink qsplit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg><a href="${RESUME_VIEW}" target="_blank" rel="noopener">Résumé</a><i>·</i><a href="${RESUME_PDF}" target="_blank" rel="noopener">PDF</a></span>
         </div>`;
 }
-const heroStatus = () => `<p class="hero-status"><i aria-hidden="true"></i>${HERO_STATUS}</p>`;
 const heroPortrait = () => `<div class="portrait-wrap"><figure class="ascii-reveal" id="portrait" aria-label="Portrait of Jack Walker, revealed as you move across it"></figure></div>`;
 function reliefHTML(kind) {
     const v = kind.slice(7);
     if (!v) return `<section class="intro jh hero-relief v-stage" data-hero="relief" data-v="stage">
       <div class="rf-stage"><div class="rf-layer"><canvas class="rf-cv" aria-hidden="true"></canvas></div><h1 class="rf-name vh">Jack Walker</h1></div>
-      <div class="rf-body"><div class="rf-row has-portrait"><div class="intro-text">${heroStatus()}<p class="intro-sub">${HERO_SUB}</p><p class="rf-bio">${HERO_BIO}</p></div>${heroPortrait()}${heroLinks()}</div></div>
+      <div class="rf-body"><div class="rf-row has-portrait"><div class="intro-text"><p class="intro-sub">${HERO_SUB}</p><p class="rf-bio">${HERO_BIO}</p></div>${heroPortrait()}${heroLinks()}</div></div>
     </section>`;
     const row = `<div class="rf-row has-portrait"><div class="intro-text"><p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}</div>${heroPortrait()}</div>`;
     if (v === "split") return `<section class="intro jh hero-relief v-split" data-hero="relief" data-v="split">
       <h1 class="rf-name" aria-label="Jack Walker"><canvas class="rf-cv" aria-hidden="true"></canvas></h1>
-      <div class="rf-side">${heroStatus()}<p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}${heroPortrait()}</div>
+      <div class="rf-side"><p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}${heroPortrait()}</div>
     </section>`;
     if (v === "merge") return `<section class="intro jh hero-relief v-merge" data-hero="relief" data-v="merge">
-      <canvas class="rf-cv" aria-hidden="true"></canvas>${heroStatus()}
+      <canvas class="rf-cv" aria-hidden="true"></canvas>
       <h1 class="rf-name" aria-label="Jack Walker"></h1>${row}
     </section>`;
     return `<section class="intro jh hero-relief${v ? " v-" + v : ""}" data-hero="relief" data-v="${v}">
-      ${heroStatus()}
       <h1 class="rf-name" aria-label="Jack Walker"><canvas class="rf-cv" aria-hidden="true"></canvas></h1>${row}
     </section>`;
   }
@@ -2431,8 +2403,8 @@ document.addEventListener("click", e => {
    - the field sits fixed behind the page and drifts up at under half the page's speed. It follows a smoothed copy of
      the scroll position, so a fast flick eases it along instead of snapping it, and it fades out as the intro arrives.
      The name sinking into the field is in reliefScroll, eased the same way.
-   - everything below appears the first time it comes into view, on its own clock: the intro in sequence (status,
-     tagline word by word, portrait opening from the bottom up, bio, links), then each section's rule drawing across,
+   - everything below appears the first time it comes into view, on its own clock: the intro in sequence (tagline
+     word by word, portrait opening from the bottom up, bio, links), then each section's rule drawing across,
      its heading rising word by word, and its cards rising one after another with their covers opening from the
      bottom up. Each plays once. */
 function stageFx(h) {
@@ -2460,7 +2432,7 @@ function stageFx(h) {
   const mark = (el, cls, d) => { if (!el) return null; el.classList.add(cls); if (d != null) el.style.setProperty("--d", d + "ms"); return el; };
   // the intro plays as one sequence once it comes into view
   const sub = h.querySelector(".rf-body .intro-sub"); split(sub);
-  const intro = [mark(h.querySelector(".rf-body .hero-status"), "st-in", 0), mark(sub, "st-h", 140), mark(h.querySelector(".rf-body .ascii-reveal"), "st-clip", 320),
+  const intro = [mark(sub, "st-h", 0), mark(h.querySelector(".rf-body .ascii-reveal"), "st-clip", 320),
     mark(h.querySelector(".rf-bio"), "st-in", 560), ...[...h.querySelectorAll(".rf-body .qlink")].map((el, i) => mark(el, "st-in", 700 + i * 80))].filter(Boolean);
   const groups = new Map([[h.querySelector(".rf-row"), intro]]);
   // every section after it: its rule, its heading, its cards, one after another as they arrive
@@ -2551,7 +2523,7 @@ function reliefLayout(h, cv) {
   if (v === "merge") {
     const n = rel(h.querySelector(".rf-name").getBoundingClientRect()); L.name = [0, n[1], W, n[3] - n[1]];
     L.fade = [side, side, 50, Math.min(260, H * .34)]; L.drift = false; L.tilt = false;
-    const pad = 20; [".hero-status", ".intro-text", ".portrait-wrap"].forEach(s => { const el = h.querySelector(s); if (el) { const r = rel(el.getBoundingClientRect()); L.clears.push([r[0] - pad, r[1] - pad, r[2] + pad, r[3] + pad]); } });
+    const pad = 20; [".intro-text", ".portrait-wrap"].forEach(s => { const el = h.querySelector(s); if (el) { const r = rel(el.getBoundingClientRect()); L.clears.push([r[0] - pad, r[1] - pad, r[2] + pad, r[3] + pad]); } });
     const ph = document.querySelector("#projects > h2"); if (ph) { const r = rel(ph.getBoundingClientRect()); L.clears.push([r[0] - 50, r[1] - pad, r[2] + 50, r[3] + pad]); }
   }
   if (v === "split" && !small) { const n = rel(h.querySelector(".rf-name").getBoundingClientRect()); L.name = [n[0], 0, n[2] - n[0], H]; L.fade = [70, 120, 60, 90]; }
@@ -2902,13 +2874,7 @@ function mountProto(path) {
     f.id = "proto";
     f.title = "Quarters interactive prototype";
     f.srcdoc = html.replace("</head>", "<style>:root{color-scheme:" + pageScheme() + "!important}html,body{background:transparent!important}#app{color-scheme:light;box-shadow:0 0 0 11px #16181D,0 0 0 12px #3A3E46!important}</style></head>");
-    f.addEventListener("load", () => {
-      syncProtoScheme();
-      try {
-        const c = document.getElementById("cur");
-        f.contentDocument.addEventListener("pointermove", () => { if (c) c.classList.add("off"); }, { passive: true });
-      } catch (e) {}
-    });
+    f.addEventListener("load", () => syncProtoScheme());
     slot.replaceWith(f);
   };
   if (protoCache[path]) return put(protoCache[path]);
@@ -4479,104 +4445,6 @@ document.addEventListener("keydown", e => {
   const j = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : (i + (e.key === "ArrowRight" ? 1 : -1) + n) % n;
   selectBux(OTHER[j].id, true);
 });
-/* Custom cursor: one circle that sits exactly on the pointer. Over something clickable it grows and shows
-   what a click will do: open, go to another site, email, enlarge, step left / right, expand, replay, and so on. */
-(function () {
-  if (!matchMedia("(pointer: fine)").matches) return;
-  const cur = $("#cur"), ring = $("#cur-ring"), glyph = $("#cur-glyph");
-  if (!cur) return;
-  cur.classList.add("off");
-  // Visitors can switch the custom cursor off; the choice is remembered.
-  const btn = $("#cur-toggle");
-  let enabled = true;
-  enabled = false; // off by default; visitors can turn it on with the cursor button, and that choice is remembered
-  try { enabled = localStorage.getItem("cursor") === "on"; } catch (e) {}
-  const ICON_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l11.5 9-5.2.9 2.9 5.8-2.3 1.1-2.9-5.8-4 3.6z"/></svg>';
-  const ICON_RING = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/></svg>';
-  const apply = () => {
-    document.body.classList.toggle("has-cursor", enabled);
-    if (!enabled) cur.classList.add("off");
-    const label = enabled ? "Use standard cursor" : "Use custom cursor";
-    btn.innerHTML = enabled ? ICON_ARROW : ICON_RING;
-    btn.setAttribute("aria-label", label); btn.title = label;
-  };
-  if (btn) {
-    btn.hidden = false;
-    btn.addEventListener("click", () => {
-      enabled = !enabled;
-      try { localStorage.setItem("cursor", enabled ? "on" : "off"); } catch (e) {}
-      apply();
-      if (enabled) { ring.style.translate = x + "px " + y + "px"; cur.classList.remove("off"); }
-    });
-  }
-  const P = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  const ICONS = {
-    go: P('<path d="M5 12h14M13 6l6 6-6 6"/>'),
-    out: P('<path d="M8 16L16 8M9 8h7v7"/>'),
-    mail: P('<rect x="4" y="6" width="16" height="12" rx="2"/><path d="M4.5 7l7.5 6 7.5-6"/>'),
-    zoom: P('<path d="M12 6v12M6 12h12"/>'),
-    left: P('<path d="M15 6l-6 6 6 6"/>'),
-    right: P('<path d="M9 6l6 6-6 6"/>'),
-    down: P('<path d="M12 5v14M6 13l6 6 6-6"/>'),
-    open: P('<path d="M12 6v12M6 12h12"/>'),
-    close: P('<path d="M6 12h12"/>'),
-    flip: P('<rect x="7" y="7" width="11" height="12" rx="1.5"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/>'),
-    replay: P('<path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M5 4v4h4"/>'),
-    theme: P('<circle cx="12" cy="12" r="7"/><path d="M12 5a7 7 0 0 0 0 14z" fill="currentColor" stroke="none"/>'),
-    file: P('<path d="M12 4v11M7 10l5 5 5-5M5 19h14"/>'),
-    eye: P('<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.5"/>'),
-    tab: P('<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 9h16"/>'),
-    lock: P('<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>')
-  };
-  // what a click on this element would do
-  const context = t => {
-    if (t.closest(".ascii-reveal, .big-name")) return ["brush"];
-    if (t.closest(".card.locked, [aria-disabled=true]")) return ["icon", "lock"]; // locked work: can't be opened yet
-    if (t.closest(".arail pre")) return ["small"];
-    const sp = t.closest(".proj > .sub-p"); if (sp) return ["icon", sp.closest(".proj").classList.contains("closed") ? "open" : "close"];
-    const el = t.closest("a, button, summary, [data-jump], [data-zoom], figure .img.fit, .xp-card");
-    if (!el) return [""];
-    if (el.matches("figure .img.fit, [data-zoom]")) return ["icon", "zoom"];
-    if (el.matches(".xp-card")) return ["icon", "eye"];
-    if (el.matches(".pk-go")) return ["icon", el.dataset.d < 0 ? "left" : "right"];
-    if (el.matches(".pp-stack")) return ["icon", "flip"];
-    if (el.matches(".proj-toggle")) return ["icon", el.getAttribute("aria-expanded") === "true" ? "close" : "open"];
-    if (el.matches(".proj-all")) return ["icon", /Collapse/.test(el.textContent) ? "close" : "open"];
-    if (el.matches(".dots button, .arail-hits button")) return ["icon", "down"];
-    if (el.matches(".xp-replay")) return ["icon", "replay"];
-    if (el.matches("#mode")) return ["icon", "theme"];
-    if (el.matches("[role=tab], .bux-card")) return ["icon", "tab"];
-    if (el.matches("#cur-toggle")) return ["small"];
-    const href = el.getAttribute("href") || "";
-    if (href.startsWith("mailto:")) return ["icon", "mail"];
-    if (/\.pdf\b|format=pdf/.test(href)) return ["icon", "file"];
-    if (/^https?:/.test(href) || el.target === "_blank") return ["icon", "out"];
-    if (el.matches("a")) return ["icon", "go"];
-    return ["small"];
-  };
-  let x = -60, y = -60, mode = "", icon = "", over = null;
-  const set = ([m, ic]) => {
-    if (m !== mode) { ["icon", "small", "brush"].forEach(k => cur.classList.toggle(k, k === m)); mode = m; }
-    if (ic && ic !== icon) { glyph.innerHTML = ICONS[ic]; icon = ic; }
-  };
-  if (btn) apply(); else document.body.classList.add("has-cursor");
-  addEventListener("pointermove", e => {
-    if (e.pointerType === "touch") return;
-    x = e.clientX; y = e.clientY;
-    if (!enabled) return;
-    cur.classList.remove("off");
-    ring.style.translate = x + "px " + y + "px";
-  }, { passive: true });
-  addEventListener("pointerdown", () => cur.classList.add("down"), true);
-  // after a click the thing under the pointer may have changed (expanded, flipped, switched), so read it again
-  addEventListener("pointerup", () => { cur.classList.remove("down"); requestAnimationFrame(() => over && over.isConnected && set(context(over))); }, true);
-  document.documentElement.addEventListener("pointerleave", () => cur.classList.add("off"));
-  document.addEventListener("pointerout", e => { if (!e.relatedTarget) cur.classList.add("off"); });
-  addEventListener("blur", () => cur.classList.add("off"));
-  document.addEventListener("pointerover", e => { const t = e.target; if (!t.closest) return; over = t; set(context(t)); });
-  const lb = $("#lb");
-  if (lb) lb.addEventListener("close", () => document.body.classList.remove("lb-open"));
-})();
 /* Diagnostics: add ?perf to the URL (before the #) to see frame rate and, for every
    dropped frame, whether this page's code was busy at that moment or the page was idle
    (then the stall came from the browser, an extension, the GPU or the computer). */
@@ -4609,7 +4477,7 @@ document.addEventListener("keydown", e => {
       const site = b.length ? "<span style='color:#F0B35A'>site busy</span> · " + b.map(x => x.what).join(", ") : "<span style='color:#7FD1A6'>page idle</span> · browser/GPU/system";
       return Math.round(h.gap) + "ms " + site;
     });
-    const anim = [portraitWidget && portraitWidget.running ? "portrait" : "", document.body.classList.contains("has-cursor") ? "cursor" : ""].filter(Boolean).join(", ") || "none";
+    const anim = portraitWidget && portraitWidget.running ? "portrait" : "none";
     box.innerHTML = "<b>Performance</b> · " + fps + " fps · worst frame " + Math.round(worst) + "ms<br>animations: " + anim + "<br>dropped frames (&gt;50ms): " + hitches.length + "<br>" + (rows.length ? rows.join("<br>") : "<span style='opacity:.6'>none yet</span>");
   }, 500);
 })();
