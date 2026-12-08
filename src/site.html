@@ -1016,8 +1016,10 @@ body:has(.bux-panel) { overflow-x: clip; } /* and a tilted image at the page edg
 .cs-body figure .img.tiltcard, .hero.tiltcard { position: relative; will-change: transform; }
 .img.fit.tiltcard { position: relative; }
 figure .img.fit.art { background: none; border-radius: 0; overflow: visible; }
-.img.fit.art.tiltcard { box-shadow: none; } .img.fit.art .glare { display: none; }
-.img.fit.art img { filter: drop-shadow(0 calc(18px * var(--lift, 0)) calc(22px * var(--lift, 0)) rgba(0, 0, 0, calc(.3 * var(--lift, 0)))); }
+.art.tiltcard { box-shadow: none; } .art .glare { display: none; }
+.art img { filter: drop-shadow(0 calc(18px * var(--lift, 0)) calc(22px * var(--lift, 0)) rgba(0, 0, 0, calc(.3 * var(--lift, 0)))); }
+.ba .ph .img.fit.art img { filter: drop-shadow(0 8px 18px rgba(0,0,0,.12)) drop-shadow(0 calc(18px * var(--lift, 0)) calc(22px * var(--lift, 0)) rgba(0, 0, 0, calc(.3 * var(--lift, 0)))); }
+figure.pcut.tiltcard { position: relative; }
 .card .shot.tiltcard:hover, .img.fit.tiltcard:hover { z-index: 2; }
 .card .shot.tiltcard img { transition: scale 1.8s var(--st-e, ease) calc(var(--d, 0ms) + 120ms); } /* the tilt moves the image every frame: no lag */
 .about h1 { font-size: var(--t6); font-weight: 800; letter-spacing: -0.02em; }
@@ -2039,7 +2041,9 @@ class TiltCard {
     if (Math.abs(dx) < .0005 && Math.abs(dy) < .0005 && Math.abs(dh) < .002) return; // settled: stop until the cursor moves
     const k = hov ? .14 : .035;
     P.nx += dx * k; P.ny += dy * k; P.h += dh * (hov ? .1 : .04);
-    const nx = P.nx, ny = P.ny, lift = P.h, tilt = ASCII_CFG.parallaxTilt + (ASCII_CFG.hoverTilt - ASCII_CFG.parallaxTilt) * lift, Z = ASCII_CFG.parallaxZoom;
+    const nx = P.nx, ny = P.ny, lift = P.h, tilt = ASCII_CFG.parallaxTilt + (ASCII_CFG.hoverTilt - ASCII_CFG.parallaxTilt) * lift;
+    // the image drifts inside its frame only while lifted, and by no more than about 14px a side, so nothing near an edge is cut off
+    const Z = 1 + Math.min(ASCII_CFG.parallaxZoom - 1, 28 / Math.max(1, Math.min(this.el.clientWidth, this.el.clientHeight))) * Math.max(0, lift);
     const el = this.el, sx = (el.clientWidth / 2) * (Z - 1), sy = (el.clientHeight / 2) * (Z - 1);
     el.style.transform = `perspective(800px) rotateX(${(-ny * tilt).toFixed(2)}deg) rotateY(${(nx * tilt).toFixed(2)}deg) scale(${(1 + this.grow * lift).toFixed(3)})`;
     const rX = -ny * tilt, rY = nx * tilt, H = ASCII_CFG.hoverTilt, ang = Math.min(1, Math.hypot(rX, rY) / H);
@@ -2091,10 +2095,20 @@ const PHOTO_KEYS = new Set(["am-workshop", "am-board", "am-badge", "am-shoot", "
 const tiltable = k => PHOTO_KEYS.has(k) || k.startsWith("arc-");
 // artwork on a transparent background: shown on the page itself, and tilted as a cut-out (shadow follows its shape)
 const CUTOUT_KEYS = new Set(["pw-sticker-ai", "pw-bmw-ai"]);
+/* The rule: every still image tilts, except on cards and buttons (project cards, the Beyond UX tabs, the photo stack,
+   the flipbook, the lab's cards). Videos stay still. A cut-out (transparent artwork with no frame behind it) tilts as
+   a shape: no zoom inside a frame, no glare, and a shadow that follows the artwork. */
+const CUTOUTS = new Set(["pw-sticker-ai", "pw-bmw-ai", "nps-sunday", "nps-hikeon", "nps-palette", "nps-components", "nest-eco", "nest-cool", "nest-heat",
+  "nest-home", "nest-schedule", "q-add-after", "q-add-before", "q-chores-after", "q-chores-before", "q-home-after", "q-home-before", "q-pay-after",
+  "q-pay-before", "q-penny-parts", "q-concept-drawing", "q-sketches", "q-pennies", "q-penny-states"].map(k => ASSETS[k]).filter(Boolean));
+const NO_TILT = ".card, button, a, [role=button], .bux-card, .pp-stack, .mag, .xp-card";
 function initTilts() {
   pageTilts = pageTilts.filter(t => { if (t.el.isConnected) return true; t.destroy(); return false; });
-  document.querySelectorAll("#app .img.fit.tilt").forEach(el => {
-    if (el.classList.contains("tiltcard")) return;
+  document.querySelectorAll("#app .img.fit, #app .hero, #app figure.pcut").forEach(el => {
+    if (el.classList.contains("tiltcard") || el.closest(NO_TILT)) return;
+    const img = el.querySelector("img"); if (!img || el.querySelector("video")) return;
+    const bg = getComputedStyle(el).backgroundColor;
+    if (CUTOUTS.has(img.getAttribute("src")) && (bg === "transparent" || /rgba\(.*,\s*0\)$/.test(bg))) el.classList.add("art");
     el.classList.add("tiltcard"); pageTilts.push(new TiltCard(el, { flat: true }));
   });
 }
