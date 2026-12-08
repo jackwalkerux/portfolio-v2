@@ -2642,7 +2642,8 @@ function heroRelief(h) {
         g.lineTo(pts[i1 * 2], pts[i1 * 2 + 1]); };
       const N = hs.length - 1;
       if (hasLift) { g.beginPath(); curve(0, N, true); g.lineTo(pts[N * 2], y0 + 5); g.lineTo(pts[0], y0 + 5); g.closePath(); g.fillStyle = bg; g.fill(); }
-      const tones = [[muted, .5 * depth, 1], [ink, .9 * depth, 1.45], [link, 1, 1.6]];
+      const dp = dark ? depth : .7 + .3 * depth; // light mode: darker, heavier lines (see the GPU version)
+      const tones = dark ? [[muted, .5 * depth, 1], [ink, .9 * depth, 1.45], [link, 1, 1.6]] : [[muted, .66 * dp, 1.15], [ink, dp, 1.85], [link, 1, 2.05]];
       const tk = i => hs[i] > .78 ? 2 : hs[i] > .05 ? 1 : 0;
       for (let k = 0; k < 3; k++) {
         g.beginPath(); let i = 0;
@@ -2718,7 +2719,7 @@ void main() {
   gl_Position = vec4(p.x / uRes.x * 2.0 - 1.0, 1.0 - p.y / uRes.y * 2.0, 0.0, 1.0);
 }`;
 const RELIEF_FS = `precision highp float;
-uniform vec2 uRes; uniform vec3 uBg, uInk, uMuted, uLink; uniform float uKind, uLW, uFace, uAmp; uniform vec4 uFade;
+uniform vec2 uRes; uniform vec3 uBg, uInk, uMuted, uLink; uniform float uKind, uLW, uFace, uAmp, uBoost; uniform vec4 uFade;
 varying float vH, vSide, vX, vY, vDepth, vWall, vLift, vTip, vClear, vSeam;
 float fe(float d, float w) { return w < 0.5 ? 1.0 : smoothstep(0.0, w, d); }
 void main() {
@@ -2728,9 +2729,11 @@ void main() {
     gl_FragColor = vec4(mix(uBg, uInk, face), 1.0); return; }
   float w = uLW * (1.0 + 0.25 * smoothstep(0.03, 0.2, vH) + 0.35 * smoothstep(0.7, 0.95, vH) + 0.3 * vWall) * 0.5;
   float px = abs(vSide) * (w + 0.75), a = 1.0 - smoothstep(w - 0.5, w + 0.5, px);   // antialiased edge
-  vec3 c = mix(uMuted, uInk, max(smoothstep(0.03, 0.18, vH), vWall * 0.85));
+  // light mode (uBoost 1): thin dark lines on a pale page read fainter than light lines on a dark one, so they get darker and stronger
+  float dp = mix(vDepth, 0.7 + 0.3 * vDepth, uBoost);
+  vec3 c = mix(mix(uMuted, uInk, 0.2 * uBoost), uInk, max(smoothstep(0.03, 0.18, vH), vWall * 0.85));
   c = mix(c, uLink, smoothstep(0.72, 0.92, vH) * (1.0 - vWall * 0.6));
-  float al = mix(0.5 * vDepth, mix(0.88 * vDepth, 1.0, smoothstep(0.72, 0.92, vH)), max(smoothstep(0.03, 0.18, vH), vWall));
+  float al = mix(mix(0.5, 0.66, uBoost) * dp, mix(mix(0.88, 1.0, uBoost) * dp, 1.0, smoothstep(0.72, 0.92, vH)), max(smoothstep(0.03, 0.18, vH), vWall));
   al *= (1.0 - 0.84 * vClear) * (1.0 - 0.45 * vSeam);
   c = mix(c, uLink, smoothstep(6.0, 0.0, vTip) * step(0.5, vTip + 1.0));            // the pen tip, while the line draws
   gl_FragColor = vec4(c, 1.0) * a * al * edge;
@@ -2746,7 +2749,7 @@ function heroReliefGL(h) {
   let P; try { P = gl.createProgram(); gl.attachShader(P, mk(gl.VERTEX_SHADER, RELIEF_VS)); gl.attachShader(P, mk(gl.FRAGMENT_SHADER, RELIEF_FS)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); }
   catch (e) { console.warn(e); return false; }
   gl.useProgram(P);
-  const U = {}; ["uRes", "uName", "uT", "uTime", "uSink", "uSwell", "uPhase", "uLS", "uY0", "uRows", "uAmp", "uSp", "uKind", "uLW", "uDpr", "uStill", "uHill", "uRip[0]", "uBg", "uInk", "uMuted", "uLink", "uFace",
+  const U = {}; ["uRes", "uName", "uT", "uTime", "uSink", "uSwell", "uPhase", "uLS", "uY0", "uRows", "uAmp", "uSp", "uKind", "uLW", "uDpr", "uStill", "uHill", "uRip[0]", "uBg", "uInk", "uMuted", "uLink", "uFace", "uBoost",
     "uYmax", "uTilt", "uSeam", "uClr0", "uClr1", "uClr2", "uClr3", "uFade"].forEach(n => U[n] = gl.getUniformLocation(P, n));
   const vbo = gl.createBuffer(), tex = gl.createTexture();
   let W = 0, H = 0, rows = 0, M = 0, LS = 7, Y0 = 10, raf = 0, alive = true, vis = true, t0 = performance.now(), dpr = 1, L = null;
@@ -2785,14 +2788,14 @@ function heroReliefGL(h) {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.uniform2f(U.uRes, W, H); gl.uniform1i(U.uName, 0); gl.uniform1f(U.uT, T); gl.uniform1f(U.uTime, now / 1000);
     gl.uniform1f(U.uLS, LS); gl.uniform1f(U.uY0, Y0); gl.uniform1f(U.uRows, rows); gl.uniform1f(U.uAmp, L.amp); gl.uniform1f(U.uSink, RS.sink()); gl.uniform1f(U.uSwell, RS.swell); gl.uniform1f(U.uPhase, RS.phase);
-    gl.uniform1f(U.uSp, spS); gl.uniform1f(U.uLW, L.small ? .8 : 1.05); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uStill, still ? 1 : 0);
+    gl.uniform1f(U.uSp, spS); gl.uniform1f(U.uLW, (L.small ? .8 : 1.05) * (C.dark ? 1 : 1.3)); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uStill, still ? 1 : 0);
     gl.uniform1f(U.uYmax, Y0 + (rows - 1) * LS); gl.uniform1f(U.uTilt, L.tilt ? 1 : 0);
     gl.uniform4f(U.uSeam, ...(L.seam ? [L.seam[0], L.seam[1], L.seam[2], 1] : [0, 0, 0, 0]));
     [U.uClr0, U.uClr1, U.uClr2, U.uClr3].forEach((u, i) => gl.uniform4f(u, ...(L.clears[i] || [0, 0, 0, 0])));
     gl.uniform4f(U.uFade, ...L.fade);
     gl.uniform3f(U.uHill, RM.hx, RM.hy, RM.bump);
     const rip = new Float32Array(RELIEF_RIPS * 4); rings.forEach((r, i) => rip.set([r.x, r.y, r.r, RM.amp(r, W, H)], i * 4)); gl.uniform4fv(U["uRip[0]"], rip);
-    gl.uniform3fv(U.uBg, C.bg); gl.uniform3fv(U.uInk, C.ink); gl.uniform3fv(U.uMuted, C.muted); gl.uniform3fv(U.uLink, C.link); gl.uniform1f(U.uFace, C.dark ? .06 : .035);
+    gl.uniform3fv(U.uBg, C.bg); gl.uniform3fv(U.uInk, C.ink); gl.uniform3fv(U.uMuted, C.muted); gl.uniform3fv(U.uLink, C.link); gl.uniform1f(U.uFace, .06); gl.uniform1f(U.uBoost, C.dark ? 0 : 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
     for (let j = 0; j < rows; j++) { const first = j * M * 2;
       gl.uniform1f(U.uKind, 0); gl.drawArrays(gl.TRIANGLE_STRIP, first, M * 2);
