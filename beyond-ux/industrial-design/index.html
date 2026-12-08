@@ -100,6 +100,7 @@ img, video { display: block; max-width: 100%; }
 .top nav button:hover { color: var(--link); }
 .nav-tools { display: flex; align-items: center; gap: 2px; }
 .top nav button[hidden] { display: none; }
+html.no-motion *, html.no-motion *::before, html.no-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 .top nav button svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 main { padding-block: 56px 96px; }
@@ -1166,7 +1167,7 @@ body.stage-home main { padding-bottom: 160px; }
 
 <header class="top"><div class="wrap">
   <div class="brand"><a class="name" href="#"><svg class="logo" viewBox="186 98 390 502" aria-hidden="true"><path class="logo-bar" d="M449.77 594.89 314.75 102.24h123.36l131.6 492.65z"/><path fill="#007F3F" d="M191.59 102.24h123.16V225.4H191.59zM191.59 286.98h123.16v123.16H191.59zM191.59 471.73h123.16v123.16H191.59z"/></svg><span>Jack Walker</span></a><nav id="crumb" class="crumb" aria-label="Breadcrumb"></nav></div>
-  <nav aria-label="Main"><span class="hdr-links" id="hdr-links"><a style="--i:0" href="mailto:walkerajack@gmail.com" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</a><a style="--i:1" href="https://www.linkedin.com/in/jack-walker-b20035321/" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-2 2"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-4 4a3.5 3.5 0 0 0 5 5l2-2"/></svg>LinkedIn</a><a style="--i:2" href="https://www.instagram.com/trailwlk.r/" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a><a style="--i:3" href="https://docs.google.com/document/d/1mGROeCkXO7EfalpkPrIcKyBy4O6SBVWwhnJC-PkvSiQ/preview" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>Résumé</a></span><a href="#" data-nav="work">Home</a><a href="#beyond-ux" data-nav="other">Beyond UX</a><a href="#brand" data-nav="brand">My Brand</a><a href="#about" data-nav="about">About</a><span class="nav-tools"><button id="mode" type="button" aria-label="Switch color theme"></button></span></nav>
+  <nav aria-label="Main"><span class="hdr-links" id="hdr-links"><a style="--i:0" href="mailto:walkerajack@gmail.com" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Email</a><a style="--i:1" href="https://www.linkedin.com/in/jack-walker-b20035321/" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a3.5 3.5 0 0 0 5 0l4-4a3.5 3.5 0 0 0-5-5l-2 2"/><path d="M14 10a3.5 3.5 0 0 0-5 0l-4 4a3.5 3.5 0 0 0 5 5l2-2"/></svg>LinkedIn</a><a style="--i:2" href="https://www.instagram.com/trailwlk.r/" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="3.8"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>Instagram</a><a style="--i:3" href="https://docs.google.com/document/d/1mGROeCkXO7EfalpkPrIcKyBy4O6SBVWwhnJC-PkvSiQ/preview" target="_blank" rel="noopener" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg>Résumé</a></span><a href="#" data-nav="work">Home</a><a href="#beyond-ux" data-nav="other">Beyond UX</a><a href="#brand" data-nav="brand">My Brand</a><a href="#about" data-nav="about">About</a><span class="nav-tools"><button id="mode" type="button" aria-label="Switch color theme"></button><button id="motion" type="button" aria-label="Pause motion"></button></span></nav>
 </div></header>
 <main id="app" class="wrap"></main>
 <dialog id="lb" aria-label="Image preview"><img alt=""><div class="lb-art"></div><p></p></dialog>
@@ -1195,6 +1196,12 @@ body.stage-home main { padding-bottom: 160px; }
 </footer>
 
 <script>
+/* Motion: on unless the system asks for reduced motion, or the visitor pauses it with the button in the nav (the
+   choice is remembered and wins over the system setting). STILL() is what every moving part checks. */
+let MOTION = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+try { const m = localStorage.getItem("motion"); if (m === "off") MOTION = false; else if (m === "on") MOTION = true; } catch (e) {}
+document.documentElement.classList.toggle("no-motion", !MOTION);
+const STILL = () => !MOTION;
 /* Draft notes (yellow boxes) mark what Jack still needs to supply. Set to false to hide them all. */
 let DRAFT = false; // true shows the yellow "To add" notes and empty placeholder sections (turned on for preview pages)
 const ASSETS = {"cover-quarters": "assets/cover-quarters.webp", "cover-stewart-title": "assets/cover-stewart-title.png", "cover-amazon-music": "assets/cover-amazon-music-2.webp", "cover-savannah-parking": "assets/cover-savannah-parking.webp", "cover-national-park-service": "assets/cover-national-park-service.webp", "cover-nps-card": "assets/cover-nps-card-v2.webp", "bc-cover": "assets/bc-cover.webp", "bc-card": "assets/bc-card-2.webp", "bc-nav-before": "assets/bc-nav-before.webp", "bc-nav-after": "assets/bc-nav-after.webp", "bc-radio-after": "assets/bc-radio-after.webp", "bc-buy-before": "assets/bc-buy-before.webp", "bc-ship-before": "assets/bc-ship-before.webp", "bc-buy-after": "assets/bc-buy-after.webp", "bc-ship-after": "assets/bc-ship-after.webp", "bc-artist-before": "assets/bc-artist-before.webp", "bc-artist-after": "assets/bc-artist-after.webp", "cover-nest-thermostat": "assets/cover-nest-thermostat.webp", "nps-topo": "assets/nps-topo.webp", "nps-real": "assets/nps-real.webp", "nps-nat": "assets/nps-nat.webp", "nps-con": "assets/nps-con.webp", "nps-color": "assets/nps-color.webp", "nps-type": "assets/nps-type.webp", "nps-layout": "assets/nps-layout.webp", "nps-mirage": "assets/nps-mirage.webp", "nps-sunday": "assets/nps-sunday.png", "nps-hikeon": "assets/nps-hikeon.webp", "nps-palette": "assets/nps-palette.webp", "nps-typefaces": "assets/nps-typefaces.webp", "nps-shapes": "assets/nps-shapes.webp", "nps-illus": "assets/nps-illus.webp", "nps-components": "assets/nps-components.webp", "nps-flow": "assets/nps-flow.webp", "nest-lookbook": "assets/nest-lookbook.webp", "nest-poster": "assets/nest-poster.webp", "nest-summary": "assets/nest-summary.webp", "nest-sg1": "assets/nest-sg1.png", "nest-sg2": "assets/nest-sg2.png", "nest-sg3": "assets/nest-sg3.png", "nest-sg4": "assets/nest-sg4.png", "nest-sg5": "assets/nest-sg5.png", "nest-sg6": "assets/nest-sg6.png", "nest-eco": "assets/nest-eco.png", "nest-cool": "assets/nest-cool.webp", "nest-heat": "assets/nest-heat.webp", "nest-home": "assets/nest-home.png", "nest-schedule": "assets/nest-schedule.png", "fr-hero": "assets/fr-hero.webp", "fr-obs1": "assets/fr-obs1.webp", "fr-obs2": "assets/fr-obs2.webp", "fr-stake": "assets/fr-stake.png", "fr-screener": "assets/fr-screener.png", "fr-questions": "assets/fr-questions.png", "fr-insights": "assets/fr-insights.png", "fr-workshop": "assets/fr-workshop.webp", "fr-kit": "assets/fr-kit.webp", "fr-data": "assets/fr-data.webp", "fr-aff1": "assets/fr-aff1.webp", "fr-aff2": "assets/fr-aff2.webp", "fr-front": "assets/fr-front.webp", "fr-back": "assets/fr-back.webp", "fr-p12": "assets/fr-p12.webp", "fr-p34": "assets/fr-p34.webp", "fr-p56": "assets/fr-p56.webp", "fr-mock": "assets/fr-mock.webp", "gd-chloris": "assets/gd-chloris.webp", "gd-film": "assets/gd-film.png", "gd-type": "assets/gd-type.webp", "pw-back": "assets/pw-back.webp", "pw-front": "assets/pw-front.webp", "pw-sticker": "assets/pw-sticker.webp", "pw-sticker-ai": "assets/pw-sticker-ai.webp", "pw-coaster": "assets/pw-coaster.webp", "pw-coaster-ai": "assets/pw-coaster-ai.webp", "id-model": "assets/id-model.webp", "id-proto": "assets/id-proto.webp", "nps-landing": "assets/nps-landing.mp4", "nps-alaska": "assets/nps-alaska.mp4", "nps-denali": "assets/nps-denali.mp4", "jack-walker-headshot": "assets/jack-walker-headshot.webp", "arc-cover": "assets/arc-cover.webp", "arc-fb": "assets/arc-fb.webp", "arc-p12": "assets/arc-p12.webp", "arc-p34": "assets/arc-p34.webp", "arc-p78": "assets/arc-p78.webp", "arc-p910": "assets/arc-p910.webp", "arc-p1112": "assets/arc-p1112.webp", "arc-rebird": "assets/arc-rebird.webp", "gd-bigbend1": "assets/gd-bigbend1.webp", "gd-bigbend2": "assets/gd-bigbend2.webp", "gd-brand": "assets/gd-brand.webp", "gd-chloris2": "assets/gd-chloris2.webp", "gd-chloris3": "assets/gd-chloris3.webp", "gd-escape": "assets/gd-escape.webp", "gd-farm1": "assets/gd-farm1.webp", "gd-farm2": "assets/gd-farm2.webp", "gd-farm3": "assets/gd-farm3.webp", "gd-farm4": "assets/gd-farm4.webp", "gd-focus": "assets/gd-focus.webp", "gd-hwy-poster": "assets/gd-hwy-poster.webp", "gd-mntpr": "assets/gd-mntpr.webp", "gd-nina1": "assets/gd-nina1.webp", "gd-nina2": "assets/gd-nina2.webp", "id-gpu1": "assets/id-gpu1.webp", "id-gpu2": "assets/id-gpu2.webp", "id-gpu3": "assets/id-gpu3.webp", "id-gpu4": "assets/id-gpu4.webp", "id-gpu5": "assets/id-gpu5.webp", "id-gpu6": "assets/id-gpu6.webp", "lamp-01": "assets/lamp-01.webp", "lamp-02": "assets/lamp-02.webp", "lamp-03": "assets/lamp-03.webp", "lamp-04": "assets/lamp-04.webp", "lamp-05": "assets/lamp-05.webp", "lamp-06": "assets/lamp-06.webp", "lamp-07": "assets/lamp-07.webp", "lamp-08": "assets/lamp-08.webp", "lamp-09": "assets/lamp-09.webp", "lamp-10": "assets/lamp-10.webp", "lamp-11": "assets/lamp-11.webp", "lamp-12": "assets/lamp-12.webp", "lamp-13a": "assets/lamp-13a.webp", "lamp-13b": "assets/lamp-13b.webp", "pw-bmw-ai": "assets/pw-bmw-ai.webp", "arc-res-photos": "assets/arc-res-photos.webp", "arc-res-cycle": "assets/arc-res-cycle.webp", "arc-board": "assets/arc-board.webp", "arc-logo": "assets/arc-logo.webp", "arc-grid": "assets/arc-grid.webp", "arc-imagery": "assets/arc-imagery.webp", "arc-type": "assets/arc-type.webp", "arc-dev-grid": "assets/arc-dev-grid.webp", "arc-dev-infinity": "assets/arc-dev-infinity.webp", "arc-dev-cover": "assets/arc-dev-cover.webp", "arc-dev-fabric": "assets/arc-dev-fabric.webp", "arc-photo-left": "assets/arc-photo-left.webp", "arc-photo-right": "assets/arc-photo-right.webp", "huck-1": "assets/huck-1.webp", "huck-2": "assets/huck-2.webp", "huck-3": "assets/huck-3.webp", "huck-4": "assets/huck-4.webp", "huck-5": "assets/huck-5.webp", "huck-6": "assets/huck-6.webp", "huck-7": "assets/huck-7.webp", "huck-8": "assets/huck-8.webp", "emory-1": "assets/emory-1.webp", "emory-2": "assets/emory-2.webp", "emory-3": "assets/emory-3.webp", "emory-4": "assets/emory-4.webp", "emory-6": "assets/emory-6.webp", "emory-7": "assets/emory-7.webp", "q-add-after": "assets/q-add-after-2.webp", "q-add-before": "assets/q-add-before-2.webp", "q-chores-after": "assets/q-chores-after-2.webp", "q-chores-before": "assets/q-chores-before-2.webp", "q-home-after": "assets/q-home-after-2.webp", "q-home-before": "assets/q-home-before-2.webp", "q-pay-after": "assets/q-pay-after-2.webp", "q-pay-before": "assets/q-pay-before-2.webp", "q-penny-parts": "assets/q-penny-parts-cut.webp", "q-lookbook": "assets/q-lookbook.webp", "q-features": "assets/q-features.webp", "q-penny-progress": "assets/q-penny-progress.webp", "q-annotated": "assets/q-annotated.webp", "q-concept-drawing": "assets/q-concept-drawing-cut.webp", "q-sketches": "assets/q-sketches-cut.webp", "q-pennies": "assets/q-pennies-cut.webp", "q-penny-states": "assets/q-penny-states-cut.webp", "q-poster": "assets/q-poster.webp", "am-workshop": "assets/am-workshop.webp", "am-board": "assets/am-board.webp", "am-badge": "assets/am-badge.webp", "am-shoot": "assets/am-shoot.webp", "am-team": "assets/am-team.webp", "am-demo": "assets/am-demo.webp", "am-portrait": "assets/am-portrait.webp", "am-uxteam": "assets/am-uxteam-3.webp", "logo-stewart": "assets/logo-stewart-2.png", "logo-amazon": "assets/logo-amazon-smile.png", "logo-nps": "assets/logo-nps-2.png"};
@@ -1560,7 +1567,7 @@ function startSweep(nameEl) {
 class AsciiReveal {
   constructor(el, src, opts) {
     this.el = el; this.opts = opts; this.dead = false; this.visible = true;
-    this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.reduced = STILL();
     this.ascii = document.createElement("canvas"); this.actx = this.ascii.getContext("2d");
     this.ov = document.createElement("canvas"); this.ov.className = "reveal"; this.octx = this.ov.getContext("2d");
     this.rev = document.createElement("canvas"); this.rev.className = "reveal"; this.rctx = this.rev.getContext("2d");
@@ -1973,7 +1980,7 @@ class TiltCard {
     this.flat = !!opts.flat; // flat: sit straight until hovered (no lean toward a far-off cursor)
     this.el = el; this.img = el.querySelector("img"); this.pin = el.querySelector(".me-pin"); this.raf = 0; this.dead = false;
     this.P = { nx: 0, ny: 0, tx: 0, ty: 0, h: 0 }; this.hov = false; this.lx = 0; this.ly = 0;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (STILL()) return;
     this.glare = document.createElement("i"); this.glare.className = "glare"; this.glare.setAttribute("aria-hidden", "true"); el.appendChild(this.glare);
     this.onWin = e => { this.P.tx = e.clientX / innerWidth * 2 - 1; this.P.ty = e.clientY / innerHeight * 2 - 1; this.kick(); };
     this.onMove = e => { if (e.pointerType === "touch") return; const r = el.getBoundingClientRect(); this.hov = true; this.lx = (e.clientX - r.left) / r.width * 2 - 1; this.ly = (e.clientY - r.top) / r.height * 2 - 1; this.kick(); };
@@ -2254,7 +2261,7 @@ function peakWeather(pk) {
 function peakSky(card) {
   const art = card.querySelector(".peak-art"), now = card.querySelector(".peak-now");
   const sky = document.createElement("pre"); sky.className = "peak-wx"; sky.setAttribute("aria-hidden", "true"); art.appendChild(sky);
-  const W = PK_W, H = PK_H, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const W = PK_W, H = PK_H, still = STILL();
   let ground = Array(W).fill(H), kind = "day", partly = false, parts = [], t = 0, timer = 0, seq = 0;
   const hash = (x, y) => ((Math.sin(x * 127.1 + y * 311.7) * 43758.5) % 1 + 1) % 1;
   const stars = Array.from({ length: 22 }, (_, i) => [(i * 37 + (i % 3) * 11) % W, (i * 13) % 6, i]);
@@ -2301,7 +2308,7 @@ function initPeaks() {
   initStack(pics.querySelector(".peak-photos"));
   const PEAK_WEATHER = false; // pinned for later: live weather over the ridge (peakSky). Set true to bring it back.
   const skyFor = PEAK_WEATHER ? peakSky(card) : () => {}; skyFor(PEAKS[0]);
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const still = STILL();
   let i = 0, raf = 0, swapT = 0, auto = !still, hover = false;
   const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const go = d => {
@@ -3257,7 +3264,6 @@ async function xpMark(el) {
   xpStops.push(() => cancelAnimationFrame(raf));
 }
 /* ---------- ASCII touches that are live around the site ---------- */
-const STILL = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* The Penny in ASCII, turning on its vertical axis. Front: chrome edge, cream bezel, and the screen's four
    quarters (each partly filled, like the app's progress), the roommates' letters and the green status light.
@@ -3434,8 +3440,10 @@ function footerTopo() {
     raf = requestAnimationFrame(frame);
   };
   size(); new ResizeObserver(size).observe(foot);
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  new IntersectionObserver(es => { cancelAnimationFrame(raf); if (es[0].isIntersecting) { last = 0; raf = requestAnimationFrame(still ? n => { frame(n); cancelAnimationFrame(raf); } : frame); } }).observe(foot);
+  let vis = false;
+  const go = () => { cancelAnimationFrame(raf); if (vis) { last = 0; raf = requestAnimationFrame(STILL() ? n => { frame(n); cancelAnimationFrame(raf); } : frame); } };
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; go(); }).observe(foot);
+  addEventListener("motionchange", go);
 }
 function footerTrail() {
   const foot = document.querySelector("footer"); if (!foot || foot.querySelector(".f-trail")) return;
@@ -3611,7 +3619,7 @@ function initAsciiRail() {
     const i = +b.dataset.i, s = secs[i]; if (!s) return;
     if (s.classList.contains("proj") && s.classList.contains("closed")) { setProj(s, true); syncProjAll(s.closest(".bux-piece")); }
     lock = i; kick();
-    scrollTo({ top: scrollY + s.getBoundingClientRect().top - offset(), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    scrollTo({ top: scrollY + s.getBoundingClientRect().top - offset(), behavior: STILL() ? "auto" : "smooth" });
     const release = () => { lock = -1; kick(); removeEventListener("scrollend", release); };
     addEventListener("scrollend", release); setTimeout(release, 1500);
   });
@@ -4054,7 +4062,7 @@ function initImagined() {
    the big name and resolves back — kin to the portrait's intro wave. */
 function initNameFx() {
   const h = document.getElementById("big-name");
-  if (!h || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!h || STILL()) return;
   const DENS = " .:;=+*#%@";
   const CELL = 6, GLYPH = 6.6, GOFF = (CELL - GLYPH) / 2; // px: glyphs stay small relative to the 88px letters, drawn slightly over-size
   const name = h.textContent;
@@ -4440,7 +4448,7 @@ document.addEventListener("click", e => {
   const sec = e.target.closest("[data-sec]");
   if (sec) { selectBux(sec.dataset.sec); return; }
   const j = e.target.closest("[data-jump]");
-  if (j) { e.preventDefault(); document.getElementById("o-" + j.dataset.jump)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+  if (j) { e.preventDefault(); document.getElementById("o-" + j.dataset.jump)?.scrollIntoView({ behavior: STILL() ? "auto" : "smooth" }); }
   const cp = e.target.closest("#copy");
   if (cp) {
     const lbl = cp.querySelector("span") || cp;
@@ -4492,6 +4500,22 @@ document.addEventListener("keydown", e => {
     const anim = portraitWidget && portraitWidget.running ? "portrait" : "none";
     box.innerHTML = "<b>Performance</b> · " + fps + " fps · worst frame " + Math.round(worst) + "ms<br>animations: " + anim + "<br>dropped frames (&gt;50ms): " + hitches.length + "<br>" + (rows.length ? rows.join("<br>") : "<span style='opacity:.6'>none yet</span>");
   }, 500);
+})();
+/* Motion on/off, beside the theme toggle. Pausing stills everything that moves on its own: the Relief lines, the
+   ASCII headshot, the footer map, the scroll-in reveals and every CSS animation and transition. */
+(function () {
+  const btn = document.getElementById("motion"); if (!btn) return;
+  const icon = () => {
+    btn.innerHTML = MOTION ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6L18 12z"/></svg>';
+    const l = MOTION ? "Pause motion" : "Play motion"; btn.setAttribute("aria-label", l); btn.title = l;
+  };
+  icon();
+  btn.addEventListener("click", () => {
+    MOTION = !MOTION; try { localStorage.setItem("motion", MOTION ? "on" : "off"); } catch (e) {}
+    document.documentElement.classList.toggle("no-motion", !MOTION); icon();
+    const y = scrollY; render(); scrollTo(0, y); // everything that moves starts again in the new mode
+    dispatchEvent(new Event("motionchange"));
+  });
 })();
 /* Light/dark toggle in the nav. Follows the system until the visitor chooses. */
 (function () {
