@@ -1026,6 +1026,9 @@ body:has(.bux-panel) { overflow-x: clip; } /* and a tilted image at the page edg
 .tiltcard .media-inner, .tiltcard img { transform-origin: 50% 50%; }
 .cs-body figure .img.tiltcard, .hero.tiltcard { position: relative; will-change: transform; }
 .img.fit.tiltcard { position: relative; }
+figure .img.fit.art { background: none; border-radius: 0; overflow: visible; }
+.img.fit.art.tiltcard { box-shadow: none; } .img.fit.art .glare { display: none; }
+.img.fit.art img { filter: drop-shadow(0 calc(18px * var(--lift, 0)) calc(22px * var(--lift, 0)) rgba(0, 0, 0, calc(.3 * var(--lift, 0)))); }
 .card .shot.tiltcard:hover, .img.fit.tiltcard:hover { z-index: 2; }
 .card .shot.tiltcard img { transition: scale 1.8s var(--st-e, ease) calc(var(--d, 0ms) + 120ms); } /* the tilt moves the image every frame: no lag */
 .about h1 { font-size: var(--t6); font-weight: 800; letter-spacing: -0.02em; }
@@ -2057,7 +2060,7 @@ class TiltCard {
     el.style.setProperty("--lift", lift.toFixed(3));
     el.style.setProperty("--sx", (-nx * 14 * lift).toFixed(1) + "px");
     el.style.setProperty("--sy", (20 + -ny * 12 * lift).toFixed(1) + "px");
-    if (this.img) { const tr = `translate(${(-nx * sx).toFixed(2)}px, ${(-ny * sy).toFixed(2)}px) scale(${Z})`; this.img.style.transform = tr; if (this.pin) this.pin.style.transform = tr; }
+    if (this.img && !this.el.classList.contains("art")) { const tr = `translate(${(-nx * sx).toFixed(2)}px, ${(-ny * sy).toFixed(2)}px) scale(${Z})`; this.img.style.transform = tr; if (this.pin) this.pin.style.transform = tr; }
     this.kick();
   }
   destroy() {
@@ -2095,6 +2098,8 @@ const PHOTO_KEYS = new Set(["am-workshop", "am-board", "am-badge", "am-shoot", "
   "arc-hikers", "arc-climber", "arc-skier", "arc-ridge", "arc-cliff", "arc-img-green", "arc-img-purple", "arc-ins-drops", "arc-ins-jacket",
   "arc-fab-zip", "arc-fab-green", "arc-fab-tag", "arc-fab-ladybug", "arc-fab-dark", "arc-fab-orange", "arc-fab-teal", "arc-fab-yellow", "arc-fab-purple", "arc-fab-blue",
   "arc-ph-peak", "arc-ph-land", "arc-ph-knit", "arc-ph-orange", "arc-ph-green", "arc-ph-purple", "arc-ph-tag", "arc-ph-strip"]);
+// artwork on a transparent background: shown on the page itself, and tilted as a cut-out (shadow follows its shape)
+const CUTOUT_KEYS = new Set(["pw-sticker-ai", "pw-bmw-ai"]);
 function initTilts() {
   pageTilts = pageTilts.filter(t => { if (t.el.isConnected) return true; t.destroy(); return false; });
   document.querySelectorAll("#app .img.fit.tilt").forEach(el => {
@@ -2107,7 +2112,7 @@ function figs(list, n, kind) {
   const cls = "figs" + (kind ? " " + kind : "") + (!kind && cols === 1 ? " one" : "");
   const style = kind ? "" : ' style="--n:' + cols + '"';
   return `<div class="${cls}"${style}>${list.map(([k, c, me]) =>
-    `<figure><div class="img fit${me ? " has-me" : ""}${PHOTO_KEYS.has(k) ? " tilt" : ""}">${media(k, me ? c + ". " + me.alt : c)}${me ? meCallout(me) : ""}</div>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`).join("")}</div>`;
+    `<figure><div class="img fit${me ? " has-me" : ""}${PHOTO_KEYS.has(k) ? " tilt" : ""}${CUTOUT_KEYS.has(k) ? " art" : ""}">${media(k, me ? c + ". " + me.alt : c)}${me ? meCallout(me) : ""}</div>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`).join("")}</div>`;
 }
 const todo = t => `<p class="todo"><b>To add:</b> ${esc(t)}</p>`;
 /* Magazine: the printed book as a flipbook. Page 0 is the front cover, the last is the back cover; each leaf
