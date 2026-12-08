@@ -1102,7 +1102,7 @@ body.hero-home { overflow-x: clip; }
 .hero-pick button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 .hero-pick i { width: 1px; align-self: stretch; margin: 4px 4px; background: var(--line); }
 .hero-pick button.sm[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); }
-@media (max-width: 560px) { .hero-pick { left: 8px; right: 8px; bottom: 8px; overflow-x: auto; } .hero-pick span { display: none; } .hero-pick button { flex: 1; padding: 8px 6px; } }
+@media (max-width: 560px) { .hero-pick { left: 8px; bottom: 8px; } .hero-pick span { display: none; } .hero-pick button { padding: 7px 10px; } }
 /* Relief */
 .hero-relief { display: grid; gap: 0; padding-bottom: 72px; }
 .hero-relief > .hero-status { position: relative; z-index: 1; }
@@ -1135,7 +1135,32 @@ body.hero-home { overflow-x: clip; }
   .intro.v-split h1.rf-name { min-height: 360px; }
 }
 @media (max-width: 700px) { .v-seam .rf-cv { height: 500px; } .intro.v-merge h1.rf-name { height: 360px; } }
-@media (prefers-reduced-motion: reduce) { .jh *, .jh { animation: none !important; } }
+/* Stage (Relief): the home page opens on the name alone, centred in a field of lines that fills the screen. Scrolling
+   sinks the name into the field while the field drifts up behind the page; the intro assembles as it reaches the middle
+   of the screen, with room above and below; then the projects. The nav and the header switch wait until you scroll. */
+body.stage-home main { padding-top: 0; }
+body.stage-home .top { position: fixed; left: 0; right: 0; transition: translate .5s cubic-bezier(.2, .8, .2, 1), opacity .35s; }
+body.stage-home.at-top .top:not(:has(:focus-visible)) { translate: 0 -100%; opacity: 0; pointer-events: none; }
+body.stage-home .hero-pick { transition: translate .5s cubic-bezier(.2, .8, .2, 1), opacity .35s; }
+body.stage-home.at-top .hero-pick:not(:has(:focus-visible)) { translate: 0 24px; opacity: 0; pointer-events: none; }
+body.stage-home #app > section:not(.hero-relief) { position: relative; z-index: 1; }
+.hero-relief.v-stage { display: block; padding: 0; }
+.rf-stage { position: relative; height: 100vh; height: 100svh; margin-inline: calc(50% - 50vw); }
+.rf-layer { position: absolute; inset: 0; will-change: transform, opacity; }
+.v-stage .rf-cv { width: 100%; height: 100%; }
+.intro h1.rf-name.vh, .vh { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rf-body { position: relative; z-index: 1; padding: 34vh 0 30vh; }
+.rf-body .rf-row { grid-template-columns: minmax(0, 1fr) 300px; column-gap: 80px; align-items: center; padding: 0; border: 0; }
+.rf-body .intro-text { gap: 22px; animation: none; } .rf-body .portrait-wrap { animation: none; }
+.rf-body .intro-text .intro-sub { font-size: var(--t6); line-height: 1.08; letter-spacing: -0.025em; max-width: none; text-wrap: balance; }
+.rf-body .ascii-reveal { max-width: 300px; }
+.st-px { translate: 0 var(--py, 0px); opacity: var(--po, 1); }
+.st-clip { clip-path: inset(var(--pc, 0%) 0 0 0 round 10px); }
+.st-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .16em; margin-bottom: -.16em; }
+.st-w > span { display: inline-block; translate: 0 var(--wy, 0%); rotate: var(--wr, 0deg); transform-origin: 0 100%; }
+.v-stage.measuring .st-px { translate: none; }
+@media (max-width: 860px) { .rf-body { padding: 26vh 0 22vh; } .rf-body .rf-row { grid-template-columns: 1fr; row-gap: 44px; } .rf-body .portrait-wrap { justify-items: start; } .rf-body .ascii-reveal { max-width: 260px; } }
+@media (prefers-reduced-motion: reduce) { .jh *, .jh { animation: none !important; } body.stage-home .top, body.stage-home .hero-pick { transition: none; } }
 </style>
 
 <header class="top"><div class="wrap">
@@ -2326,16 +2351,17 @@ function initPeaks() {
 }
 // three = the 3-wide preview (#home-3): Quarters, Amazon Music and Stewart Title as the big three; the rest move to More work
 /* ---------- Header toggle (v2) ----------
-   The home page opens with the original header, or with Relief (saved for later). The switch sits at the bottom left
-   and is remembered; ?hero=relief (or relief-merge, relief-split, relief-seam) links straight to one. */
+   The home page opens with Relief (the stage) or the original header. The switch sits at the bottom left and is
+   remembered; ?hero=original or ?hero=relief links straight to one (the earlier relief-merge, relief-split and
+   relief-seam versions are still reachable that way). */
 const HERO_ALL = ["original", "relief", "relief-merge", "relief-split", "relief-seam"];
 const HERO_STATUS = "Open to UX design roles · Winter 2026–27";
 const HERO_SUB = "Designing new experiences in understandable ways.";
 const HERO_BIO = "I'm a UX designer finishing my BFA in UX Design at SCAD in May 2027. Most recently I redesigned title production software as a UX/UI design intern at Stewart Title.";
 function heroKind() {
   const q = (location.search.match(/[?&]hero=([\w-]+)/) || [])[1];
-  let k = q; if (!k) try { k = localStorage.getItem("hero-kind"); } catch (e) {}
-  return HERO_ALL.includes(k) ? k : "original";
+  let k = q; if (!k) try { k = localStorage.getItem("home-header"); } catch (e) {}
+  return HERO_ALL.includes(k) ? k : "relief";
 }
 function heroLinks() {
   return `<div class="qlinks">
@@ -2348,7 +2374,12 @@ function heroLinks() {
 const heroStatus = () => `<p class="hero-status"><i aria-hidden="true"></i>${HERO_STATUS}</p>`;
 const heroPortrait = () => `<div class="portrait-wrap"><figure class="ascii-reveal" id="portrait" aria-label="Portrait of Jack Walker, revealed as you move across it"></figure></div>`;
 function reliefHTML(kind) {
-    const v = kind.slice(7), row = `<div class="rf-row has-portrait"><div class="intro-text"><p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}</div>${heroPortrait()}</div>`;
+    const v = kind.slice(7);
+    if (!v) return `<section class="intro jh hero-relief v-stage" data-hero="relief" data-v="stage">
+      <div class="rf-stage"><div class="rf-layer"><canvas class="rf-cv" aria-hidden="true"></canvas></div><h1 class="rf-name vh">Jack Walker</h1></div>
+      <div class="rf-body"><div class="rf-row has-portrait"><div class="intro-text">${heroStatus()}<p class="intro-sub">${HERO_SUB}</p><p class="rf-bio">${HERO_BIO}</p>${heroLinks()}</div>${heroPortrait()}</div></div>
+    </section>`;
+    const row = `<div class="rf-row has-portrait"><div class="intro-text"><p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}</div>${heroPortrait()}</div>`;
     if (v === "split") return `<section class="intro jh hero-relief v-split" data-hero="relief" data-v="split">
       <h1 class="rf-name" aria-label="Jack Walker"><canvas class="rf-cv" aria-hidden="true"></canvas></h1>
       <div class="rf-side">${heroStatus()}<p class="intro-sub">${HERO_SUB}</p><p>${HERO_BIO}</p>${heroLinks()}${heroPortrait()}</div>
@@ -2363,23 +2394,78 @@ function reliefHTML(kind) {
     </section>`;
   }
 function heroToggle(kind) {
-  const rel = kind.startsWith("relief"), V = [["relief", "Plain"], ["relief-merge", "Merge"], ["relief-split", "Split"], ["relief-seam", "Seam"]];
-  return `<div class="hero-pick" role="group" aria-label="Home header"><span>Header</span><button type="button" data-hero="original" aria-pressed="${!rel}">Original</button><button type="button" data-hero="${rel ? kind : "relief"}" aria-pressed="${rel}">Relief</button>${rel ? `<i aria-hidden="true"></i>${V.map(([k, l]) => `<button type="button" class="sm" data-hero="${k}" aria-pressed="${k === kind}">${l}</button>`).join("")}` : ""}</div>`;
+  const rel = kind.startsWith("relief");
+  return `<div class="hero-pick" role="group" aria-label="Home header"><span>Header</span><button type="button" data-hero="original" aria-pressed="${!rel}">Original</button><button type="button" data-hero="relief" aria-pressed="${rel}">Relief</button></div>`;
 }
 let heroStops = [];
 function initHero() {
   heroStops.forEach(f => f()); heroStops = [];
   document.body.classList.toggle("hero-home", !!document.querySelector("#app .hero-pick"));
-  const h = document.querySelector("#app .hero-relief"); if (!h) return;
+  const h = document.querySelector("#app .hero-relief");
+  document.body.classList.toggle("stage-home", !!(h && h.dataset.v === "stage"));
+  if (!h) return;
+  if (h.dataset.v === "stage") stageFx(h);
   // the GPU version where there's a graphics card; otherwise a fresh canvas for the 2D version
   if (/[?&]relief2d/.test(location.search) || !heroReliefGL(h)) { const c = h.querySelector(".rf-cv"); c.replaceWith(c.cloneNode()); heroRelief(h); }
 }
 document.addEventListener("click", e => {
   const b = e.target.closest(".hero-pick button"); if (!b) return;
-  try { localStorage.setItem("hero-kind", b.dataset.hero); } catch (err) {}
+  try { localStorage.setItem("home-header", b.dataset.hero); } catch (err) {}
   if (/[?&]hero=/.test(location.search)) history.replaceState(null, "", location.pathname + location.search.replace(/([?&])hero=[\w-]+&?/, "$1").replace(/[?&]$/, "") + location.hash);
   render(); scrollTo(0, 0);
 });
+
+/* The stage's scroll sequence. Everything is tied to scroll position, so it plays backwards as you scroll up.
+   - the field drifts up at a little under half the page's speed (parallax) and fades as the intro arrives;
+     the name sinking into it is in reliefScroll
+   - each part of the intro (status, tagline, bio, each link, portrait) trails further behind the further down it sits,
+     so the parts spread apart below the middle of the screen and fall into place as they reach it
+   - the tagline's words rise out of their own baselines one after another; the portrait opens from the bottom up
+   - the "UX Projects" heading rises in the same way as the tagline */
+function stageFx(h) {
+  const body = document.body, still = STILL();
+  const layer = h.querySelector(".rf-layer"), sub = h.querySelector(".rf-body .intro-sub"), ph = document.querySelector("#projects > h2"), fig = h.querySelector(".rf-body .ascii-reveal");
+  const split = el => { if (!el) return []; el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="st-w"><span>${esc(w)}</span></span>`).join(" "); return [...el.querySelectorAll(".st-w > span")]; };
+  const words = split(sub), hwords = split(ph);
+  const parts = [[h.querySelector(".rf-body .hero-status"), 0], [sub, .05], [h.querySelector(".rf-bio"), .13],
+    ...[...h.querySelectorAll(".rf-body .qlink")].map((el, i) => [el, .2, i * .05]), [h.querySelector(".rf-body .portrait-wrap"), .32]].filter(p => p[0]); // [element, trail, fade-in delay]
+  if (fig) fig.classList.add("st-clip");
+  parts.forEach(([el]) => el.classList.add("st-px"));
+  const cl = k => Math.max(0, Math.min(1, k)), ease = k => 1 - Math.pow(1 - cl(k), 3), sm = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  let nat = [], subTop = 0, phTop = 0, figMid = 0, raf = 0;
+  const rise = (ws, top, s, vh) => { // words rise out of their baselines, one after another
+    const p = cl((vh * .96 - (top - s)) / (vh * .36)), n = ws.length;
+    ws.forEach((w, i) => { const k = ease(p * 1.5 - i * (.5 / Math.max(1, n - 1))); w.style.setProperty("--wy", ((1 - k) * 112).toFixed(1) + "%"); w.style.setProperty("--wr", ((1 - k) * 7).toFixed(2) + "deg"); });
+  };
+  const update = () => {
+    raf = 0; const s = scrollY, vh = innerHeight, p = s / vh;
+    body.classList.toggle("at-top", s < 12);
+    if (still) return;
+    layer.style.transform = `translate3d(0, ${(s * .55).toFixed(1)}px, 0)`;
+    const op = 1 - sm(.22, .95, p);
+    layer.style.opacity = op.toFixed(3);
+    if (op < .02) h.dataset.far = "1"; else delete h.dataset.far;
+    parts.forEach(([el, f, d = 0], i) => {
+      const y = nat[i] - s; // where its middle would be on screen
+      el.style.setProperty("--py", (Math.max(0, Math.min(vh, y - vh / 2)) * f).toFixed(1) + "px");
+      el.style.setProperty("--po", ease((vh * (1.02 - d) - y) / (vh * .42)).toFixed(3));
+    });
+    if (fig) fig.style.setProperty("--pc", ((1 - ease((vh * 1.05 - (figMid - s)) / (vh * .5))) * 100).toFixed(1) + "%");
+    rise(words, subTop, s, vh); rise(hwords, phTop, s, vh);
+  };
+  const measure = () => { // where everything sits with no offsets applied
+    h.classList.add("measuring"); const y = scrollY;
+    nat = parts.map(([el]) => { const r = el.getBoundingClientRect(); return r.top + y + r.height / 2; });
+    subTop = sub.getBoundingClientRect().top + y; phTop = ph ? ph.getBoundingClientRect().top + y : 0;
+    if (fig) { const r = fig.getBoundingClientRect(); figMid = r.top + y + r.height / 2; }
+    h.classList.remove("measuring"); update();
+  };
+  const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+  const ro = new ResizeObserver(() => measure()); ro.observe(h);
+  addEventListener("scroll", onScroll, { passive: true });
+  measure(); if (document.fonts) document.fonts.ready.then(() => h.isConnected && measure());
+  heroStops.push(() => { removeEventListener("scroll", onScroll); ro.disconnect(); cancelAnimationFrame(raf); body.classList.remove("at-top"); });
+}
 
 /* Relief's motion, shared by both renderers. The hill rides on springs: its position chases the pointer and its height
    swells in, so it overshoots a little and settles, and dips slightly below the ground when the pointer leaves. A click
@@ -2416,8 +2502,8 @@ function reliefScroll(h, kick) {
     const now = performance.now(), dy = scrollY - s.y, dt = Math.max(8, now - s.t);
     s.y = scrollY; s.t = now; s.phase = scrollY * .018;
     s.swell = Math.min(16, Math.max(s.swell, Math.abs(dy) / dt * 11));
-    s.sp = Math.max(0, Math.min(1, -h.getBoundingClientRect().top / Math.max(1, h.offsetHeight * .75)));
-    kick();
+    s.sp = Math.max(0, Math.min(1, h.dataset.v === "stage" ? scrollY / (innerHeight * .8) : -h.getBoundingClientRect().top / Math.max(1, h.offsetHeight * .75)));
+    if (!h.dataset.far) kick(); // no need to redraw once the field has faded out
   };
   addEventListener("scroll", on, { passive: true });
   s.step = () => { s.spS += (s.sp - s.spS) * .12; s.swell *= .95; if (s.swell < .05) s.swell = 0; return Math.abs(s.sp - s.spS) > .002 || s.swell > 0; };
@@ -2452,6 +2538,10 @@ function reliefLayout(h, cv) {
     const ph = document.querySelector("#projects > h2"); if (ph) { const r = rel(ph.getBoundingClientRect()); L.clears.push([r[0] - 50, r[1] - pad, r[2] + 50, r[3] + pad]); }
   }
   if (v === "split" && !small) { const n = rel(h.querySelector(".rf-name").getBoundingClientRect()); L.name = [n[0], 0, n[2] - n[0], H]; L.fade = [70, 120, 60, 90]; }
+  if (v === "stage") { // the name, centred in a field the size of the screen; soft at the edges, softest at the foot
+    const nh = small ? Math.min(360, H * .46) : Math.max(300, Math.min(470, W * .32));
+    L.name = [0, (H - nh) / 2, W, nh]; L.fade = [side, side, Math.min(140, H * .14), H * .3]; L.drift = false;
+  }
   if (v === "seam") { const b = H - RELIEF_SEAM, sec = h.getBoundingClientRect(); L.name = [0, 0, W, b]; L.seam = [b - 26, H - 8, Math.max(0, sec.left - cr.left)]; L.fade[3] = 0; L.drift = false; L.tilt = false; }
   L.amp = L.name[3] * (small ? .042 : .066);
   L.ls = small ? 4 : 6; // line spacing
