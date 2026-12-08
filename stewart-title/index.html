@@ -2046,10 +2046,11 @@ let portraitWidget = null, aboutTilt = null, pageTilts = [];
 /* The home headshot's card behaviour without the ASCII: a gentle lean toward the cursor anywhere on the page;
    hovering tilts it further toward the cursor, lifts it with a shadow, moves a glare with the card's angle and
    shifts the photo inside for depth; leaving eases it back. Same numbers as the home headshot. */
+const TILT_MAX = 8; // degrees an image leans on hover (the ASCII headshot has its own, stronger)
 class TiltCard {
   constructor(el, opts = {}) {
     this.flat = !!opts.flat; // flat: sit straight until hovered (no lean toward a far-off cursor)
-    this.grow = opts.grow == null ? .075 : opts.grow; // how much bigger it gets while hovered
+    this.grow = opts.grow == null ? .05 : opts.grow; // how much bigger it gets while hovered
     this.el = el; this.img = el.querySelector("img"); this.pin = el.querySelector(".me-pin"); this.raf = 0; this.dead = false;
     this.P = { nx: 0, ny: 0, tx: 0, ty: 0, h: 0 }; this.hov = false; this.lx = 0; this.ly = 0;
     if (STILL()) return;
@@ -2069,12 +2070,12 @@ class TiltCard {
     if (Math.abs(dx) < .0005 && Math.abs(dy) < .0005 && Math.abs(dh) < .002) return; // settled: stop until the cursor moves
     const k = hov ? .14 : .035;
     P.nx += dx * k; P.ny += dy * k; P.h += dh * (hov ? .1 : .04);
-    const nx = P.nx, ny = P.ny, lift = P.h, tilt = ASCII_CFG.parallaxTilt + (ASCII_CFG.hoverTilt - ASCII_CFG.parallaxTilt) * lift;
+    const nx = P.nx, ny = P.ny, lift = P.h, tilt = ASCII_CFG.parallaxTilt + (TILT_MAX - ASCII_CFG.parallaxTilt) * lift;
     // the image drifts inside its frame only while lifted, and by no more than about 14px a side, so nothing near an edge is cut off
-    const Z = 1 + Math.min(ASCII_CFG.parallaxZoom - 1, 28 / Math.max(1, Math.min(this.el.clientWidth, this.el.clientHeight))) * Math.max(0, lift);
+    const Z = 1 + Math.min(ASCII_CFG.parallaxZoom - 1, 18 / Math.max(1, Math.min(this.el.clientWidth, this.el.clientHeight))) * Math.max(0, lift);
     const el = this.el, sx = (el.clientWidth / 2) * (Z - 1), sy = (el.clientHeight / 2) * (Z - 1);
     el.style.transform = `perspective(800px) rotateX(${(-ny * tilt).toFixed(2)}deg) rotateY(${(nx * tilt).toFixed(2)}deg) scale(${(1 + this.grow * lift).toFixed(3)})`;
-    const rX = -ny * tilt, rY = nx * tilt, H = ASCII_CFG.hoverTilt, ang = Math.min(1, Math.hypot(rX, rY) / H);
+    const rX = -ny * tilt, rY = nx * tilt, H = TILT_MAX, ang = Math.min(1, Math.hypot(rX, rY) / H);
     el.style.setProperty("--gx", (50 - rY / H * 85).toFixed(1) + "%");
     el.style.setProperty("--gy", (50 + rX / H * 85).toFixed(1) + "%");
     el.style.setProperty("--shine", (lift * (.25 + .75 * ang)).toFixed(3));
