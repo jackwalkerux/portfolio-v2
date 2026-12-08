@@ -522,20 +522,23 @@ figure .jrow .img.fit img { width: 100%; height: 100%; object-fit: cover; }
 .figs.landscape { --n: 1; max-width: 880px; margin-inline: auto; width: 100%; } /* a landscape poster, as wide as the poster pairs */
 /* Arc'teryx process book: everything in one centred column, so the eye runs straight down the page; each chapter
    opens with a rule and a larger heading; images are never cropped (each keeps its own shape) */
-.proj.arc .proj-inner { --col: 680px; gap: 22px; }
+.proj.arc .proj-inner { --col: 880px; gap: 36px; }
 .proj.arc .proj-inner > :not(.mag) { width: 100%; max-width: var(--col); margin-inline: auto; }
 .proj.arc .proj-inner > .facts, .proj.arc .proj-inner > .col { max-width: var(--col); }
-.proj.arc .piece-h { font-size: var(--t4); margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--line); }
-.proj.arc .piece-h + * { margin-top: -6px; }
-.proj.arc .cols2 { gap: 16px 40px; }
-.proj.arc .jrows { max-width: var(--col); margin: 0 auto; }
+.proj.arc .piece-h { font-size: var(--t4); margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--line); }
+.proj.arc .piece-h + * { margin-top: -16px; }
+/* running text keeps a comfortable line length, starting on the column's left edge */
+.proj.arc .proj-inner > .piece-p, .proj.arc .proj-inner > .pull { max-width: 720px; margin-left: max(0px, (100% - var(--col)) / 2); margin-right: auto; }
+.proj.arc .cols2 { gap: 24px 64px; }
+.proj.arc .jrows { max-width: var(--col); margin: 0 auto; gap: 16px; } .proj.arc .jrow { gap: 16px; }
+.proj.arc .jrows figcaption, .proj.arc .figs figcaption, .proj.arc .chips-fig figcaption { margin-top: 6px; }
 .proj.arc .figs { margin-top: 0; }
 .proj.arc .figs.spread, .proj.arc .figs.pair { max-width: var(--col); }
 .proj.arc .figs.spread .img { border: 0; }
 .proj.arc figure .img.fit img { object-fit: contain; }
-.proj.arc .chips { gap: 8px; } .proj.arc .chip b { font-size: var(--t1); }
+.proj.arc .chips { gap: 14px; }
 .proj.arc .pull { margin-bottom: 0; }
-.proj.arc .figs.mark { --n: 1; max-width: 380px; }
+.proj.arc .figs.mark { --n: 1; max-width: 440px; }
 .figs.pair { --n: 2; max-width: 760px; margin-inline: auto; width: 100%; }
 .sub-h { font-size: var(--t4); font-weight: 700; margin: 28px 0 0; }
 .sub-p { color: var(--muted); margin-top: -8px; }
