@@ -534,23 +534,32 @@ figure .jrow .img.fit img { width: 100%; height: 100%; object-fit: cover; }
 .figs.landscape { --n: 1; max-width: 880px; margin-inline: auto; width: 100%; } /* a landscape poster, as wide as the poster pairs */
 /* Arc'teryx process book: everything in one centred column, so the eye runs straight down the page; each chapter
    opens with a rule and a larger heading; images are never cropped (each keeps its own shape) */
-.proj.arc .proj-inner { --col: 880px; gap: 36px; }
-.proj.arc .proj-inner > :not(.mag) { width: 100%; max-width: var(--col); margin-inline: auto; }
-.proj.arc .proj-inner > .facts, .proj.arc .proj-inner > .col { max-width: var(--col); }
-.proj.arc .piece-h { font-size: var(--t4); margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--line); }
-.proj.arc .piece-h + * { margin-top: -16px; }
+.proj.study .proj-inner { --col: 880px; gap: 36px; }
+.proj.study .proj-inner > :not(.mag) { width: 100%; max-width: var(--col); margin-inline: auto; }
+.proj.study .proj-inner > .facts, .proj.study .proj-inner > .col { max-width: var(--col); }
+.proj.study .piece-h { font-size: var(--t4); margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--line); }
+.proj.study .piece-h + * { margin-top: -16px; }
 /* running text keeps a comfortable line length, starting on the column's left edge */
-.proj.arc .proj-inner > .piece-p, .proj.arc .proj-inner > .pull { max-width: 720px; margin-left: max(0px, (100% - var(--col)) / 2); margin-right: auto; }
-.proj.arc .cols2 { gap: 24px 64px; }
-.proj.arc .jrows { max-width: var(--col); margin: 0 auto; gap: 16px; } .proj.arc .jrow { gap: 16px; }
-.proj.arc .jrows figcaption, .proj.arc .figs figcaption, .proj.arc .chips-fig figcaption { margin-top: 6px; }
-.proj.arc .figs { margin-top: 0; }
-.proj.arc .figs.spread, .proj.arc .figs.pair { max-width: var(--col); }
-.proj.arc .figs.spread .img { border: 0; }
-.proj.arc figure .img.fit img { object-fit: contain; }
-.proj.arc .chips { gap: 14px; }
-.proj.arc .pull { margin-bottom: 0; }
-.proj.arc .figs.mark { --n: 1; max-width: 440px; }
+.proj.study .proj-inner > .piece-p, .proj.study .proj-inner > .pull, .proj.study .proj-inner > p.col { max-width: 720px; margin-left: max(0px, (100% - var(--col)) / 2); margin-right: auto; }
+.proj.study .cols2 { gap: 24px 64px; }
+.proj.study .jrows { max-width: var(--col); margin: 0 auto; gap: 16px; } .proj.study .jrow { gap: 16px; }
+.proj.study .jrows figcaption, .proj.study .figs figcaption, .proj.study .chips-fig figcaption { margin-top: 6px; }
+.proj.study .figs { margin-top: 0; }
+.proj.study .figs.spread, .proj.study .figs.pair { max-width: var(--col); }
+.proj.study .figs.spread .img { border: 0; }
+.proj.study figure .img.fit img { object-fit: contain; }
+.proj.study .chips { gap: 14px; }
+.proj.study .pull { margin-bottom: 0; }
+.proj.study .figs.mark { --n: 1; max-width: 440px; }
+/* research write-ups in the column: findings sit under their chapter heading without a second rule */
+.proj.study .proj-inner > .facts { margin-top: 0; }
+.proj.study .finding { padding: 40px 0 8px; gap: 32px; }
+.proj.study .piece-h + .finding { border-top: 0; padding-top: 8px; }
+.proj.study .finding + .finding { margin-top: 32px; }
+.proj.study .myrole { margin-top: 0; }
+.proj.study .nums { gap: 16px 56px; }
+.proj.study .impact { gap: 28px; }
+.proj.study .recs { gap: 14px; }
 .figs.pair { --n: 2; max-width: 760px; margin-inline: auto; width: 100%; }
 .sub-h { font-size: var(--t4); font-weight: 700; margin: 28px 0 0; }
 .sub-p { color: var(--muted); margin-top: -8px; }
@@ -1404,14 +1413,13 @@ const MORE = [
     sections: [
       { h: "At a glance", blocks: [
         { nums: [["19", "participants tested"], ["3", "usability problems found"], ["9/9", "completed every key task on our redesign"]] },
-        { role: ["Designed the Figma prototype of our redesign that we used for unmoderated testing: new global navigation, checkout and artist pages.", "Wrote the usability test tasks, including a fourth task added in round 2 to stress-test the new navigation.", "Moderated sessions with participants P7 and P8, observed P1 and P2, and ran multiple rounds of testing.", "Co-wrote the research plan and completed an independent heuristic evaluation of the site."] } ] },
+        { role: ["Designed the Figma prototype of our redesign: new global navigation, checkout and artist pages.", "Wrote the usability test tasks.", "Moderated and observed sessions across multiple rounds of testing.", "Co-wrote the research plan and completed an independent heuristic evaluation."] } ] },
       { h: "The challenge", blocks: [
         { p: "Bandcamp lets fans pay artists directly; fans have paid artists $1.82 billion through it. But new fans, especially people coming from Spotify, struggle to find their way around the desktop site and to buy anything." },
         { quote: "We believed Bandcamp's segmented navigation forces people to know exactly what they want before they arrive, making them less likely to discover new artists or come back.", by: "Our hypothesis" } ] },
       { h: "Approach", blocks: [
         { steps: [["Heuristic review", "5 evaluators", "Each of us audited five workflows to find where Bandcamp breaks usability heuristics."], ["Moderated testing", "10 participants", "Remote think-aloud sessions on Zoom, to see where new users get lost and hear why."], ["Redesign prototype", "Figma", "I designed fixes for the three problem areas as a clickable prototype.", true], ["Unmoderated validation", "9 tests", "A pilot and two rounds of 4 on UserTesting.com, so no moderator could steer the result."]] },
-        { p: "Who we tested: Spotify listeners interested in physical media who had visited Bandcamp fewer than three times, recruited through a screener. We excluded design students, who judge interfaces like experts." },
-        { list: ["You recently found a band called “Caspian” that you really enjoy. Find some music that is alike to this band.", "You want to learn more about this artist aside from their music. Find 2 pieces of media about “Caspian” that are not music.", "Purchase a piece of physical media from “Caspian”. Please mind this is a prototype, you will not be asked to put in any personal information.", "You enjoyed the physical media you bought, so you want a piece of merchandise. Purchase a t-shirt from “Caspian”. Please mind this is a prototype, you will not be asked to put in any personal information."], cap: "The unmoderated test tasks I wrote" } ] },
+        { p: "Who we tested: Spotify listeners interested in physical media who had visited Bandcamp fewer than three times." } ] },
       { h: "Key findings", blocks: [
         { finding: { n: "01", h: "Navigation changes from page to page, so people get lost", tag: "Consistency & standards · Flexibility & efficiency",
           before: ["0/9", "reached an editorial from the radio page"], before2: ["6/9", "escaped with the back button or the logo"],
@@ -1420,22 +1428,20 @@ const MORE = [
         { finding: { n: "02", h: "Checkout hides the price until it's too late", tag: "Visibility of system status · Error prevention",
           before: ["0/9", "saw the total before payment"], before2: ["6/9", "had to start checkout just to see the price"],
           after: ["9/9", "completed a purchase"], after2: ["8/9", "rated it “very easy”"],
-          quote: ["Whoa, is this checking out? Is this counting?", "P7, a session I moderated"], quote2: ["That worked like I would expect on most websites.", "UMP9, validation"], figs: [["bc-buy-before", "Before: no total in the purchase dialog"], ["bc-buy-after", "After: the full price up front"]] } },
+          quote: ["Whoa, is this checking out? Is this counting?", "P7, a session I moderated"], figs: [["bc-buy-before", "Before: no total in the purchase dialog"], ["bc-buy-after", "After: the full price up front"]] } },
         { finding: { n: "03", h: "Artist pages bury the way to discover more music", tag: "Consistency & standards · Flexibility & efficiency",
           before: ["44%", "found similar music at all"], before2: ["0/9", "found it from the artist's page"],
           after: ["100%", "found similar music from the artist's page"],
-          quote: ["Do I need to read all of this when you're just trying to look for one specific thing?", "P3"], quote2: ["Overall, it was exactly where I thought it would be. So I'd have to give this a five.", "UMP8, validation"], figs: [["bc-artist-before", "Before: a long, dense artist page"], ["bc-artist-after", "After: a clear layout with a Similar media tab"]] } } ] },
+          quote: ["Do I need to read all of this when you're just trying to look for one specific thing?", "P3"], figs: [["bc-artist-before", "Before: a long, dense artist page"], ["bc-artist-after", "After: a clear layout with a Similar media tab"]] } } ] },
       { h: "Recommendations", blocks: [
         { recs: [["01", "One global navigation bar on every page, with breadcrumbs, replacing the many nav variants."], ["02", "A checkout that follows the familiar e-commerce pattern, showing the full price, shipping included, before payment."], ["03", "Simpler artist pages with clear calls to action for items on sale, and a Similar media tab for songs, radio and editorials."]] } ] },
       { h: "Impact", blocks: [
-        { p: "Bandcamp's segmented navigation, confusing layouts and unusual purchase flow force people to arrive knowing exactly what they want. That makes them less likely to return, and it hurts how easily artists and albums get discovered. Our redesign removed those blockers in testing." },
         { impact: [
-          ["For fans", "9/9", "found similar music from an artist's page, up from 44%. Discovery no longer means starting over from the home page."],
-          ["For artists", "9/9", "completed a purchase with the full price shown up front. Buying directly from artists is Bandcamp's core value, and checkout no longer gets in the way."],
-          ["For Bandcamp", "8/9", "rated the new checkout “very easy”. Hidden shipping and unclear prices were costing Bandcamp the users most willing to spend; a familiar checkout reduces abandoned carts."] ] },
-        { p: "We presented these findings and validated recommendations at our final presentation." } ] },
+          ["For fans", "9/9", "found similar music from an artist's page, up from 44%."],
+          ["For artists", "9/9", "completed a purchase with the full price shown up front."],
+          ["For Bandcamp", "8/9", "rated the new checkout “very easy”."] ] } ] },
       { h: "Reflection", blocks: [
-        { p: "This was a super interesting project. It let me research at a depth I haven't been able to before. Bandcamp had very unique problems centred on navigation, and testing for that was a challenge: when navigation works, participants don't tend to comment on it, even when prompted." } ] }
+        { quote: "This project let me research at a depth I haven't been able to before. Testing navigation was the challenge: when it works, participants don't tend to comment on it, even when prompted." } ] }
     ]},
   { id: "savannah-parking", hidden: true, title: "Savannah Parking", // hidden for now: no card, not in Next project summary: "A redesign of how people find and pay for parking in downtown Savannah.",
     meta: "App redesign · 2026", hero: "cover-savannah-parking",
@@ -1474,14 +1480,14 @@ const MORE = [
 
 // A case study folded into a Beyond UX section: its title becomes the project, its sections become sub-heads
 function asProject(p) {
-  const out = [{ h: `${p.title}${p.sub ? " " + p.sub : ""}`, p: p.summary }, { facts: p.facts }, { figs: [[p.hero, ""]], n: 1 }];
+  const out = [{ h: `${p.title}${p.sub ? " " + p.sub : ""}`, cls: "study", p: p.summary }, { facts: p.facts }, { figs: [[p.hero, ""]], n: 1 }];
   p.sections.forEach(sc => { out.push({ t: sc.h }); out.push(...sc.blocks); });
   return out;
 }
 const OTHER = [
   { id: "graphic-design", tab: "Graphic design", cover: "arc-cover", blurb: "Arc'teryx report book, posters and type", title: "Graphic design", lede: "A collection of various graphic design works I’ve made professionally and personally.",
     blocks: [
-      { h: "Arc’teryx Progress Report Book", cls: "arc", p: "Magazine I designed and printed focusing on Arc’teryx’ brand growth" },
+      { h: "Arc’teryx Progress Report Book", cls: "study", p: "Magazine I designed and printed focusing on Arc’teryx’ brand growth" },
       { mag: { label: "Arc’teryx Climate Report Book", pages: 14, src: i => `assets/mag/arc-${String(i).padStart(2, "0")}.webp` } },
       { t: "Research & Positioning" },
       { cols: [
