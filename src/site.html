@@ -530,7 +530,7 @@ figure .jrow .img.fit img { width: 100%; height: 100%; object-fit: cover; }
 /* running text keeps a comfortable line length, starting on the column's left edge */
 .proj.study .proj-inner > .piece-p, .proj.study .proj-inner > .pull, .proj.study .proj-inner > p.col { max-width: 720px; margin-left: max(0px, (100% - var(--col)) / 2); margin-right: auto; }
 .proj.study .proj-inner > .cols2 { max-width: 980px; gap: 24px 48px; grid-template-columns: minmax(0, 290px) minmax(0, 640px); justify-content: center; } /* the longer list gets the wider column, so both run about the same height */
-.proj.study .piece-h:has(+ .cols2) { text-align: center; }
+.proj.study .piece-h:has(+ .cols2) { max-width: 978px; } /* left edge lines up with the two lists below */
 @media (max-width: 760px) { .proj.study .proj-inner > .cols2 { grid-template-columns: 1fr; } }
 .proj.study .jrows { max-width: var(--col); margin: 0 auto; gap: 16px; } .proj.study .jrow { gap: 16px; }
 .proj.study .jrows figcaption, .proj.study .figs figcaption, .proj.study .chips-fig figcaption { margin-top: 6px; }

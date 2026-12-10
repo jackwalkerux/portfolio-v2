@@ -5,8 +5,13 @@ description: Jack Walker's portfolio v2 (jackwalkerux.github.io/portfolio-v2). U
 
 # Portfolio v2
 
-Jack's second portfolio, a single-page site. The live site, **walkerjack.com (v1), is a different repo and must
-never change** — every edit here is v2 only.
+Jack's second portfolio, a single-page site. Every edit goes to **v2 by default**.
+
+The live, public site, **walkerjack.com (v1)**, is a separate repo (`/home/user/portfolio`, GitHub
+`BiscuitMonkey/portfolio`, built the same way). Change and push v1 **only when Jack explicitly says so** in that
+request ("push this to v1", "put it on the live site"). An earlier "yes" doesn't carry over to later changes.
+When Jack does ask, port the change by hand (v1 and v2 have drifted apart: v2 has the Relief stage, tilt hover,
+study columns and more), build and check v1 the same way, and say exactly what went live.
 
 ## The work loop
 
@@ -29,8 +34,8 @@ For patches to `src/site.html`, prefer small Python scripts with exact, asserted
 **Words**
 - Use Jack's own text. Never invent facts, numbers, dates, names or quotes. If a caption, label or year is
   unknown, ask or leave it out, and say so.
-- Any text you write yourself (labels, alt text, captions, rewrites), list it in your reply so he can check it.
-- Cutting text to improve readability is fine when he asks; say exactly what was cut. Git history keeps the rest.
+- Any text you write yourself (labels, alt text, captions, rewrites), list it in your reply so Jack can check it.
+- Cutting text to improve readability is fine when Jack asks; say exactly what was cut. Git history keeps the rest.
 - No all-caps labels.
 
 **Look**
