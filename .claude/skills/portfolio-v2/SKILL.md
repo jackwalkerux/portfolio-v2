@@ -13,6 +13,12 @@ request ("push this to v1", "put it on the live site"). An earlier "yes" doesn't
 When Jack does ask, port the change by hand (v1 and v2 have drifted apart: v2 has the Relief stage, tilt hover,
 study columns and more), build and check v1 the same way, and say exactly what went live.
 
+## Dev mode
+
+`?dev` on any page turns on Jack's tools and remembers it in that browser (`?dev=off` ends it): the
+Original/Relief header switch, the Experiments page at `#lab`, and hidden projects (`hidden: true`, e.g.
+Savannah Parking). Visitors never see these. `?draft` separately shows the yellow "To add" notes.
+
 ## The work loop
 
 1. Edit `src/site.html` (CSS in `<style>`, all JS in one `<script>`). `src/head.html` holds `<head>` and

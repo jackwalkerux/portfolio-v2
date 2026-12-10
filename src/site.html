@@ -107,7 +107,7 @@ main { padding-block: 56px 96px; }
 .qlink:hover { border-color: var(--link); }
 .qlink svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .featured { display: grid; gap: 44px; margin-top: 32px; scroll-margin-top: 72px; }
-.featured > h2 { font-size: var(--t5); font-weight: 800; letter-spacing: -0.015em; text-align: center; }
+.featured > h2, .more > h2, .peaks > h2 { font-size: var(--t5); font-weight: 800; letter-spacing: -0.015em; }
 .portrait-wrap { display: grid; gap: 10px; justify-items: center; }
 .ascii-reveal { position: relative; width: 100%; max-width: 320px; background: var(--wash); border-radius: 10px; overflow: hidden; cursor: crosshair; }
 .ascii-reveal canvas { display: block; width: 100%; height: 100%; }
@@ -169,7 +169,7 @@ main { padding-block: 56px 96px; }
 .hl-tag { font-weight: 700; color: var(--link); }
 
 .more { margin-top: 88px; padding-top: 32px; border-top: 1px solid var(--line); display: grid; gap: 28px; }
-.more > h2 { font-size: var(--t4); }
+
 .more .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
 .more .card h2 { font-size: var(--t3); }
 /* 3-wide preview */
@@ -184,7 +184,7 @@ main { padding-block: 56px 96px; }
 .preview-note { margin: -12px 0 24px; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 8px; font-size: var(--t2); color: var(--muted); }
 .more .card p { font-size: var(--t2); }
 .peaks { margin-top: 88px; padding-top: 32px; border-top: 1px solid var(--line); display: grid; gap: 28px; }
-.peaks > h2 { font-size: var(--t4); }
+
 .peak-list { display: grid; gap: 20px; }
 .peak { display: grid; grid-template-columns: 225px minmax(0, 1fr) minmax(280px, 340px); gap: 14px; align-items: center; padding: 28px 28px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--ink) 3%, var(--bg)); /* neutral grey, not the green-tinted wash */ }
 .peak-info { display: grid; gap: 6px; justify-items: start; }
@@ -1271,13 +1271,18 @@ body.stage-home main { padding-bottom: 160px; }
     <a href="https://docs.google.com/document/d/1mGROeCkXO7EfalpkPrIcKyBy4O6SBVWwhnJC-PkvSiQ/export?format=pdf" download aria-label="Download résumé (PDF)" class="f-dl">Résumé<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 19h14"/></svg></a>
   </div>
 </div>
-<div class="wrap f-base"><span>© 2026 Jack Walker</span><span>Savannah, GA · Dallas, TX</span></div>
+<div class="wrap f-base"><span>© <span class="f-year">2026</span> Jack Walker</span><span>Savannah, GA · Dallas, TX</span></div>
 </footer>
 
 <script>
 /* Motion: everything that moves on its own checks STILL(), which follows the system's reduced-motion setting. */
 const STILL = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* Draft notes (yellow boxes) mark what Jack still needs to supply. Set to false to hide them all. */
+let DEV = (() => { try {
+  const m = location.search.match(/[?&]dev(=off)?\b/);
+  if (m) { m[1] ? localStorage.removeItem("jw-dev") : localStorage.setItem("jw-dev", "1"); }
+  return localStorage.getItem("jw-dev") === "1";
+} catch (e) { return /[?&]dev\b/.test(location.search) && !/[?&]dev=off/.test(location.search); } })(); // Jack's tools: header switch, #lab, hidden projects
 let DRAFT = false; // true shows the yellow "To add" notes and empty placeholder sections (turned on for preview pages)
 const ASSETS = {"cover-quarters": "assets/cover-quarters.webp", "cover-stewart-title": "assets/cover-stewart-title.png", "cover-amazon-music": "assets/cover-amazon-music-2.webp", "cover-savannah-parking": "assets/cover-savannah-parking.webp", "cover-national-park-service": "assets/cover-national-park-service.webp", "cover-nps-card": "assets/cover-nps-card-v2.webp", "bc-cover": "assets/bc-cover.webp", "bc-card": "assets/bc-card-2.webp", "bc-nav-before": "assets/bc-nav-before.webp", "bc-nav-after": "assets/bc-nav-after.webp", "bc-radio-after": "assets/bc-radio-after.webp", "bc-buy-before": "assets/bc-buy-before.webp", "bc-ship-before": "assets/bc-ship-before.webp", "bc-buy-after": "assets/bc-buy-after.webp", "bc-ship-after": "assets/bc-ship-after.webp", "bc-artist-before": "assets/bc-artist-before.webp", "bc-artist-after": "assets/bc-artist-after.webp", "cover-nest-thermostat": "assets/cover-nest-thermostat.webp", "nps-topo": "assets/nps-topo.webp", "nps-real": "assets/nps-real.webp", "nps-nat": "assets/nps-nat.webp", "nps-con": "assets/nps-con.webp", "nps-color": "assets/nps-color.webp", "nps-type": "assets/nps-type.webp", "nps-layout": "assets/nps-layout.webp", "nps-mirage": "assets/nps-mirage.webp", "nps-sunday": "assets/nps-sunday.png", "nps-hikeon": "assets/nps-hikeon.webp", "nps-palette": "assets/nps-palette.webp", "nps-typefaces": "assets/nps-typefaces.webp", "nps-shapes": "assets/nps-shapes.webp", "nps-illus": "assets/nps-illus.webp", "nps-components": "assets/nps-components.webp", "nps-flow": "assets/nps-flow.webp", "nest-lookbook": "assets/nest-lookbook.webp", "nest-poster": "assets/nest-poster.webp", "nest-summary": "assets/nest-summary.webp", "nest-sg1": "assets/nest-sg1.png", "nest-sg2": "assets/nest-sg2.png", "nest-sg3": "assets/nest-sg3.png", "nest-sg4": "assets/nest-sg4.png", "nest-sg5": "assets/nest-sg5.png", "nest-sg6": "assets/nest-sg6.png", "nest-eco": "assets/nest-eco.png", "nest-cool": "assets/nest-cool.webp", "nest-heat": "assets/nest-heat.webp", "nest-home": "assets/nest-home.png", "nest-schedule": "assets/nest-schedule.png", "fr-hero": "assets/fr-hero.webp", "fr-obs1": "assets/fr-obs1.webp", "fr-obs2": "assets/fr-obs2.webp", "fr-stake": "assets/fr-stake.png", "fr-screener": "assets/fr-screener.png", "fr-questions": "assets/fr-questions.png", "fr-insights": "assets/fr-insights.png", "fr-workshop": "assets/fr-workshop.webp", "fr-kit": "assets/fr-kit.webp", "fr-data": "assets/fr-data.webp", "fr-aff1": "assets/fr-aff1.webp", "fr-aff2": "assets/fr-aff2.webp", "fr-front": "assets/fr-front.webp", "fr-back": "assets/fr-back.webp", "fr-p12": "assets/fr-p12.webp", "fr-p34": "assets/fr-p34.webp", "fr-p56": "assets/fr-p56.webp", "fr-mock": "assets/fr-mock.webp", "gd-chloris": "assets/gd-chloris.webp", "gd-film": "assets/gd-film.png", "gd-type": "assets/gd-type.webp", "pw-back": "assets/pw-back.webp", "pw-front": "assets/pw-front.webp", "pw-sticker": "assets/pw-sticker.webp", "pw-sticker-ai": "assets/pw-sticker-ai.webp", "pw-coaster": "assets/pw-coaster.webp", "pw-coaster-ai": "assets/pw-coaster-ai.webp", "id-model": "assets/id-model.webp", "id-proto": "assets/id-proto.webp", "nps-landing": "assets/nps-landing.mp4", "nps-alaska": "assets/nps-alaska.mp4", "nps-denali": "assets/nps-denali.mp4", "jack-walker-headshot": "assets/jack-walker-headshot.webp", "arc-cover": "assets/arc-cover.webp", "arc-fb": "assets/arc-fb.webp", "arc-p12": "assets/arc-p12.webp", "arc-p34": "assets/arc-p34.webp", "arc-p78": "assets/arc-p78.webp", "arc-p910": "assets/arc-p910.webp", "arc-p1112": "assets/arc-p1112.webp", "arc-rebird": "assets/arc-rebird.webp", "gd-bigbend1": "assets/gd-bigbend1.webp", "gd-bigbend2": "assets/gd-bigbend2.webp", "gd-brand": "assets/gd-brand.webp", "gd-chloris2": "assets/gd-chloris2.webp", "gd-chloris3": "assets/gd-chloris3.webp", "gd-escape": "assets/gd-escape.webp", "gd-farm1": "assets/gd-farm1.webp", "gd-farm2": "assets/gd-farm2.webp", "gd-farm3": "assets/gd-farm3.webp", "gd-farm4": "assets/gd-farm4.webp", "gd-focus": "assets/gd-focus.webp", "gd-hwy-poster": "assets/gd-hwy-poster.webp", "gd-mntpr": "assets/gd-mntpr.webp", "gd-nina1": "assets/gd-nina1.webp", "gd-nina2": "assets/gd-nina2.webp", "id-gpu1": "assets/id-gpu1.webp", "id-gpu2": "assets/id-gpu2.webp", "id-gpu3": "assets/id-gpu3.webp", "id-gpu4": "assets/id-gpu4.webp", "id-gpu5": "assets/id-gpu5.webp", "id-gpu6": "assets/id-gpu6.webp", "lamp-01": "assets/lamp-01.webp", "lamp-02": "assets/lamp-02.webp", "lamp-03": "assets/lamp-03.webp", "lamp-04": "assets/lamp-04.webp", "lamp-05": "assets/lamp-05.webp", "lamp-06": "assets/lamp-06.webp", "lamp-07": "assets/lamp-07.webp", "lamp-08": "assets/lamp-08.webp", "lamp-09": "assets/lamp-09.webp", "lamp-10": "assets/lamp-10.webp", "lamp-11": "assets/lamp-11.webp", "lamp-12": "assets/lamp-12.webp", "lamp-13a": "assets/lamp-13a.webp", "lamp-13b": "assets/lamp-13b.webp", "pw-bmw-ai": "assets/pw-bmw-ai.webp", "arc-logo": "assets/arc-logo.webp", "arc-dev-infinity": "assets/arc-dev-infinity.webp", "huck-1": "assets/huck-1.webp", "huck-2": "assets/huck-2.webp", "huck-3": "assets/huck-3.webp", "huck-4": "assets/huck-4.webp", "huck-5": "assets/huck-5.webp", "huck-6": "assets/huck-6.webp", "huck-7": "assets/huck-7.webp", "huck-8": "assets/huck-8.webp", "emory-1": "assets/emory-1.webp", "emory-2": "assets/emory-2.webp", "emory-3": "assets/emory-3.webp", "emory-4": "assets/emory-4.webp", "emory-6": "assets/emory-6.webp", "emory-7": "assets/emory-7.webp", "q-add-after": "assets/q-add-after-2.webp", "q-add-before": "assets/q-add-before-2.webp", "q-chores-after": "assets/q-chores-after-2.webp", "q-chores-before": "assets/q-chores-before-2.webp", "q-home-after": "assets/q-home-after-2.webp", "q-home-before": "assets/q-home-before-2.webp", "q-pay-after": "assets/q-pay-after-2.webp", "q-pay-before": "assets/q-pay-before-2.webp", "q-penny-parts": "assets/q-penny-parts-cut.webp", "q-lookbook": "assets/q-lookbook.webp", "q-features": "assets/q-features.webp", "q-penny-progress": "assets/q-penny-progress.webp", "q-annotated": "assets/q-annotated.webp", "q-concept-drawing": "assets/q-concept-drawing-cut.webp", "q-sketches": "assets/q-sketches-cut.webp", "q-pennies": "assets/q-pennies-cut.webp", "q-penny-states": "assets/q-penny-states-cut.webp", "q-poster": "assets/q-poster.webp", "am-workshop": "assets/am-workshop.webp", "am-board": "assets/am-board.webp", "am-badge": "assets/am-badge.webp", "am-shoot": "assets/am-shoot.webp", "am-team": "assets/am-team.webp", "am-demo": "assets/am-demo.webp", "am-portrait": "assets/am-portrait.webp", "am-uxteam": "assets/am-uxteam-3.webp", "logo-stewart": "assets/logo-stewart-2.png", "logo-amazon": "assets/logo-amazon-smile.png", "logo-nps": "assets/logo-nps-2.png", "arc-hikers": "assets/arc-hikers.webp", "arc-climber": "assets/arc-climber.webp", "arc-skier": "assets/arc-skier.webp", "arc-ridge": "assets/arc-ridge.webp", "arc-cycle": "assets/arc-cycle.webp", "arc-ins-board": "assets/arc-ins-board.webp", "arc-ins-services": "assets/arc-ins-services.webp", "arc-ins-circles": "assets/arc-ins-circles.webp", "arc-ins-mountains": "assets/arc-ins-mountains.webp", "arc-ins-rockies": "assets/arc-ins-rockies.webp", "arc-ins-route": "assets/arc-ins-route.webp", "arc-ins-straw": "assets/arc-ins-straw.webp", "arc-ins-nothing": "assets/arc-ins-nothing.webp", "arc-ins-fashion": "assets/arc-ins-fashion.webp", "arc-ins-drops": "assets/arc-ins-drops.webp", "arc-ins-jacket": "assets/arc-ins-jacket.webp", "arc-img-purple": "assets/arc-img-purple.webp", "arc-img-green": "assets/arc-img-green.webp", "arc-cliff": "assets/arc-cliff.webp", "arc-type2": "assets/arc-type2.webp", "arc-sp-1": "assets/arc-sp-1.webp", "arc-sp-2": "assets/arc-sp-2.webp", "arc-sp-3": "assets/arc-sp-3.webp", "arc-sp-4": "assets/arc-sp-4.webp", "arc-sp-5": "assets/arc-sp-5.webp", "arc-sp-6": "assets/arc-sp-6.webp", "arc-sp-7": "assets/arc-sp-7.webp", "arc-sp-8": "assets/arc-sp-8.webp", "arc-sp-9": "assets/arc-sp-9.webp", "arc-fab-zip": "assets/arc-fab-zip.webp", "arc-fab-green": "assets/arc-fab-green.webp", "arc-fab-tag": "assets/arc-fab-tag.webp", "arc-fab-ladybug": "assets/arc-fab-ladybug.webp", "arc-fab-dark": "assets/arc-fab-dark.webp", "arc-fab-orange": "assets/arc-fab-orange.webp", "arc-fab-teal": "assets/arc-fab-teal.webp", "arc-fab-yellow": "assets/arc-fab-yellow.webp", "arc-fab-purple": "assets/arc-fab-purple.webp", "arc-fab-blue": "assets/arc-fab-blue.webp", "arc-cover-concept": "assets/arc-cover-concept.webp", "arc-ph-peak": "assets/arc-ph-peak.webp", "arc-ph-land": "assets/arc-ph-land.webp", "arc-ph-knit": "assets/arc-ph-knit.webp", "arc-ph-orange": "assets/arc-ph-orange.webp", "arc-ph-green": "assets/arc-ph-green.webp", "arc-ph-purple": "assets/arc-ph-purple.webp", "arc-ph-tag": "assets/arc-ph-tag.webp", "arc-ph-strip": "assets/arc-ph-strip.webp", "gd-focus-goggles": "assets/gd-focus-goggles.webp", "gd-memories-of-melody": "assets/gd-memories-of-melody.webp", "gd-daftpunk-symbol1": "assets/gd-daftpunk-symbol1.webp", "gd-daftpunk-symbol2": "assets/gd-daftpunk-symbol2.webp", "gd-daftpunk-pop": "assets/gd-daftpunk-pop.webp", "gd-daftpunk-riso": "assets/gd-daftpunk-riso.webp"};
 // each image's pixel size, so the browser reserves its space before it loads (the page doesn't grow and shift later)
@@ -1294,7 +1299,7 @@ const RESUME_PDF = "https://docs.google.com/document/d/1mGROeCkXO7EfalpkPrIcKyBy
 const FEATURED = [
   { id: "quarters", title: "Quarters", highlight: true, proto: "quarters-prototype.html", summary: "An iPhone app and smart fridge magnet that helps roommates split rent and chores.",
     meta: "Project lead · Fall 2026", hero: "q-lookbook", thumb: "cover-quarters",
-    facts: { Role: "Project lead", Team: "5-person multifaceted team", Timeline: "Fall 2026", Tools: "Figma, Illustrator, After Effects, Premiere Pro" },
+    facts: { Role: "Project lead", Team: "Team of 5", Timeline: "Fall 2026", Tools: "Figma, Illustrator, After Effects, Premiere Pro" },
     sections: [
       { h: "At a glance", blocks: [
         { p: "I led a five-person SCAD team designing Quarters: one app for the house, and one Penny for the fridge. The app holds rent, bills, chores and the house rules. The Penny shows how the house is doing, one quarter per roommate, without anyone sending a text." },
@@ -1345,7 +1350,7 @@ const FEATURED = [
         { quote: "Now picture every house like hers. Every rent paid on time. Every chore with a name on it. Every group chat back to being a group chat." } ] }
     ]},
   { id: "amazon-music", // add ?draft before the # to see the "To add" notes
-    title: "Amazon Music", sub: "SCADpro", tilt: true, cardNote: "Under NDA, Limited information", notice: "This project is under NDA, so I can't talk about it in depth. This page focuses on my role, the team, and some processes.", summary: "New ways for young adults to discover, experience and engage with Amazon Music across the Amazon ecosystem.",
+    title: "Amazon Music", sub: "SCADpro", tilt: true, cardNoteBelow: "Under NDA, limited information.", notice: "This project is under NDA, so I can't talk about it in depth. This page focuses on my role, the team, and some processes.", summary: "New ways for young adults to discover, experience and engage with Amazon Music across the Amazon ecosystem.",
     meta: "SCADpro client project · Spring 2026", hero: "cover-amazon-music",
     facts: { Role: "UX Designer", Team: "SCADpro × Amazon Music", Timeline: "Mar to Jun 2026", Tools: "Figma" },
     sections: [
@@ -1353,7 +1358,7 @@ const FEATURED = [
         { split: { ps: ["Through SCADpro, our team worked with Amazon Music on how young adults discover, experience and engage with music. I designed touchpoints connecting Amazon Music with Prime Video, Retail, Audible, Kindle and Alexa+, for one entertainment experience that reaches beyond current listeners.", "I was a UX designer on a team of students from around 15 different majors. I personally worked on a large number of still screens, prototypes and mockups across many devices and screen formats, from Kindles to smart TVs and Alexa."], figs: [["am-uxteam", "The UX design team"], ["am-badge", "My SCADpro × Amazon Music badge"], ["am-portrait", "Me, at the team photo shoot"]], kind: "team" } },
         { todo: "What Amazon Music asked for, in general terms you're allowed to share: who the audience was and what the team set out to change." } ] },
       { h: "How we worked", blocks: [
-        { steps: [["Check-in 1", "", "Early research and a first concept check-in."], ["Midpoint", "", "We presented multiple concepts and decided which one to hone in on."], ["Check-in 2", "", "A refined version of that idea, with research to back it up."], ["Final presentation", "", "Our final deliverables and what we created."]] },
+        { steps: [["Check-in 1", "", "Early research and a first concept check-in."], ["Midpoint", "", "We presented multiple concepts and decided which one to home in on."], ["Check-in 2", "", "A refined version of that idea, with research to back it up."], ["Final presentation", "", "Our final deliverables and what we created."]] },
         { figs: [["am-workshop", "Synthesis workshop at SCADpro", { x: 14.3, y: 27, alt: "I'm presenting at the board, far left in the green shirt" }], ["am-board", "Personalized discovery ideas from our intercept interviews in Forsyth Park, where we asked people how they find and listen to music"]], kind: "sbs" },
         { todo: "Optional: mark a milestone you led and it shows as Led by me." } ] },
       { h: "Outcome", blocks: [
@@ -1398,8 +1403,8 @@ const FEATURED = [
 
 const MORE = [
   { id: "bandcamp-testing", title: "Bandcamp", sub: "Usability Research", summary: "Bandcamp makes new fans work too hard to find music and pay for it. I designed the redesign prototype and wrote the tests that proved it fixed three core problems.",
-    meta: "UX research · Fall 2026", hero: "bc-cover", thumb: "bc-card", href: "#beyond-ux/fridge-research", // the full study lives in Beyond UX › Research
-    facts: { "My role": "Prototype designer, test writer, moderator", Team: "5 UX researchers", Timeline: "Fall 2026 · 10 weeks", Methods: "Heuristic review, moderated + unmoderated testing" },
+    meta: "Prototype designer · Fall 2026", hero: "bc-cover", thumb: "bc-card", href: "#beyond-ux/fridge-research", // the full study lives in Beyond UX › Research
+    facts: { "My role": "Prototype designer, test writer, moderator", Team: "Team of 5 UX researchers", Timeline: "Fall 2026 · 10 weeks", Methods: "Heuristic review, moderated + unmoderated testing" },
     sections: [
       { h: "At a glance", blocks: [
         { nums: [["19", "participants tested"], ["3", "usability problems found"], ["9/9", "completed every key task on our redesign"]] },
@@ -1420,20 +1425,20 @@ const MORE = [
           after: ["9/9", "completed a purchase"], after2: ["8/9", "rated it “very easy”"],
           quote: ["Whoa, is this checking out? Is this counting?", "P7, a session I moderated"], figs: [["bc-buy-before", "Before: no total in the purchase dialog"], ["bc-buy-after", "After: the full price up front"]] } },
         { finding: { n: "03", h: "Artist pages bury the way to discover more music", tag: "Consistency & standards · Flexibility & efficiency",
-          before: ["44%", "found similar music at all"], before2: ["0/9", "found it from the artist's page"],
-          after: ["100%", "found similar music from the artist's page"],
+          before: ["4/9", "found similar music at all"], before2: ["0/9", "found it from the artist's page"],
+          after: ["9/9", "found similar music from the artist's page"],
           quote: ["Do I need to read all of this when you're just trying to look for one specific thing?", "P3"], figs: [["bc-artist-before", "Before: a long, dense artist page"], ["bc-artist-after", "After: a clear layout with a Similar media tab"]] } } ] },
       { h: "Recommendations", blocks: [
         { recs: [["01", "One global navigation bar on every page, with breadcrumbs, replacing the many nav variants."], ["02", "A checkout that follows the familiar e-commerce pattern, showing the full price, shipping included, before payment."], ["03", "Simpler artist pages with clear calls to action for items on sale, and a Similar media tab for songs, radio and editorials."]] } ] },
       { h: "Impact", blocks: [
         { impact: [
-          ["For fans", "9/9", "found similar music from an artist's page, up from 44%."],
+          ["For fans", "9/9", "found similar music from an artist's page, up from 4/9."],
           ["For artists", "9/9", "completed a purchase with the full price shown up front."],
           ["For Bandcamp", "8/9", "rated the new checkout “very easy”."] ] } ] },
       { h: "Reflection", blocks: [
         { quote: "This project let me research at a depth I haven't been able to before. Testing navigation was the challenge: when it works, participants don't tend to comment on it, even when prompted." } ] }
     ]},
-  { id: "savannah-parking", hidden: true, title: "Savannah Parking", // hidden for now: no card, not in Next project summary: "A redesign of how people find and pay for parking in downtown Savannah.",
+  { id: "savannah-parking", hidden: true, title: "Savannah Parking", summary: "A redesign of how people find and pay for parking in downtown Savannah.", // hidden for now: no card, not in Next project
     meta: "App redesign · 2026", hero: "cover-savannah-parking",
     facts: { Timeline: "2026", Platform: "Mobile", Tools: "Figma, Illustrator" },
     sections: [
@@ -1450,7 +1455,7 @@ const MORE = [
       { h: "The redesign", blocks: [
         { figs: [["nest-eco", "Eco Mode — the resting state, in green"], ["nest-cool", "Cooling shows the target and the time to get there: 70 → 68, 15 minutes left"], ["nest-heat", "Heating gets the same treatment in orange"]], kind: "dials bare" } ] },
       { h: "Key decisions", blocks: [
-        { decision: { h: "Savings in dollars, not just degrees", p: "The home screen pairs the set temperature with an Eco Suggestion and a daily tally of hours run, kWh used and money saved. 'Greener and more affordable' becomes something you can read every morning instead of a slogan.",
+        { decision: { h: "Savings in dollars, not just degrees", p: "The home screen pairs the set temperature with an Eco Suggestion and a daily tally of hours run, kWh used and money saved. “Greener and more affordable” becomes something you can read every morning instead of a slogan.",
           kind: "phones two bare", figs: [["nest-home", "Home: set temperature, Eco Suggestion, and daily insights"]] } },
         { decision: { h: "One color per mode, on the wall and in your hand", p: "Eco is green, cooling is blue, heating is orange — on the thermostat dial, in the app's progress bars, in every status pill. You can read the system's state from across the room, on either surface." } },
         { decision: { h: "A schedule that reads like a calendar", p: "Scheduling borrows the shape of a calendar app — Sleep and Work blocks on a week grid — so a first schedule takes seconds to understand.",
@@ -1475,14 +1480,14 @@ function asProject(p) {
   return out;
 }
 const OTHER = [
-  { id: "graphic-design", tab: "Graphic design", cover: "arc-cover", blurb: "Arc'teryx report book, posters and type", title: "Graphic design", lede: "A collection of various graphic design works I’ve made professionally and personally.",
+  { id: "graphic-design", tab: "Graphic design", cover: "arc-cover", blurb: "Arc’teryx progress report book, posters and type", title: "Graphic design", lede: "A collection of various graphic design works I’ve made professionally and personally.",
     blocks: [
-      { h: "Arc’teryx Progress Report Book", cls: "study", p: "Magazine I designed and printed focusing on Arc’teryx’ brand growth" },
+      { h: "Arc’teryx Progress Report Book", cls: "study", p: "Magazine I designed and printed focusing on Arc’teryx’s brand growth" },
       { mag: { label: "Arc’teryx Climate Report Book", pages: 14, src: i => `assets/mag/arc-${String(i).padStart(2, "0")}.webp` } },
       { t: "Research & Positioning" },
       { cols: [
         { h: "Who are they?", list: ["“Obsessively designed gear”", "For mountain athletes", "Every piece serves a purpose", "Intentionality", "Imagery that contains the ‘feat’ first, person second.", "Minimalist tech-wear"] },
-        { h: "Sustainability", list: ["Want to represent change towards a better future for the outdoor industry", "Net zero by 2050", "largest factor towards climate change is their supply chain / transportation", "Changing fabrics to more durable, recycled, and longer lasting gear", "Extending gear life", "ReBIRD initiative"] } ] },
+        { h: "Sustainability", list: ["Want to represent change towards a better future for the outdoor industry", "Net zero by 2050", "Largest factor towards climate change is their supply chain / transportation", "Changing fabrics to more durable, recycled, and longer lasting gear", "Extending gear life", "ReBIRD initiative"] } ] },
       { rows: [["arc-hikers", "arc-climber", "arc-skier"], ["arc-ridge"]], alt: "Arc’teryx research photo" },
       { figs: [["arc-cycle", ""]], kind: "spread" },
       { t: "Early Inspiration Board" },
@@ -1495,32 +1500,32 @@ const OTHER = [
       { rows: [["arc-sp-1", "arc-sp-2", "arc-sp-3"], ["arc-sp-4", "arc-sp-5", "arc-sp-6", "arc-sp-7"], ["arc-sp-8", "arc-sp-9"]], cap: "Grid / Layout Exploration", alt: "Layout reference spread" },
       { rows: [["arc-fab-zip", "arc-fab-green", "arc-fab-tag", "arc-fab-ladybug"], ["arc-fab-dark", "arc-fab-orange", "arc-fab-teal", "arc-fab-yellow"], ["arc-fab-purple", "arc-ins-drops", "arc-fab-blue"], ["arc-ins-jacket"]], cap: "Fabric Imagery with people", alt: "Fabric photo" },
       { figs: [["arc-dev-infinity", "Infinity Shape Exploration"], ["arc-cover-concept", "Early Cover Concept"]], kind: "pair" },
-      { t: "Photography Treatment", p: "I wanted to focus on Arc’teryx’ intentionality as a brand with their material choice and main client base, climbers, hikers, and outdoorsmen. This caused me to focus on normal people accomplishing big things. I used vast, large landscapes of nature, and extreme closeups of clothing materials with people climbing and hiking on them to simulate this idea." },
+      { t: "Photography Treatment", p: "I wanted to focus on Arc’teryx’s intentionality as a brand with their material choice and main client base, climbers, hikers, and outdoorsmen. This caused me to focus on normal people accomplishing big things. I used vast, large landscapes of nature, and extreme closeups of clothing materials with people climbing and hiking on them to simulate this idea." },
       { rows: [["arc-ph-peak", "arc-ph-land"], ["arc-ph-knit", "arc-ph-orange", "arc-cliff"], ["arc-ph-green", "arc-ph-purple", "arc-ph-tag"], ["arc-ph-strip"]], alt: "Arc’teryx photography" },
       { t: "Reflection" },
       { quote: "This project required me to think about sustainability in physical design, which I haven't done before. If I could do it again, I would allocate my time differently. I would give myself more time for actually preparing for print, and less towards the assembly of the piece. Overall, I am happy with my final product and how it all ended up coming together." },
       { h: "Personal Design Collection", p: "A collection of graphic design work personal to me." },
-      { t: "‘ESCAPE WILL MAKE ME GOD’ 2025, Digital Illustration", p: "Characters depicted are from Bungie’s ‘Marathon’" },
+      { t: "“Escape Will Make Me God”, 2025, Digital Illustration", p: "Characters depicted are from Bungie’s “Marathon”." },
       { figs: [["gd-escape", ""]], n: 1 },
       { t: "Daft Punk Reunion Concert Posters, Digital Illustration" },
       { figs: [["gd-daftpunk-symbol1", "Dramatic symbolism 01"], ["gd-daftpunk-symbol2", "Dramatic symbolism 02"]], kind: "posters2" },
       { figs: [["gd-daftpunk-pop", "Pop art"], ["gd-daftpunk-riso", "Risograph"]], kind: "posters2" },
-      { t: "“Chloris’ Madonna” 2025, Digital Illustration" },
+      { t: "“Chloris’ Madonna”, 2025, Digital Illustration" },
       { figs: [["gd-chloris", ""], ["gd-chloris2", ""], ["gd-chloris3", ""]], n: 3 },
-      { t: "Personal Brand Logo and Identity, 2025, Digital Illustration" },
+      { t: "Personal brand logo and identity, 2025, Digital Illustration" },
       { figs: [["gd-brand", ""]], n: 1 },
       { t: "Big Bend National Park" },
-      { figs: [["gd-bigbend2", "‘Big Bend National Park 02’, 2025, Digital Illustration"], ["gd-bigbend1", "‘Big Bend National Park 01’, 2024, Digital Illustration"]], kind: "posters2" },
+      { figs: [["gd-bigbend2", "“Big Bend National Park 02”, 2025, Digital Illustration"], ["gd-bigbend1", "“Big Bend National Park 01”, 2024, Digital Illustration"]], kind: "posters2" },
       { h: "Student Film Poster Collection", p: "A collection of movie posters made for fellow SCAD student films." },
-      { figs: [["gd-focus-goggles", "‘The Focus Goggles’, 2026, Digital Illustration"]], kind: "landscape" },
-      { figs: [["gd-memories-of-melody", "‘Memories of Melody’, 2026, Digital Illustration"], ["gd-mntpr", "‘Max Needs to Pay Rent’, 2025, Digital Illustration"], ["gd-focus", "‘Focus Goggles’, 2025, Digital Illustration"]], kind: "posters3" },
-      { figs: [["gd-nina2", "‘NINA’ 02, 2024, Digital Illustration"], ["gd-nina1", "‘NINA’ 01, 2024, Digital Illustration"]], kind: "posters2" },
+      { figs: [["gd-focus-goggles", "“The Focus Goggles”, 2026, Digital Illustration"]], kind: "landscape" },
+      { figs: [["gd-memories-of-melody", "“Memories of Melody”, 2026, Digital Illustration"], ["gd-mntpr", "“Max Needs to Pay Rent”, 2025, Digital Illustration"], ["gd-focus", "“Focus Goggles”, 2025, Digital Illustration"]], kind: "posters3" },
+      { figs: [["gd-nina2", "“NINA 02”, 2024, Digital Illustration"], ["gd-nina1", "“NINA 01”, 2024, Digital Illustration"]], kind: "posters2" },
       { h: "Typography Studies", p: "A collection of graphic design work focused on typography and typographic elements." },
       { t: "Highway Gothic Study", p: "Both of these works are a part of a larger collection." },
       { figs: [["gd-hwy-poster", "Highway Gothic Poster"], ["gd-type", "Highway Gothic Editorial"]] },
       { t: "Farmers Market Posters", p: "This next series of posters was designed only with specific typographic elements. No other shapes were allowed during this design challenge." },
-      { figs: [["gd-farm1", "Poster 1 - No Color, 1 font size"], ["gd-farm2", "Poster 2 - No Color, Multiple font sizes"]], kind: "posters2" },
-      { figs: [["gd-farm3", "Poster 3 - Color Allowed, Limited shape usage"], ["gd-farm4", "Poster 4 - No limits"]], kind: "posters2" } ] },
+      { figs: [["gd-farm1", "Poster 1: no color, one font size"], ["gd-farm2", "Poster 2: no color, multiple font sizes"]], kind: "posters2" },
+      { figs: [["gd-farm3", "Poster 3: color allowed, limited shapes"], ["gd-farm4", "Poster 4: no limits"]], kind: "posters2" } ] },
   { id: "fridge-research", tab: "Research", cover: "fr-front", blurb: "Bandcamp usability study and The Ideal Fridge", title: "Research", lede: "Research studies I've worked on, from usability testing to in-home observation.",
     blocks: [
       ...asProject(MORE.find(x => x.id === "bandcamp-testing")),
@@ -1546,12 +1551,12 @@ const OTHER = [
       { figs: [["pw-front", "Front"], ["pw-back", "Back"], ["pw-bmw-ai", "Artwork, designed in Illustrator"]], n: 3 },
       { h: "Save the Trees sticker", p: "Made for a Design for Good campaign, highlighting deforestation in the Amazon and around the world." },
       { figs: [["pw-sticker", "The printed sticker"], ["pw-sticker-ai", "Artwork, designed in Illustrator"]] },
-      { h: "Born To Lead coaster", p: "Designed and batch produced for teachers and principals in the LISD school district in Texas. I also gave a speech on how its graphic design program shaped my future." },
+      { h: "Born To Lead coaster", p: "Designed and batch produced for teachers and principals in LISD, a school district in Texas. I also gave a speech on how its graphic design program shaped my future." },
       { figs: [["pw-coaster", "The finished coaster"], ["pw-coaster-ai", "Artwork, designed in Illustrator"]] } ] },
   { id: "industrial-design", tab: "Industrial design", cover: "lamp-13b", blurb: "3D modeling and workshop builds", title: "Industrial design", lede: "3D modeling in Rhino and KeyShot, and hands-on prototyping in the workshop.",
     blocks: [
       { h: "GPU model and render", p: "A 3D model of a GeForce RTX 3070 Ti graphics card, modeled in Rhino and rendered in KeyShot." },
-      { figs: [["id-gpu2", "Render"], ["id-gpu3", "Render"], ["id-gpu1", "Exploded view"], ["id-gpu4", "Detail"], ["id-gpu5", "Render"], ["id-gpu6", "Orthographic views"]], n: 3 },
+      { figs: [["id-gpu2", "Bracket and ports"], ["id-gpu3", "Front, with the three fans"], ["id-gpu1", "Exploded view"], ["id-gpu4", "Detail"], ["id-gpu5", "Side view"], ["id-gpu6", "Orthographic views"]], n: 3 },
       { h: "Lamp, start to finish", p: "A lamp built in the wood shop with a planer, lathe, table saw, band saw, miter saw and vacuum former." },
       { figs: [["lamp-01", "1. The original wood"], ["lamp-02", "2. Split into five pieces"], ["lamp-03", "3. Glued, ready for the lathe"], ["lamp-04", "4. Before the lathe"], ["lamp-05", "5. On the lathe"], ["lamp-06", "6. The finished mold"], ["lamp-07", "7. Vacuum-formed plastic"], ["lamp-08", "8. Mold with both pieces"], ["lamp-09", "9. Pieces glued together"], ["lamp-10", "10. Bondo and primer"], ["lamp-11", "11. Painting"], ["lamp-12", "12. Laser-cut stand"]], kind: "steps" },
       { figs: [["lamp-13a", "The finished lamp"], ["lamp-13b", "The finished lamp, lit"]], kind: "pair" } ] }
@@ -1567,7 +1572,7 @@ const CV = {
     { when: "Sep 2023 to May 2027", title: "Savannah College of Art & Design", org: "BFA, UX Design (expected May 2027) · GPA 3.83 · Dean's Honor List" }
   ],
   projects: [
-    { when: "Fall 2026", title: "Quarters: Roommate App & Companion Device", org: "Project lead · SCAD", bullets: ["Led a SCAD team of 5 designing an iPhone app and smart fridge magnet for splitting rent and chores", "Built personas and journey maps, UI and prototypes across seven design iterations, two of them user tested", "Led the creation of the brand identity, design system and product solution"] },
+    { when: "Fall 2026", title: "Quarters: Roommate App & Smart Fridge Magnet", org: "Project lead · SCAD", bullets: ["Led a SCAD team of 5 designing an iPhone app and smart fridge magnet for splitting rent and chores", "Built personas and journey maps, UI and prototypes across seven design iterations, two of them user tested", "Led the creation of the brand identity, design system and product solution"] },
     { when: "Fall 2026", title: "Bandcamp: Usability Research", org: "Prototype designer · SCAD", bullets: ["Designed the Figma prototype of a Bandcamp redesign: global navigation, checkout and artist pages", "Wrote the usability test tasks and moderated sessions in a study of 19 participants", "Validated fixes for three core usability problems; 9 of 9 testers completed every key task on the redesign"] }
   ],
   service: [
@@ -2140,12 +2145,21 @@ function initTilts() {
     el.classList.add("tiltcard"); pageTilts.push(new TiltCard(el, { flat: true }));
   });
 }
+// Screen-reader descriptions for images shown without a caption
+const ALT = {
+  "arc-cycle": "Arc’teryx circular journey diagram: the ReBIRD cycle of resale, repair, trade-in and upcycling",
+  "gd-escape": "Poster: a lone figure in a red helmet wades through dark water beside a beam of light, under the title Escape Will Make Me God",
+  "gd-chloris": "Poster: a white lily rises over a mountain valley and river under a full moon, split diagonally between day and night",
+  "gd-chloris2": "The same poster in daytime blues and greens",
+  "gd-chloris3": "The same poster at night, in purples",
+  "gd-brand": "TRAIL WLK.R identity sheet: the logomark, wordmark variations and the colour palette"
+};
 function figs(list, n, kind) {
   const cols = n || (list.length === 4 ? 2 : Math.min(3, list.length));
   const cls = "figs" + (kind ? " " + kind : "") + (!kind && cols === 1 ? " one" : "");
   const style = kind ? "" : ' style="--n:' + cols + '"';
   return `<div class="${cls}"${style}>${list.map(([k, c, me]) =>
-    `<figure><div class="img fit${me ? " has-me" : ""}${tiltable(k) ? " tilt" : ""}${CUTOUT_KEYS.has(k) ? " art" : ""}">${media(k, me ? c + ". " + me.alt : c)}${me ? meCallout(me) : ""}</div>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`).join("")}</div>`;
+    `<figure><div class="img fit${me ? " has-me" : ""}${tiltable(k) ? " tilt" : ""}${CUTOUT_KEYS.has(k) ? " art" : ""}">${media(k, me ? c + ". " + me.alt : c || ALT[k] || "")}${me ? meCallout(me) : ""}</div>${c ? `<figcaption>${esc(c)}</figcaption>` : ""}</figure>`).join("")}</div>`;
 }
 const todo = t => `<p class="todo"><b>To add:</b> ${esc(t)}</p>`;
 /* Magazine: the printed book as a flipbook. Page 0 is the front cover, the last is the back cover; each leaf
@@ -2269,7 +2283,7 @@ function card(p) {
     <div class="shot${ASSETS[p.thumb || p.hero] ? "" : " ph"}">${ASSETS[p.thumb || p.hero] ? media(p.thumb || p.hero, "") : "<span>Cover coming soon</span>"}${p.locked || p.protected ? LOCK : ""}</div>
     <h2>${esc(p.title)}${p.sub ? ` <span>${esc(p.sub)}</span>` : ""}${p.cardNote ? ` <small class="card-note">(${esc(p.cardNote)})</small>` : ""}</h2>
     ${p.cardNoteBelow ? `<p class="card-note-below">${esc(p.cardNoteBelow)}</p>` : ""}<p>${esc(p.summary)}</p>
-    <span class="meta">${p.highlight ? '<span class="hl-tag">Highlighted Work</span> · ' : ""}${esc(p.meta)}</span>${p.id === "quarters" ? '<span class="card-penny" aria-hidden="true"><pre class="penny-spin" data-cols="22" data-hover></pre></span>' : CARD_LOGO[p.id] ? `<span class="card-penny" aria-hidden="true"><pre class="logo-spin" data-logo="${CARD_LOGO[p.id][0]}" data-cols="${CARD_LOGO[p.id][1]}"></pre></span>` : ""}
+    <span class="meta">${p.highlight ? '<span class="hl-tag">Highlighted work</span> · ' : ""}${esc(p.meta)}</span>${p.id === "quarters" ? '<span class="card-penny" aria-hidden="true"><pre class="penny-spin" data-cols="22" data-hover></pre></span>' : CARD_LOGO[p.id] ? `<span class="card-penny" aria-hidden="true"><pre class="logo-spin" data-logo="${CARD_LOGO[p.id][0]}" data-cols="${CARD_LOGO[p.id][1]}"></pre></span>` : ""}
   </${p.locked ? "div" : "a"}>`;
 }
 
@@ -2281,7 +2295,7 @@ function card(p) {
    atMi: where Jack is on the trail (summit when done). Profiles from published trail data; some features
    (switchbacks, false summits, the bridge, El Capitan's cliff) are accentuated a little so they read in ASCII. */
 const PEAKS = [
-  { name: "Guadalupe Peak", done: false, photos: [], where: "Guadalupe Mountains National Park, Texas", elev: "8,751 ft", atMi: 2,
+  { name: "Guadalupe Peak", done: false, photos: [], where: "Guadalupe Mountains National Park, Texas", elev: "8,751 ft", atMi: 0, // not climbed yet: the dot waits at the trailhead
     // Steep switchbacks for the first mile and a half, an easier wooded third mile, the bridge, then a rocky push past a false summit
     trail: [[0, 5830], [.3, 6080], [.6, 6330], [1, 6730], [1.3, 6950], [1.6, 7150], [2, 7430], [2.4, 7600], [2.7, 7700], [3, 7830], [3.2, 7790], [3.4, 7900], [3.7, 8250], [3.9, 8620], [4, 8370], [4.1, 8420], [4.2, 8751]],
     // far side: down to the El Capitan shoulder, a steep (not sheer) drop off its face, then the desert floor
@@ -2365,10 +2379,10 @@ function peakPhotos(pk) {
     return `<div class="peak-photos">
       <div class="pp-stack pp-empty" role="img" aria-label="No photos yet. Photos will be added after the climb.">
         <figure class="pp-card" style="--pos:0;--rot:-2deg">
-          <div class="pp-img"><div class="pp-ph pp-none">${MOUNTAIN_ICON}<span>TBD<span class="pp-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span></div></div>
+          <div class="pp-img"><div class="pp-ph pp-none">${MOUNTAIN_ICON}<span>Photos after the climb</span></div></div>
         </figure>
       </div>
-      <p class="pp-count"><b>0</b> / ?</p>
+      <p class="pp-count" aria-hidden="true">&nbsp;</p>
     </div>`;
   const ph = peakPics(pk), n = ph.length;
   return `<div class="peak-photos">
@@ -2381,11 +2395,11 @@ function peakPhotos(pk) {
     </div>`;
 }
 const peakInfo = pk => `<h3>${esc(pk.name)}</h3>
-      <span class="peak-status">${pk.done ? '<b aria-hidden="true">[x]</b> Complete' : '<b aria-hidden="true">[<i>&gt;</i>]</b> In progress'}</span>
+      <span class="peak-status">${pk.done ? '<b aria-hidden="true">[x]</b> Complete' : '<b aria-hidden="true">[<i>&gt;</i>]</b> Up next'}</span>
       <p>${esc(pk.where)}</p>
       <p class="peak-elev">${esc(pk.elev)}</p>
       <p class="peak-trip">${trailMi(pk)} mi up · +${trailGain(pk).toLocaleString("en-US")} ft</p>`;
-const peakLabel = pk => `${pk.name} side profile, ${pk.done ? "trail complete to the summit" : "trail in progress"}`;
+const peakLabel = pk => `${pk.name} side profile, ${pk.done ? "trail complete to the summit" : "not climbed yet"}`;
 const PK_ARROW = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"}"/></svg>`;
 // One card for every mountain: the arrows step through them, and the ASCII ridge morphs from one profile into the next
 const peakCard = (pk, i) => `<article class="peak ${pk.done ? "done" : "prog"}" data-i="${i}" aria-roledescription="carousel" aria-label="Mountains">
@@ -2580,6 +2594,7 @@ function reliefHTML(kind) {
     </section>`;
   }
 function heroToggle(kind) {
+  if (!DEV) return ""; // visitors don't see the switch
   const rel = kind.startsWith("relief");
   return `<div class="hero-pick" role="group" aria-label="Home header"><span>Header</span><button type="button" data-hero="original" aria-pressed="${!rel}">Original</button><button type="button" data-hero="relief" aria-pressed="${rel}">Relief</button></div>`;
 }
@@ -3017,7 +3032,7 @@ function viewHome(three = false) {
         <figure class="ascii-reveal" id="portrait" aria-label="Portrait of Jack Walker, revealed as you move across it"></figure>
       </div>
     </section>` : reliefHTML(kind)}
-    <section class="featured${three ? " three" : ""}" id="projects"><h2>UX Projects</h2><div class="cards">${big.map(card).join("")}
+    <section class="featured${three ? " three" : ""}" id="projects"><h2>UX projects</h2><div class="cards">${big.map(card).join("")}
       <div class="card capstone" aria-label="Capstone, in progress">
         <h2>Capstone</h2>
         <p class="tease">Combining AI and UX to tackle a real-world problem through a physical product and service.</p>
@@ -3034,7 +3049,7 @@ function viewHome(three = false) {
     <section class="more${three ? " four" : ""}"><h2>More work</h2><div class="cards">${rest.map(card).join("")}
       <a class="card" href="#beyond-ux"><div class="shot">${media("gd-type", "")}</div><h2>Beyond UX</h2><p>Graphic design, research, print and industrial design.</p><span class="meta">2023 to 2026</span></a>
     </div></section>
-    <section class="peaks" id="peaks"><h2>Where I'm Headed</h2><div class="peak-list">${peakCard(PEAKS[0], 0)}</div></section>${heroToggle(kind)}`;
+    <section class="peaks" id="peaks"><h2>Where I’m headed</h2><div class="peak-list">${peakCard(PEAKS[0], 0)}</div></section>${heroToggle(kind)}`;
 }
 
 function viewCase(p) {
@@ -4472,13 +4487,14 @@ document.addEventListener("click", e => {
   render();
 });
 addEventListener("popstate", () => { if (PATHS) render(); });
+document.querySelectorAll(".f-year").forEach(e => { e.textContent = new Date().getFullYear(); });
 function render() {
   const moved = ALL.find(x => x.href && x.id === getRoute());
   if (moved) setRoute(moved.href.replace(/^#/, ""), true);
   const id = getRoute();
   const [base, sub] = id.split("/");
   const isBux = base === "beyond-ux" || id === "other-work";
-  const p = ALL.find(x => x.id === id && !x.locked && !x.href);
+  const p = ALL.find(x => x.id === id && !x.locked && !x.href && (!x.hidden || DEV));
   DRAFT = /[?&]draft\b/.test(location.search); document.body.classList.toggle("draft-off", !DRAFT); // ?draft shows the "To add" notes
   if (!p && ALL.some(x => x.id === id)) setRoute("", true);
   const cameFrom = ALL.find(x => x.id === lastId);
@@ -4490,7 +4506,7 @@ function render() {
   else if (id === "about") { html = viewAbout(); nav = "about"; }
   else if (id === "home-3") { html = viewHome(true); }
   else if (id === "brand") { html = viewBrand(); nav = "brand"; }
-  else if (id === "lab") { html = viewExperiments(); nav = ""; } // unlisted: the Experiments page, only at #lab
+  else if (id === "lab" && DEV) { html = viewExperiments(); nav = ""; } // unlisted: the Experiments page, only at #lab
   else if (id && !["projects", "peaks"].includes(id) && !ALL.some(x => x.id === id)) { html = viewLost(); nav = ""; }
   else html = viewHome();
   document.body.classList.toggle("brand-mode", id === "brand");
@@ -4506,7 +4522,7 @@ function render() {
   const page = p ? p.title : isBux ? "Beyond UX" : id === "about" ? "About" : id === "brand" ? "My Brand" : id === "lab" ? "Experiments" : "";
   document.title = page ? `${page} · Jack Walker` : "Jack Walker's Portfolio";
   const crumb = document.getElementById("crumb");
-  if (crumb) crumb.innerHTML = p ? `<a href="#projects">UX Projects</a><i aria-hidden="true">/</i><b aria-current="page">${esc(p.title)}</b>`
+  if (crumb) crumb.innerHTML = p ? `<a href="#projects">UX projects</a><i aria-hidden="true">/</i><b aria-current="page">${esc(p.title)}</b>`
     : isBux ? '<b aria-current="page">Beyond UX</b>' : id === "about" ? '<b aria-current="page">About</b>' : id === "brand" ? '<b aria-current="page">My Brand</b>' : id === "lab" ? '<b aria-current="page">Experiments</b>' : "";
   // Coming back home lands you where you left off: on the project you opened, or the project grid.
   const home = !p && !isBux && id !== "about" && id !== "brand" && id !== "lab";
